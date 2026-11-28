@@ -1,113 +1,69 @@
-import { Activity, AlertTriangle, Gauge, TrainFront, Users, Video } from "lucide-react";
+import { Activity, MapPin, TrainFront } from "lucide-react";
 import { Panel } from "@/components/ui/Panel";
-import { KpiCard, StatusPill } from "@/components/ui/KpiCard";
-import { ScenarioSwitcher } from "@/components/panels/ScenarioSwitcher";
+import { KpiCard } from "@/components/ui/KpiCard";
 import { OccupancyChart } from "@/components/panels/OccupancyChart";
-import { percent, DENSITY_LABEL } from "@/lib/format";
+import { CountUp } from "@/components/ext/reactbits/CountUp";
+import { DENSITY_COLOR } from "@/lib/format";
 import { useThemisStore, useStation, useTrainSummary } from "@/store/useThemisStore";
-import { FORMATION, TRAIN_ID, TOTAL_CAMERAS } from "@/lib/constants";
+import { TOTAL_CAMERAS } from "@/lib/constants";
 import { cn } from "@/lib/cn";
 
-const legend = [
-  { label: DENSITY_LABEL.GREEN, range: "< 40% · lega", color: "#16A34A" },
-  { label: DENSITY_LABEL.YELLOW, range: "40–70% · sedang", color: "#F59E0B" },
-  { label: DENSITY_LABEL.RED, range: "> 70% · padat", color: "#ED242B" },
-];
-
-export function LeftPanel({ className }: { className?: string }) {
+/** Ringkasan kondisi kereta: angka kunci + tren. */
+export function StatusContent() {
   const summary = useTrainSummary();
   const station = useStation();
-  const isLive = useThemisStore((s) => s.isLive);
-  const toggleLive = useThemisStore((s) => s.toggleLive);
   const nextStation = useThemisStore((s) => s.nextStation);
 
   return (
-    <aside className={cn("scrollbar-slim flex w-full shrink-0 flex-col gap-2.5 lg:w-[292px] lg:overflow-y-auto lg:pb-3 lg:pr-1", className)}>
-      <Panel title="Status Kereta" icon={<TrainFront size={13} />}>
-        <div className="mb-3 flex items-center justify-between">
-          <div>
-            <div className="font-display text-lg font-bold text-ink">{TRAIN_ID}</div>
-            <div className="text-[11px] text-muted">Formasi {FORMATION} · 10 gerbong</div>
-          </div>
-          <button
-            onClick={toggleLive}
-            className="rounded-lg border border-line bg-white px-3 py-1.5 text-[11px] font-semibold text-ink transition hover:border-primary/30"
-          >
-            {isLive ? "Pause" : "Resume"}
-          </button>
-        </div>
+    <>
+      <Panel title="Kondisi kereta" icon={<TrainFront size={16} />}>
         <div className="grid grid-cols-2 gap-2">
           <KpiCard
-            label="Okupansi Rata-rata"
-            value={percent(summary.avgOccupancy)}
-            sub="spatial occupancy"
-            icon={<Gauge size={14} />}
-            accent="#2D2A70"
+            label="Rata-rata terisi"
+            value={<CountUp to={summary.avgOccupancy * 100} from={summary.avgOccupancy * 100} suffix="%" duration={0.8} />}
           />
           <KpiCard
             label="Penumpang"
-            value={summary.totalPassengers.toLocaleString("id-ID")}
-            sub="dari 2.000 kapasitas"
-            icon={<Users size={14} />}
-            accent="#EC6C25"
+            value={<CountUp to={summary.totalPassengers} from={summary.totalPassengers} duration={0.8} />}
+            sub="dari 2.000 kursi+berdiri"
           />
           <KpiCard
-            label="Gerbong Padat"
-            value={`${summary.redCars}/10`}
+            label="Gerbong padat"
+            value={`${summary.redCars} dari 10`}
+            color={summary.redCars > 0 ? DENSITY_COLOR.RED : undefined}
             sub={`${summary.yellowCars} sedang · ${summary.greenCars} lega`}
-            icon={<AlertTriangle size={14} />}
-            accent="#ED242B"
           />
-          <KpiCard
-            label="Kamera Aktif"
-            value={`${summary.camerasOnline}/${TOTAL_CAMERAS}`}
-            sub="fisheye plafon 640×640"
-            icon={<Video size={14} />}
-            accent="#16A34A"
-          />
+          <KpiCard label="Kamera aktif" value={`${summary.camerasOnline}/${TOTAL_CAMERAS}`} sub="4 per gerbong" />
         </div>
-      </Panel>
 
-      <Panel title="Skenario Simulasi" icon={<Activity size={13} />}>
-        <ScenarioSwitcher />
-      </Panel>
-
-      <Panel title="Perjalanan" icon={<TrainFront size={13} />}>
-        <div className="flex items-center justify-between">
-          <div>
-            <div className="text-[11px] uppercase tracking-wider text-faint">Posisi</div>
-            <div className="font-display text-base font-semibold text-ink">{station.name}</div>
-            <div className="text-[11px] text-muted">{station.distanceKm.toFixed(1)} km · arah Bogor</div>
+        <div className="mt-3 flex items-center justify-between rounded-xl bg-canvas px-3 py-2.5">
+          <div className="flex items-center gap-2">
+            <MapPin size={16} className="text-primary" />
+            <div>
+              <div className="text-body font-semibold text-ink">{station.name}</div>
+              <div className="text-label text-faint">{station.distanceKm.toFixed(1)} km · arah Bogor</div>
+            </div>
           </div>
           <button
             onClick={nextStation}
-            className="rounded-lg border border-primary/25 bg-primary/5 px-3 py-1.5 text-[11px] font-semibold text-primary transition hover:bg-primary/10"
+            className="rounded-full border border-line bg-white px-3 py-1.5 text-label font-semibold text-primary transition hover:border-primary/30"
           >
-            Maju →
+            Berikutnya →
           </button>
         </div>
       </Panel>
 
-      <Panel title="Grafik Okupansi" icon={<Activity size={13} />} bodyClassName="px-2 py-2">
+      <Panel title="Rata-rata keterisian" icon={<Activity size={16} />} bodyClassName="px-2 py-2">
         <OccupancyChart />
       </Panel>
+    </>
+  );
+}
 
-      <Panel title="Legenda Density">
-        <ul className="space-y-2">
-          {legend.map((l) => (
-            <li key={l.label} className="flex items-center justify-between text-[12px]">
-              <span className="flex items-center gap-2 text-ink">
-                <span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: l.color }} />
-                {l.label}
-              </span>
-              <span className="text-faint">{l.range}</span>
-            </li>
-          ))}
-        </ul>
-        <div className="mt-3 flex items-center justify-between border-t border-line/80 pt-3">
-          <StatusPill label="Simulation Mode" color="#2D2A70" pulse />
-        </div>
-      </Panel>
+export function LeftPanel({ className }: { className?: string }) {
+  return (
+    <aside className={cn("scrollbar-slim flex w-full shrink-0 flex-col gap-2.5 lg:w-[300px] lg:overflow-y-auto lg:pb-3 lg:pr-1", className)}>
+      <StatusContent />
     </aside>
   );
 }

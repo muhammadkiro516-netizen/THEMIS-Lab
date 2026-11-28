@@ -215,5 +215,6 @@ export interface ScenarioMeta {
   tagline: string;
   description: string;
   pattern: string;
-  accent: string;
+  /** Tingkat kepadatan dominan — dipakai untuk warna titik status. */
+  level: DensityIndicator;
 }

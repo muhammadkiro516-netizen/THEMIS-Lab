@@ -7,7 +7,7 @@ export function ViewToggle() {
   const setViewMode = useThemisStore((s) => s.setViewMode);
 
   return (
-    <div className="pointer-events-auto absolute left-3 top-3 z-20 flex items-center gap-0.5 rounded-full border border-line bg-white/90 p-1 shadow-sm backdrop-blur">
+    <div className="pointer-events-auto absolute left-3 top-3 z-50 flex items-center gap-0.5 rounded-full border border-line bg-white/90 p-1 shadow-sm backdrop-blur">
       {(
         [
           { id: "3d", label: "3D", icon: Box },
@@ -20,8 +20,8 @@ export function ViewToggle() {
             key={id}
             onClick={() => setViewMode(id)}
             className={cn(
-              "flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider transition",
-              active ? "bg-primary text-white shadow-sm" : "text-muted hover:bg-slate-100 hover:text-ink",
+              "flex items-center gap-1.5 rounded-full px-3 py-1.5 text-label font-bold uppercase tracking-wider transition",
+              active ? "bg-primary text-white shadow-sm" : "text-muted hover:bg-tint hover:text-ink",
             )}
             aria-pressed={active}
           >

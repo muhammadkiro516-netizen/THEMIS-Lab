@@ -16,7 +16,7 @@ export function CabinCameraPanel({ className }: { className?: string }) {
 
   return (
     <div
-      className={`pointer-events-auto w-36 overflow-hidden rounded-2xl border border-white/10 bg-[#0a0d1a]/95 shadow-[0_12px_30px_-12px_rgba(10,13,26,0.8)] backdrop-blur sm:w-44 ${className ?? ""}`}
+      className={`pointer-events-auto w-36 overflow-hidden rounded-2xl border border-white/10 bg-ink/95 shadow-[0_12px_30px_-12px_rgba(10,13,26,0.8)] backdrop-blur sm:w-44 ${className ?? ""}`}
     >
       <div className="relative aspect-square overflow-hidden">
         <img
@@ -42,20 +42,20 @@ export function CabinCameraPanel({ className }: { className?: string }) {
         <div className="pointer-events-none absolute left-1/2 top-1/2 h-px w-4 -translate-x-1/2 -translate-y-1/2 bg-white/45" />
         <div className="pointer-events-none absolute left-1/2 top-1/2 h-4 w-px -translate-x-1/2 -translate-y-1/2 bg-white/45" />
 
-        <span className="absolute left-2 top-2 flex items-center gap-1 rounded-full bg-black/60 px-1.5 py-0.5 font-mono text-[8px] font-bold uppercase tracking-wider text-white/90">
-          <span className="h-1.5 w-1.5 animate-pulse-dot rounded-full bg-[#ED242B]" />
+        <span className="absolute left-2 top-2 flex items-center gap-1 rounded-full bg-black/60 px-1.5 py-0.5 font-mono text-label font-bold uppercase tracking-wider text-white/90">
+          <span className="h-1.5 w-1.5 animate-pulse-dot rounded-full bg-high" />
           Live
         </span>
-        <span className="absolute bottom-2 right-2 flex items-center gap-1 rounded-full bg-black/60 px-1.5 py-0.5 font-mono text-[8px] text-white/80">
+        <span className="absolute bottom-2 right-2 flex items-center gap-1 rounded-full bg-black/60 px-1.5 py-0.5 font-mono text-label text-white/80">
           <Signal size={9} /> 100%
         </span>
       </div>
 
       <div className="flex items-center justify-between gap-1 px-2 py-1.5">
-        <span className="flex items-center gap-1 font-mono text-[9px] uppercase tracking-wider text-slate-300">
+        <span className="flex items-center gap-1 font-mono text-label uppercase tracking-wider text-white/70">
           <Camera size={10} /> CAM 01 · G01
         </span>
-        <span className="flex items-center gap-1 font-mono text-[9px] font-bold" style={{ color }}>
+        <span className="flex items-center gap-1 font-mono text-label font-bold" style={{ color }}>
           <span className="h-1.5 w-1.5 rounded-full" style={{ background: color }} />
           {percent(car.occupancyRatio)} {DENSITY_LABEL[car.densityIndicator]}
         </span>

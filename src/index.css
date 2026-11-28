@@ -1,47 +1,67 @@
 @import "tailwindcss";
 
-:root {
-  /* === THEME PALETTE — sama dengan frontend/src/app/globals.css === */
-  --primary: #2d2a70;
-  --secondary: #ec6c25;
-  --accent: #ed242b;
-  --background: #f8f9fc;
-  --surface: #ffffff;
-  --text: #1f2937;
+/* ==========================================================================
+   THEMIS DESIGN SYSTEM
+   --------------------------------------------------------------------------
+   3 warna brand : primary (indigo) · accent (oranye) · ink (netral)
+                   + putih sebagai kanvas. Semua tint = campuran 3 warna ini.
+   Warna status  : low / mid / high — HANYA untuk data kepadatan.
+   3 font        : display (Plus Jakarta Sans) · sans (Inter) · mono (JetBrains Mono)
+   3 ukuran font : display · body · label
+   Palet & skala bawaan Tailwind sengaja direset agar tidak ada warna/ukuran
+   di luar sistem yang bisa dipakai.
+   ========================================================================== */
 
-  --foreground: #1f2937;
-  --card: #ffffff;
-  --muted: #f1f5f9;
-  --muted-foreground: #64748b;
-  --border: #e2e8f0;
-  --ring: #2d2a70;
-  --success: #16a34a;
-  --warning: #f59e0b;
-  --danger: #ed242b;
-  --glass-bg: rgba(255, 255, 255, 0.72);
-  --glass-border: rgba(45, 42, 112, 0.1);
+:root {
+  --brand-primary: #2d2a70;
+  --brand-accent: #ec6c25;
+  --brand-ink: #1f2937;
+
+  --status-low: #16a34a;
+  --status-mid: #f59e0b;
+  --status-high: #ed242b;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-surface: var(--surface);
-  --color-card: var(--card);
-  --color-primary: var(--primary);
-  --color-secondary: var(--secondary);
-  --color-accent: var(--accent);
-  --color-muted: var(--muted-foreground);
-  --color-faint: #94a3b8;
-  --color-ink: var(--foreground);
-  --color-line: var(--border);
-  --color-green: var(--success);
-  --color-yellow: var(--warning);
-  --color-red: var(--danger);
-  --color-orange: var(--secondary);
-  --color-indigo-soft: #4f4695;
+@theme {
+  --color-*: initial;
+  --text-*: initial;
+  --font-*: initial;
 
-  --font-display: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-mono: "SF Mono", "Cascadia Code", "Fira Code", "JetBrains Mono", Consolas, "Courier New", monospace;
+  /* Brand */
+  --color-primary: var(--brand-primary);
+  --color-accent: var(--brand-accent);
+  --color-ink: var(--brand-ink);
+  --color-white: #ffffff;
+  --color-black: #000000;
+
+  /* Turunan netral (tint dari ink & primary) */
+  --color-muted: color-mix(in oklab, var(--brand-ink) 66%, white);
+  --color-faint: color-mix(in oklab, var(--brand-ink) 44%, white);
+  --color-line: color-mix(in oklab, var(--brand-primary) 11%, white);
+  --color-canvas: color-mix(in oklab, var(--brand-primary) 4%, white);
+  --color-tint: color-mix(in oklab, var(--brand-primary) 8%, white);
+
+  /* Status (data-only) */
+  --color-low: var(--status-low);
+  --color-mid: var(--status-mid);
+  --color-high: var(--status-high);
+
+  /* Font */
+  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  /* 3 ukuran font */
+  --text-display: clamp(1.75rem, 1.1rem + 2.6vw, 3.5rem);
+  --text-display--line-height: 1.08;
+  --text-display--letter-spacing: -0.025em;
+  --text-body: 0.9375rem;
+  --text-body--line-height: 1.55;
+  --text-label: 0.75rem;
+  --text-label--line-height: 1.4;
+
+  --shadow-card: 0 1px 2px rgb(31 41 55 / 0.04), 0 12px 32px -18px rgb(45 42 112 / 0.28);
+  --shadow-float: 0 24px 60px -28px rgb(45 42 112 / 0.45);
 }
 
 html,
@@ -51,72 +71,59 @@ body {
 
 body {
   margin: 0;
-  background: var(--background);
-  color: var(--foreground);
+  background: var(--color-canvas);
+  color: var(--color-ink);
   font-family: var(--font-sans);
+  font-size: var(--text-body);
   -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+}
+
+::selection {
+  background: color-mix(in oklab, var(--brand-accent) 25%, white);
+}
+
+/* Label kecil uppercase ala referensi (mono) */
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-faint);
+}
+
+/* Permukaan kartu standar */
+.card {
+  background: var(--color-white);
+  border: 1px solid var(--color-line);
+  border-radius: 1.5rem;
+  box-shadow: var(--shadow-card);
+}
+
+.glass {
+  background: rgb(255 255 255 / 0.78);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--color-line);
+}
+
+.scrollbar-slim {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklab, var(--brand-primary) 25%, transparent) transparent;
 }
 
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
-::-webkit-scrollbar-track {
-  background: transparent;
-}
 ::-webkit-scrollbar-thumb {
-  background: rgba(45, 42, 112, 0.2);
+  background: color-mix(in oklab, var(--brand-primary) 22%, transparent);
   border-radius: 3px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(45, 42, 112, 0.4);
-}
-
-.glass {
-  background: var(--glass-bg);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid var(--glass-border);
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
-}
-
-.glass-soft {
-  background: rgba(255, 255, 255, 0.65);
-  border: 1px solid rgba(45, 42, 112, 0.08);
-  backdrop-filter: blur(10px);
-}
-
-.glass-hover:hover {
-  background: rgba(255, 255, 255, 0.9);
-  border-color: rgba(45, 42, 112, 0.2);
-}
-
-.gradient-text {
-  background: linear-gradient(135deg, #2d2a70, #ec6c25);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-.gradient-border {
-  position: relative;
-}
-.gradient-border::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1px;
-  background: linear-gradient(135deg, #2d2a70, #ec6c25);
-  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  mask-composite: exclude;
-  -webkit-mask-composite: xor;
-  pointer-events: none;
-}
-
-.scrollbar-slim {
-  scrollbar-width: thin;
-  scrollbar-color: rgba(45, 42, 112, 0.25) transparent;
 }
 
 @keyframes fade-in {
@@ -148,27 +155,12 @@ body {
   animation: pulse-dot 1.6s ease-in-out infinite;
 }
 
-@keyframes marquee {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
-  }
-}
-.animate-marquee {
-  animation: marquee 28s linear infinite;
-}
-
-/* Alur redistribusi — titik penumpang bergerak di sepanjang track */
 @keyframes flow-dot {
   0% {
     left: 0%;
     opacity: 0;
   }
-  12% {
-    opacity: 1;
-  }
+  12%,
   88% {
     opacity: 1;
   }
@@ -203,33 +195,34 @@ body {
   animation: badge-bob 1.4s ease-in-out infinite;
 }
 
-/* Gelombang dekoratif yang mengalir perlahan */
-@keyframes wave-drift {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
-  }
-}
-.animate-wave {
-  animation: wave-drift 22s linear infinite;
-}
-
 @keyframes float-slow {
   0%,
   100% {
     transform: translateY(0);
   }
   50% {
-    transform: translateY(-10px);
+    transform: translateY(-8px);
   }
 }
 .animate-float-slow {
   animation: float-slow 7s ease-in-out infinite;
 }
 
-/* Placeholder saat chunk 3D dimuat */
+/* Spotlight (Aceternity) */
+@keyframes spotlight {
+  0% {
+    opacity: 0;
+    transform: translate(-72%, -62%) scale(0.5);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, -40%) scale(1);
+  }
+}
+.animate-spotlight {
+  animation: spotlight 2s ease 0.4s 1 forwards;
+}
+
 @keyframes shimmer {
   100% {
     transform: translateX(100%);
@@ -238,13 +231,23 @@ body {
 .skeleton-shimmer {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(180deg, #eef1fa, #e4e9f6);
+  background: var(--color-tint);
 }
 .skeleton-shimmer::after {
   content: "";
   position: absolute;
   inset: 0;
   transform: translateX(-100%);
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.65), transparent);
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.65), transparent);
   animation: shimmer 1.6s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

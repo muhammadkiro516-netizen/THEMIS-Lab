@@ -3,9 +3,10 @@ import { useFrame } from "@react-three/fiber";
 import { Html, useGLTF } from "@react-three/drei";
 import * as THREE from "three";
 import { buildTrainTemplate, DOOR_SLIDE } from "@/three/trainTemplate";
-import { SHADOW_TEXTURE } from "@/three/shadowTexture";
-import { DENSITY_HEX_INT, DENSITY_LABEL, percent } from "@/lib/format";
-import { WOMEN_CARS } from "@/lib/constants";
+import { GLOW_TEXTURE, SHADOW_TEXTURE } from "@/three/shadowTexture";
+import { CarLabel } from "@/three/CarLabel";
+import { useIsSmall } from "@/lib/useIsSmall";
+import { DENSITY_HEX_INT } from "@/lib/format";
 import {
   MODEL_SCALE,
   MODEL_URL_BY_VARIANT,
@@ -16,7 +17,6 @@ import { useThemisStore } from "@/store/useThemisStore";
 import type { CarOccupancy, DoorState } from "@/types";
 
 const DOOR_LERP = 0.14;
-const IS_SMALL = typeof window !== "undefined" && window.innerWidth < 1024;
 
 interface GlbCarriageProps {
   car: CarOccupancy;
@@ -71,8 +71,17 @@ export function GlbCarriage({
     return () => skinMat?.dispose();
   }, [skinMat]);
 
+  // Lantai status: warna kepadatan terbaca dari jauh (fungsi utama 3D).
   const glowMat = useMemo(
-    () => new THREE.MeshBasicMaterial({ color: accent, transparent: true, opacity: 0.13, depthWrite: false }),
+    () =>
+      new THREE.MeshBasicMaterial({
+        color: accent,
+        map: GLOW_TEXTURE,
+        transparent: true,
+        opacity: 0.4,
+        depthWrite: false,
+        toneMapped: false,
+      }),
     [accent],
   );
   useEffect(() => () => glowMat.dispose(), [glowMat]);
@@ -112,14 +121,16 @@ export function GlbCarriage({
       }
     }
 
-    // Glow dekal mengikuti density.
-    glowMat.opacity = 0.07 + car.occupancyRatio * 0.12 + flash * 0.15;
+    // Lantai status: makin padat makin pekat; gerbong merah berdenyut pelan.
+    const redPulse = car.densityIndicator === "RED" ? (Math.sin(t * 2.4 + car.carId) + 1) * 0.08 : 0;
+    glowMat.opacity = 0.32 + car.occupancyRatio * 0.3 + redPulse + flash * 0.2;
   });
 
   // Label ringkas di mobile: hanya gerbong terpilih / fokus redistribusi.
   const isSource = redistribution?.fromCarId === car.carId;
   const isTarget = redistribution?.toCarId === car.carId;
-  const showLabel = !IS_SMALL || isSelected || isHovered || isSource || isTarget;
+  const small = useIsSmall();
+  const emphasized = isSelected || isHovered || isSource || isTarget;
 
   doorRefs.current.length = template.doors.length;
 
@@ -157,9 +168,9 @@ export function GlbCarriage({
         <meshBasicMaterial map={SHADOW_TEXTURE} transparent opacity={0.5} depthWrite={false} />
       </mesh>
 
-      {/* Glow density di bahsu kereta */}
+      {/* Lantai status kepadatan */}
       <mesh position={[0, 0.014, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[5.3, 1.5]} />
+        <planeGeometry args={[6.2, 2.6]} />
         <primitive object={glowMat} attach="material" />
       </mesh>
 
@@ -191,33 +202,18 @@ export function GlbCarriage({
         </mesh>
       )}
 
-      {showLabel && (
-        <Html position={[0, 1.5, 0]} center distanceFactor={24} zIndexRange={[20, 0]} style={{ pointerEvents: "none" }}>
-          <div
-            className="whitespace-nowrap rounded-lg border bg-white/90 px-2.5 py-1 text-center font-mono shadow-sm backdrop-blur"
-            style={{
-              borderColor: isSource
-                ? "rgba(237,36,43,.5)"
-                : isTarget
-                  ? "rgba(22,163,74,.5)"
-                  : car.densityIndicator === "RED"
-                    ? "rgba(237,36,43,.4)"
-                    : "rgba(45,42,112,.15)",
-            }}
-          >
-            <div className="flex items-center justify-center gap-1 text-[11px] font-semibold tracking-wide text-slate-800">
-              G{String(car.carId).padStart(2, "0")} · {percent(car.occupancyRatio)}
-              {WOMEN_CARS.has(car.carId) && <span className="text-[10px] text-pink-500">♀</span>}
-            </div>
-            <div
-              className="text-[9px] uppercase tracking-widest"
-              style={{ color: `#${new THREE.Color(accent).getHexString()}` }}
-            >
-              {isSource ? "Penuh →" : isTarget ? "← Tujuan" : DENSITY_LABEL[car.densityIndicator]}
-            </div>
-          </div>
-        </Html>
-      )}
+      <Html
+        position={[0, emphasized ? 1.9 : 1.55, 0]}
+        center
+        zIndexRange={emphasized ? [40, 20] : [19, 0]}
+        style={{ pointerEvents: "none" }}
+      >
+        <CarLabel
+          car={car}
+          role={isSource ? "source" : isTarget ? "target" : null}
+          expanded={emphasized && !(small && !isSelected && !isSource && !isTarget)}
+        />
+      </Html>
     </group>
   );
 }

@@ -31,6 +31,15 @@ export interface HistoryPoint {
   cars: number[];
 }
 
+/** Permintaan arah kamera 3D. `nonce` memastikan permintaan sama tetap dieksekusi. */
+export type CameraFocus =
+  | { kind: "default" }
+  | { kind: "sweep" }
+  | { kind: "car"; carId: number }
+  | { kind: "pair"; from: number; to: number };
+
+export type PanelTab = "status" | "reko" | "detail" | "sistem";
+
 interface ThemisState {
   scenario: ScenarioName;
   cars: CarOccupancy[];
@@ -50,6 +59,9 @@ interface ThemisState {
   tickMs: number;
   stationIndex: number;
   viewMode: "2d" | "3d";
+  cameraFocus: CameraFocus & { nonce: number };
+  panelTab: PanelTab;
+  tourStep: number | null;
 
   setScenario: (s: ScenarioName) => void;
   selectCar: (carId: number | null) => void;
@@ -58,6 +70,10 @@ interface ThemisState {
   step: () => void;
   nextStation: () => void;
   setViewMode: (m: "2d" | "3d") => void;
+  focusCamera: (f: CameraFocus) => void;
+  focusRecommendation: () => void;
+  setPanelTab: (t: PanelTab) => void;
+  setTourStep: (n: number | null) => void;
 }
 
 const initialCars = buildCars(SCENARIOS[DEFAULT_SCENARIO].cars);
@@ -93,6 +109,9 @@ export const useThemisStore = create<ThemisState>((set, get) => ({
   tickMs: SIMULATION_TICK_MS,
   stationIndex: DEFAULT_STATION_INDEX,
   viewMode: "3d",
+  cameraFocus: { kind: "sweep", nonce: 0 },
+  panelTab: "reko",
+  tourStep: null,
 
   setScenario: (scenario) => {
     const def = SCENARIOS[scenario];
@@ -103,7 +122,7 @@ export const useThemisStore = create<ThemisState>((set, get) => ({
       timestamp: new Date().toISOString(),
       type: "SCENARIO",
       message: `Skenario "${def.label}" — ${def.tagline}. ${def.description}`,
-      severity: def.accent === "#ef4444" || def.accent === "#dc2626" ? "warning" : "info",
+      severity: def.level === "RED" ? "warning" : "info",
     };
     set({
       scenario,
@@ -118,10 +137,37 @@ export const useThemisStore = create<ThemisState>((set, get) => ({
       history: [toHistoryPoint(cars, 0)],
       tick: 0,
       eventLog: [event, ...get().eventLog].slice(0, 40),
+      selectedCarId: null,
+      panelTab: "reko",
+      // Setelah ganti kondisi, kamera langsung membingkai inti cerita:
+      // pasangan gerbong sumber → tujuan (atau tampilan penuh bila seimbang).
+      cameraFocus: redistribution
+        ? { kind: "pair", from: redistribution.fromCarId, to: redistribution.toCarId, nonce: Date.now() }
+        : { kind: "default", nonce: Date.now() },
     });
   },
 
-  selectCar: (selectedCarId) => set({ selectedCarId }),
+  selectCar: (selectedCarId) =>
+    set(
+      selectedCarId == null
+        ? { selectedCarId, panelTab: get().panelTab === "detail" ? "reko" : get().panelTab }
+        : {
+            selectedCarId,
+            panelTab: "detail",
+            cameraFocus: { kind: "car", carId: selectedCarId, nonce: Date.now() },
+          },
+    ),
+  focusCamera: (f) => set({ cameraFocus: { ...f, nonce: Date.now() } }),
+  focusRecommendation: () => {
+    const r = get().redistribution;
+    set({
+      cameraFocus: r
+        ? { kind: "pair", from: r.fromCarId, to: r.toCarId, nonce: Date.now() }
+        : { kind: "default", nonce: Date.now() },
+    });
+  },
+  setPanelTab: (panelTab) => set({ panelTab }),
+  setTourStep: (tourStep) => set({ tourStep }),
   hoverCar: (hoveredCarId) => set({ hoveredCarId }),
   toggleLive: () => set({ isLive: !get().isLive }),
   setViewMode: (viewMode) => set({ viewMode }),

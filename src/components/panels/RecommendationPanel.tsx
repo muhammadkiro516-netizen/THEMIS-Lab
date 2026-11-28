@@ -1,80 +1,86 @@
-import { ArrowRight, Sparkles, UserRound } from "lucide-react";
-import { Panel } from "@/components/ui/Panel";
+import { ArrowRight, Megaphone, UserRound } from "lucide-react";
 import { useThemisStore } from "@/store/useThemisStore";
-import { percent } from "@/lib/format";
+import { DENSITY_COLOR, passengersToMove, percent } from "@/lib/format";
+import { cn } from "@/lib/cn";
+import { WOMEN_CARS } from "@/lib/constants";
 
+/** Daftar saran perpindahan + pengumuman yang akan disiarkan. */
 export function RecommendationPanel() {
   const recommendation = useThemisStore((s) => s.recommendation);
   const announcement = useThemisStore((s) => s.announcement);
+  const cars = useThemisStore((s) => s.cars);
   const redistribution = useThemisStore((s) => s.redistribution);
-  const selectCar = useThemisStore((s) => s.selectCar);
+  const focusCamera = useThemisStore((s) => s.focusCamera);
+
+  // Pilihan terbaik = pasangan yang sama dengan InsightBar, busur 3D, pintu
+  // dan pengumuman (engine redistribusi). Engine rekomendasi melengkapi
+  // dengan alternatif — tanpa duplikat — agar semua bagian UI konsisten.
+  const items = [
+    ...(redistribution
+      ? [{ from: redistribution.fromCarId, to: redistribution.toCarId, confidence: redistribution.confidence, women: WOMEN_CARS.has(redistribution.toCarId) }]
+      : []),
+    ...(recommendation?.recommendations ?? []).map((r) => ({
+      from: r.fromCarId,
+      to: r.toCarId,
+      confidence: r.confidence,
+      women: r.isWomenPriority,
+    })),
+  ]
+    .filter((it, i, arr) => arr.findIndex((o) => o.from === it.from && o.to === it.to) === i)
+    .slice(0, 3);
+
+  if (items.length === 0) {
+    return (
+      <div className="rounded-2xl bg-canvas px-4 py-4 text-body text-muted">
+        Distribusi penumpang sudah seimbang. Tidak ada saran perpindahan saat ini — coba pilih kondisi
+        <b className="text-ink"> Jam Sibuk</b> atau <b className="text-ink">Tidak Merata</b> di atas.
+      </div>
+    );
+  }
+
+  const occ = (id: number) => cars.find((c) => c.carId === id)?.occupancyRatio ?? 0;
 
   return (
-    <Panel
-      title="Rekomendasi Cerdas"
-      icon={<Sparkles size={13} />}
-      action={
-        recommendation ? (
-          <span className="font-mono text-[10px] text-faint">
-            conf {Math.round(recommendation.recommendations[0]?.confidence * 100)}%
-          </span>
-        ) : null
-      }
-      bodyClassName="px-3 py-3"
-    >
-      {!recommendation || recommendation.recommendations.length === 0 ? (
-        <div className="rounded-xl border border-line bg-slate-50 px-3 py-3">
-          <p className="text-[12px] leading-relaxed text-muted">
-            Distribusi penumpang sudah seimbang. Tidak ada aksi redistribusi yang diperlukan saat ini.
-          </p>
-        </div>
-      ) : (
-        <div className="space-y-2">
-          {announcement && (
-            <div className="rounded-xl border border-primary/20 bg-primary/5 px-3 py-2">
-              <div className="mb-0.5 text-[10px] font-bold uppercase tracking-[0.16em] text-primary">Pengumuman</div>
-              <p className="text-[11.5px] leading-snug text-ink/90">{announcement.text}</p>
-            </div>
+    <div className="space-y-2">
+      {items.map((r, i) => (
+        <button
+          key={`${r.from}-${r.to}`}
+          onClick={() => focusCamera({ kind: "pair", from: r.from, to: r.to })}
+          className={cn(
+            "block w-full rounded-2xl border px-3.5 py-3 text-left transition hover:shadow-card",
+            i === 0 ? "border-accent/50 bg-white" : "border-line bg-white",
           )}
-          {recommendation.recommendations.slice(0, 3).map((r) => (
-            <button
-              key={`${r.fromCarId}-${r.toCarId}`}
-              onClick={() => selectCar(r.toCarId)}
-              className="block w-full rounded-xl border border-line bg-white px-3 py-2.5 text-left transition hover:border-primary/30 hover:bg-primary/[0.03]"
-            >
-              <div className="flex items-center justify-between">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-secondary">{r.label}</span>
-                {r.isWomenPriority && (
-                  <span className="flex items-center gap-1 rounded-full bg-pink-50 px-2 py-0.5 text-[9px] font-semibold text-pink-600">
-                    <UserRound size={9} /> Wanita
-                  </span>
-                )}
-              </div>
-              <div className="mt-1 flex items-center gap-2 font-display text-[13px] font-semibold text-ink">
-                <span>Gerbong {r.fromCarId}</span>
-                <ArrowRight size={13} className="text-secondary" />
-                <span>Gerbong {r.toCarId}</span>
-              </div>
-              <div className="mt-1 text-[11px] text-muted">{r.reason}</div>
-              <div className="mt-1.5 flex items-center gap-2">
-                <div className="h-1 flex-1 overflow-hidden rounded-full bg-slate-200">
-                  <div
-                    className="h-full rounded-full bg-gradient-to-r from-primary to-secondary"
-                    style={{ width: `${r.confidence * 100}%` }}
-                  />
-                </div>
-                <span className="font-mono text-[10px] text-faint">{percent(r.confidence)}</span>
-              </div>
-            </button>
-          ))}
-          {redistribution && (
-            <p className="pt-0.5 text-[10px] text-faint">
-              Selisih okupansi {percent(redistribution.occupancyDiff)} · confidence{" "}
-              {percent(redistribution.confidence)}
-            </p>
-          )}
+        >
+          <div className="flex items-center justify-between">
+            <span className={cn("text-label font-semibold", i === 0 ? "text-accent" : "text-muted")}>
+              {i === 0 ? "Pilihan terbaik" : `Alternatif ${i}`}
+            </span>
+            {r.women && (
+              <span className="flex items-center gap-1 rounded-full bg-tint px-2 py-0.5 text-label font-semibold text-primary">
+                <UserRound size={11} /> Gerbong wanita
+              </span>
+            )}
+          </div>
+          <div className="mt-1 flex items-center gap-2 font-display text-body font-bold text-ink">
+            <span style={{ color: DENSITY_COLOR.RED }}>Gerbong {r.from}</span>
+            <ArrowRight size={15} className="text-accent" />
+            <span style={{ color: DENSITY_COLOR.GREEN }}>Gerbong {r.to}</span>
+          </div>
+          <div className="mt-0.5 text-label text-muted">
+            ±{passengersToMove(occ(r.from), occ(r.to))} penumpang · keyakinan {percent(r.confidence)}
+          </div>
+        </button>
+      ))}
+
+      {announcement && (
+        <div className="rounded-2xl bg-canvas px-3.5 py-3">
+          <div className="flex items-center gap-1.5 text-label font-semibold text-primary">
+            <Megaphone size={13} /> Pengumuman yang disiarkan
+          </div>
+          <p className="mt-1 text-label text-ink">{announcement.textId ?? announcement.text}</p>
+          <p className="mt-1 text-label text-faint">{announcement.textEn}</p>
         </div>
       )}
-    </Panel>
+    </div>
   );
 }

@@ -1,77 +1,61 @@
-import { useEffect, useState } from "react";
-import { Volume2, VolumeX, Wifi, WifiOff, Home } from "lucide-react";
-import { useThemisStore, useStation, useTrainSummary } from "@/store/useThemisStore";
-import { percent } from "@/lib/format";
+import { CircleHelp, Home, Pause, Play, Volume2, VolumeX } from "lucide-react";
+import { useThemisStore, useStation } from "@/store/useThemisStore";
+import { DENSITY_COLOR } from "@/lib/format";
 import { StatusPill } from "@/components/ui/KpiCard";
 
 interface HeaderProps {
   voiceEnabled: boolean;
   onToggleVoice: () => void;
+  onHelp: () => void;
 }
 
-export function Header({ voiceEnabled, onToggleVoice }: HeaderProps) {
-  const summary = useTrainSummary();
+const iconBtn =
+  "inline-flex h-9 items-center justify-center gap-1.5 rounded-full border border-line bg-white px-2.5 text-label font-semibold text-muted transition hover:border-primary/30 hover:text-ink";
+
+export function Header({ voiceEnabled, onToggleVoice, onHelp }: HeaderProps) {
   const station = useStation();
   const isLive = useThemisStore((s) => s.isLive);
-  const tick = useThemisStore((s) => s.tick);
-  const [clock, setClock] = useState(() => new Date());
-
-  useEffect(() => {
-    const id = setInterval(() => setClock(new Date()), 1000);
-    return () => clearInterval(id);
-  }, []);
+  const toggleLive = useThemisStore((s) => s.toggleLive);
 
   return (
-    <header className="glass z-30 flex h-14 shrink-0 items-center justify-between gap-3 rounded-2xl px-3 sm:h-16 sm:px-4">
-      <div className="flex min-w-0 items-center gap-2.5">
-        <a href="#/" title="Kembali ke beranda" className="flex min-w-0 items-center">
-          <img
-            src="/themis-logo.png"
-            alt="THEMIS — Spatial Occupancy Intelligence"
-            className="h-6 w-auto sm:h-8"
-          />
+    <header className="card z-30 flex h-14 shrink-0 items-center justify-between gap-3 rounded-2xl px-3 sm:px-4">
+      <div className="flex min-w-0 items-center gap-3">
+        <a href="#/" title="Kembali ke beranda" className="shrink-0">
+          <img src="/themis-logo.png" alt="THEMIS" className="h-6 w-auto sm:h-7" />
         </a>
+        <span className="hidden h-6 w-px bg-line sm:block" />
+        <div className="hidden min-w-0 sm:block">
+          <div className="truncate text-body font-semibold text-ink">Demo: KRL 10 gerbong</div>
+          <div className="truncate text-label text-faint">Posisi {station.name} · data simulasi</div>
+        </div>
       </div>
 
-      <div className="hidden items-center gap-2 lg:flex">
-        <StatusPill label={isLive ? "Live" : "Paused"} color={isLive ? "#16A34A" : "#F59E0B"} pulse={isLive} />
-        <span className="glass-soft rounded-full px-3 py-1.5 font-mono text-[11px] text-muted">
-          {station.name} · tick {tick}
-        </span>
-        <span className="glass-soft rounded-full px-3 py-1.5 font-mono text-[11px] font-semibold text-primary">
-          {percent(summary.avgOccupancy, 1)} avg
-        </span>
-        <span className="glass-soft rounded-full px-3 py-1.5 font-mono text-[11px] text-muted">
-          {summary.redCars}R · {summary.yellowCars}Y · {summary.greenCars}G
-        </span>
-      </div>
-
-      <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-        <a
-          href="#/"
-          title="Beranda"
-          className="glass-soft rounded-xl p-2 text-muted transition hover:text-ink"
-        >
-          <Home size={16} />
-        </a>
+      <div className="flex shrink-0 items-center gap-1.5">
+        <StatusPill
+          className="hidden md:inline-flex"
+          label={isLive ? "Live · tiap 4 dtk" : "Dijeda"}
+          color={isLive ? DENSITY_COLOR.GREEN : DENSITY_COLOR.YELLOW}
+          pulse={isLive}
+        />
+        <button onClick={toggleLive} className={iconBtn} title={isLive ? "Jeda simulasi" : "Lanjutkan simulasi"}>
+          {isLive ? <Pause size={15} /> : <Play size={15} />}
+          <span className="hidden lg:inline">{isLive ? "Jeda" : "Lanjut"}</span>
+        </button>
         <button
           onClick={onToggleVoice}
+          className={iconBtn}
           title={voiceEnabled ? "Matikan suara pengumuman" : "Nyalakan suara pengumuman"}
-          className="glass-soft rounded-xl p-2 text-muted transition hover:text-ink"
         >
-          {voiceEnabled ? <Volume2 size={16} /> : <VolumeX size={16} />}
+          {voiceEnabled ? <Volume2 size={15} /> : <VolumeX size={15} />}
+          <span className="hidden lg:inline">Suara</span>
         </button>
-        <div className="glass-soft hidden items-center gap-2 rounded-xl px-3 py-2 sm:flex">
-          {isLive ? <Wifi size={14} className="text-green" /> : <WifiOff size={14} className="text-yellow" />}
-          <div className="text-right leading-none">
-            <div className="font-mono text-[13px] font-semibold text-ink">
-              {clock.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}
-            </div>
-            <div className="mt-0.5 text-[9px] uppercase tracking-wider text-faint">
-              {clock.toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "short" })}
-            </div>
-          </div>
-        </div>
+        <button onClick={onHelp} className={iconBtn} title="Putar ulang tur panduan" data-tour="help">
+          <CircleHelp size={15} />
+          <span className="hidden lg:inline">Panduan</span>
+        </button>
+        <a href="#/" title="Beranda" className={iconBtn}>
+          <Home size={15} />
+        </a>
       </div>
     </header>
   );

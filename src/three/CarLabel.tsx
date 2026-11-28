@@ -1,0 +1,70 @@
+import { DENSITY_COLOR, DENSITY_LABEL, percent } from "@/lib/format";
+import { WOMEN_CARS } from "@/lib/constants";
+import { cn } from "@/lib/cn";
+import type { CarOccupancy } from "@/types";
+
+interface Props {
+  car: CarOccupancy;
+  role: "source" | "target" | null;
+  expanded: boolean;
+}
+
+/**
+ * Label gerbong di atas model 3D.
+ * - Ringkas : nomor + titik status + persen (semua gerbong, tidak ramai).
+ * - Lengkap : nama, status, bar okupansi, dan peran dalam rekomendasi
+ *             (gerbong terpilih / di-hover / sumber / tujuan).
+ */
+export function CarLabel({ car, role, expanded }: Props) {
+  const color = DENSITY_COLOR[car.densityIndicator];
+  const women = WOMEN_CARS.has(car.carId);
+
+  if (!expanded) {
+    return (
+      <div className="flex items-center gap-1.5 whitespace-nowrap rounded-full border border-line bg-white/90 py-0.5 pl-1 pr-2 font-mono text-label font-medium text-ink shadow-card backdrop-blur">
+        <span
+          className="flex h-5 w-5 items-center justify-center rounded-full text-white"
+          style={{ background: color }}
+        >
+          {car.carId}
+        </span>
+        {percent(car.occupancyRatio)}
+      </div>
+    );
+  }
+
+  return (
+    <div
+      className={cn(
+        "w-40 whitespace-nowrap rounded-xl border-2 bg-white px-3 py-2 text-left shadow-float",
+        role === "source" && "border-high",
+        role === "target" && "border-low",
+        role == null && "border-line",
+      )}
+    >
+      {role && (
+        <div
+          className="mb-1 inline-flex rounded-full px-2 py-0.5 font-mono text-label font-medium uppercase tracking-wider text-white"
+          style={{ background: role === "source" ? DENSITY_COLOR.RED : DENSITY_COLOR.GREEN }}
+        >
+          {role === "source" ? "Terlalu padat" : "Tujuan pindah"}
+        </div>
+      )}
+      <div className="flex items-baseline justify-between gap-2">
+        <span className="font-display text-body font-bold text-ink">
+          Gerbong {car.carId}
+          {women && <span className="ml-1 text-label font-medium text-primary">· Wanita</span>}
+        </span>
+      </div>
+      <div className="mt-0.5 flex items-center justify-between text-label">
+        <span className="font-semibold" style={{ color }}>
+          {DENSITY_LABEL[car.densityIndicator]}
+        </span>
+        <span className="font-mono text-ink">{percent(car.occupancyRatio)}</span>
+      </div>
+      <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-tint">
+        <div className="h-full rounded-full" style={{ width: `${car.occupancyRatio * 100}%`, background: color }} />
+      </div>
+    </div>
+  );
+}

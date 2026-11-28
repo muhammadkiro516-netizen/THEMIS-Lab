@@ -1,4 +1,5 @@
 import type { DensityIndicator } from "@/types";
+import { CAPACITY_PER_CAR } from "@/lib/constants";
 
 export const DENSITY_COLOR: Record<DensityIndicator, string> = {
   GREEN: "#16A34A",
@@ -6,11 +7,23 @@ export const DENSITY_COLOR: Record<DensityIndicator, string> = {
   RED: "#ED242B",
 };
 
+/** Satu-satunya label kepadatan yang dipakai di seluruh UI. */
 export const DENSITY_LABEL: Record<DensityIndicator, string> = {
-  GREEN: "Lengang",
+  GREEN: "Lega",
   YELLOW: "Sedang",
   RED: "Padat",
 };
+
+export const DENSITY_RANGE: Record<DensityIndicator, string> = {
+  GREEN: "< 40%",
+  YELLOW: "40–70%",
+  RED: "> 70%",
+};
+
+export const DENSITY_ORDER: DensityIndicator[] = ["GREEN", "YELLOW", "RED"];
+
+/** "Gerbong 3" — penamaan gerbong yang konsisten untuk audiens awam. */
+export const carName = (carId: number) => `Gerbong ${carId}`;
 
 export const DENSITY_HEX_INT: Record<DensityIndicator, number> = {
   GREEN: 0x16a34a,
@@ -54,4 +67,9 @@ export function formatIdr(value: number): string {
 
 export function carCode(carId: number): string {
   return `car_${String(carId).padStart(2, "0")}`;
+}
+
+/** Perkiraan jumlah penumpang yang perlu pindah agar dua gerbong seimbang. */
+export function passengersToMove(fromOcc: number, toOcc: number): number {
+  return Math.max(1, Math.round(((fromOcc - toOcc) / 2) * CAPACITY_PER_CAR));
 }

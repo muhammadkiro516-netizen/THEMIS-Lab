@@ -4,6 +4,9 @@ import { Html, Line } from "@react-three/drei";
 import * as THREE from "three";
 import { useThemisStore } from "@/store/useThemisStore";
 import { carX } from "@/three/models";
+import { DENSITY_COLOR, passengersToMove } from "@/lib/format";
+import { BRAND } from "@/lib/theme";
+import { useIsSmall } from "@/lib/useIsSmall";
 
 const ROOF_Y = 1.12;
 const ARC_Y = 3.0;
@@ -11,10 +14,9 @@ const RING_Y = 1.02;
 const DOTS = 9;
 const DUR = 1.6;
 
-const FROM_COLOR = new THREE.Color("#ED242B");
-const TO_COLOR = new THREE.Color("#16A34A");
+const FROM_COLOR = new THREE.Color(DENSITY_COLOR.RED);
+const TO_COLOR = new THREE.Color(DENSITY_COLOR.GREEN);
 
-const IS_SMALL = typeof window !== "undefined" && window.innerWidth < 1024;
 
 /**
  * Visualisasi "Pindah Penumpang": busur beranimasi dari gerbong sumber
@@ -23,6 +25,7 @@ const IS_SMALL = typeof window !== "undefined" && window.innerWidth < 1024;
 export function RedistributionFlow() {
   const redistribution = useThemisStore((s) => s.redistribution);
   const selectedCarId = useThemisStore((s) => s.selectedCarId);
+  const small = useIsSmall();
 
   const from = redistribution?.fromCarId;
   const to = redistribution?.toCarId;
@@ -110,7 +113,7 @@ export function RedistributionFlow() {
       <Line
         ref={lineRef as never}
         points={points}
-        color="#EC6C25"
+        color={BRAND.accent}
         lineWidth={emphasized ? 3.2 : 2.2}
         dashed
         dashSize={0.24}
@@ -127,39 +130,33 @@ export function RedistributionFlow() {
           }}
         >
           <sphereGeometry args={[1, 10, 10]} />
-          <meshBasicMaterial color="#ED242B" toneMapped={false} />
+          <meshBasicMaterial color={DENSITY_COLOR.RED} toneMapped={false} />
         </mesh>
       ))}
 
       <mesh ref={arrowRef} rotation={[Math.PI, 0, 0]}>
         <coneGeometry args={[0.16, 0.34, 12]} />
-        <meshBasicMaterial color="#16A34A" transparent opacity={0.85} toneMapped={false} />
+        <meshBasicMaterial color={DENSITY_COLOR.GREEN} transparent opacity={0.85} toneMapped={false} />
       </mesh>
 
       <mesh ref={ringFromRef} rotation={[-Math.PI / 2, 0, 0]}>
         <ringGeometry args={[0.55, 0.68, 40]} />
-        <meshBasicMaterial color="#ED242B" transparent opacity={0.5} toneMapped={false} side={THREE.DoubleSide} />
+        <meshBasicMaterial color={DENSITY_COLOR.RED} transparent opacity={0.5} toneMapped={false} side={THREE.DoubleSide} />
       </mesh>
       <mesh ref={ringToRef} rotation={[-Math.PI / 2, 0, 0]}>
         <ringGeometry args={[0.55, 0.68, 40]} />
-        <meshBasicMaterial color="#16A34A" transparent opacity={0.5} toneMapped={false} side={THREE.DoubleSide} />
+        <meshBasicMaterial color={DENSITY_COLOR.GREEN} transparent opacity={0.5} toneMapped={false} side={THREE.DoubleSide} />
       </mesh>
 
-      {apex && (
+      {apex && redistribution && (
         <Html
-          position={[apex.x, apex.y + 0.3, 0]}
+          position={[apex.x, apex.y + 0.35, 0]}
           center
-          distanceFactor={IS_SMALL ? 14 : 22}
-          zIndexRange={[25, 0]}
+          zIndexRange={[45, 30]}
           style={{ pointerEvents: "none" }}
         >
-          <div className="whitespace-nowrap rounded-full border border-secondary/30 bg-white/95 px-2 py-0.5 text-center shadow-sm backdrop-blur sm:px-3 sm:py-1">
-            <div className="text-[9px] font-bold uppercase tracking-wider text-secondary sm:text-[10.5px]">
-              Pindah<span className="hidden sm:inline"> Penumpang</span>
-            </div>
-            <div className="font-mono text-[8.5px] text-slate-600 sm:text-[9.5px]">
-              G{String(from).padStart(2, "0")} → G{String(to).padStart(2, "0")}
-            </div>
+          <div className="whitespace-nowrap rounded-full bg-accent px-3 py-1 text-center text-label font-semibold text-white shadow-float">
+            {small ? "" : "Pindahkan "}±{passengersToMove(redistribution.fromOccupancy, redistribution.toOccupancy)} penumpang → Gerbong {to}
           </div>
         </Html>
       )}

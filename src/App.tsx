@@ -1,6 +1,8 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Landing } from "@/pages/Landing";
-import { Dashboard } from "@/pages/Dashboard";
+
+// Dashboard (three.js, recharts) dimuat hanya saat dibuka — landing jadi ringan.
+const Dashboard = lazy(() => import("@/pages/Dashboard").then((m) => ({ default: m.Dashboard })));
 
 type Route = "landing" | "dashboard";
 
@@ -20,5 +22,11 @@ export default function App() {
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
 
-  return route === "dashboard" ? <Dashboard /> : <Landing />;
+  return route === "dashboard" ? (
+    <Suspense fallback={<div className="skeleton-shimmer h-dvh w-full" />}>
+      <Dashboard />
+    </Suspense>
+  ) : (
+    <Landing />
+  );
 }

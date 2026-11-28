@@ -5,6 +5,7 @@ import { WOMEN_CARS, TRAIN_ID, FORMATION } from "@/lib/constants";
 import { SCENARIOS } from "@/engine/scenarios";
 import { Female } from "@/components/icons/Female";
 import { cn } from "@/lib/cn";
+import { BRAND, tint } from "@/lib/theme";
 
 /**
  * Skema 2D satu gerbong-per-blok (side elevation) — mengikuti gaya web
@@ -28,18 +29,18 @@ export function TrainDiagram2D() {
   const centerPct = (carId: number) => ((carId - 0.5) / cars.length) * 100;
 
   return (
-    <div className="scrollbar-slim h-full w-full overflow-auto bg-gradient-to-b from-[#f5f7fc] to-[#e7ecf8] p-3 sm:p-4">
+    <div className="scrollbar-slim h-full w-full overflow-auto bg-gradient-to-b from-canvas to-tint p-3 sm:p-4">
       <div className="mx-auto flex h-full min-h-[260px] min-w-[780px] max-w-4xl flex-col">
         {/* Header stasiun */}
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <div className="rounded-lg bg-primary px-3 py-1.5 text-center shadow-sm">
-              <div className="text-[11px] font-bold tracking-[0.18em] text-white">
+              <div className="text-label font-bold tracking-[0.18em] text-white">
                 {station.name.toUpperCase()}
               </div>
-              <div className="text-[7.5px] tracking-[0.3em] text-white/70">STASIUN · {station.code}</div>
+              <div className="text-label tracking-[0.3em] text-white/70">STASIUN · {station.code}</div>
             </div>
-            <div className="text-[11px] leading-tight text-muted">
+            <div className="text-label leading-tight text-muted">
               <div className="font-semibold text-ink">
                 {TRAIN_ID} · Formasi {FORMATION}
               </div>
@@ -49,9 +50,9 @@ export function TrainDiagram2D() {
             </div>
           </div>
           <div className="flex items-center gap-1.5">
-            <DotLegend color="#16A34A" label="Kosong" />
-            <DotLegend color="#F59E0B" label="Sedang" />
-            <DotLegend color="#ED242B" label="Penuh" />
+            <DotLegend color={DENSITY_COLOR.GREEN} label={DENSITY_LABEL.GREEN} />
+            <DotLegend color={DENSITY_COLOR.YELLOW} label={DENSITY_LABEL.YELLOW} />
+            <DotLegend color={DENSITY_COLOR.RED} label={DENSITY_LABEL.RED} />
           </div>
         </div>
 
@@ -87,9 +88,9 @@ export function TrainDiagram2D() {
                   )}
                   style={
                     isSource
-                      ? { borderColor: "#ED242B", boxShadow: "0 0 0 3px rgba(237,36,43,.15)" }
+                      ? { borderColor: DENSITY_COLOR.RED, boxShadow: "0 0 0 3px rgba(237,36,43,.15)" }
                       : isTarget
-                        ? { borderColor: "#16A34A", boxShadow: "0 0 0 3px rgba(22,163,74,.15)" }
+                        ? { borderColor: DENSITY_COLOR.GREEN, boxShadow: "0 0 0 3px rgba(22,163,74,.15)" }
                         : undefined
                   }
                 >
@@ -98,31 +99,31 @@ export function TrainDiagram2D() {
 
                   {/* badge sumber / tujuan */}
                   {isSource && (
-                    <span className="animate-badge-bob absolute -top-2.5 left-1/2 z-10 rounded-full bg-red-500 px-1.5 py-px text-[8px] font-bold uppercase tracking-wider text-white shadow">
+                    <span className="animate-badge-bob absolute -top-2.5 left-1/2 z-10 rounded-full bg-high px-1.5 py-px text-label font-bold uppercase tracking-wider text-white shadow">
                       Penuh
                     </span>
                   )}
                   {isTarget && (
-                    <span className="animate-badge-bob absolute -top-2.5 left-1/2 z-10 rounded-full bg-green-600 px-1.5 py-px text-[8px] font-bold uppercase tracking-wider text-white shadow" style={{ animationDelay: "0.3s" }}>
+                    <span className="animate-badge-bob absolute -top-2.5 left-1/2 z-10 rounded-full bg-low px-1.5 py-px text-label font-bold uppercase tracking-wider text-white shadow" style={{ animationDelay: "0.3s" }}>
                       Tujuan
                     </span>
                   )}
 
                   <div className="flex items-center justify-between px-1">
-                    <span className="font-mono text-[9px] font-bold text-slate-500">
+                    <span className="font-mono text-label font-bold text-muted">
                       G{String(car.carId).padStart(2, "0")}
                     </span>
-                    {WOMEN_CARS.has(car.carId) && <Female className="h-2.5 w-2.5 text-pink-500" />}
+                    {WOMEN_CARS.has(car.carId) && <Female className="h-2.5 w-2.5 text-primary" />}
                   </div>
 
-                  <div className="mt-0.5 text-center font-display text-[15px] font-bold leading-none" style={{ color }}>
+                  <div className="mt-0.5 text-center font-display text-body font-bold leading-none" style={{ color }}>
                     {percent(car.occupancyRatio)}
                   </div>
-                  <div className="mt-0.5 text-center text-[7.5px] font-semibold uppercase tracking-wider" style={{ color }}>
+                  <div className="mt-0.5 text-center text-label font-semibold uppercase tracking-wider" style={{ color }}>
                     {DENSITY_LABEL[car.densityIndicator]}
                   </div>
 
-                  <div className="mx-1.5 mt-1.5 h-1 overflow-hidden rounded-full bg-slate-200">
+                  <div className="mx-1.5 mt-1.5 h-1 overflow-hidden rounded-full bg-tint">
                     <div
                       className="h-full rounded-full transition-all duration-700"
                       style={{ width: `${car.occupancyRatio * 100}%`, background: color }}
@@ -134,14 +135,14 @@ export function TrainDiagram2D() {
                     <span
                       className="h-3.5 w-[9px] rounded-[2px] transition-all duration-500"
                       style={{
-                        background: doorOpen ? "rgba(45,42,112,.75)" : "#cbd5e1",
+                        background: doorOpen ? BRAND.primary : tint(BRAND.primary, 0.22),
                         transform: doorOpen ? "translateX(-5px)" : "none",
                       }}
                     />
                     <span
                       className="h-3.5 w-[9px] rounded-[2px] transition-all duration-500"
                       style={{
-                        background: doorOpen ? "rgba(45,42,112,.75)" : "#cbd5e1",
+                        background: doorOpen ? BRAND.primary : tint(BRAND.primary, 0.22),
                         transform: doorOpen ? "translateX(5px)" : "none",
                       }}
                     />
@@ -150,18 +151,18 @@ export function TrainDiagram2D() {
                   {/* Trend */}
                   <div className="mt-1 flex justify-center">
                     {car.prediction.trend === "increasing" ? (
-                      <TrendingUp size={11} className="text-red-500" />
+                      <TrendingUp size={11} className="text-high" />
                     ) : car.prediction.trend === "decreasing" ? (
-                      <TrendingDown size={11} className="text-green-600" />
+                      <TrendingDown size={11} className="text-low" />
                     ) : (
-                      <Minus size={11} className="text-slate-400" />
+                      <Minus size={11} className="text-faint" />
                     )}
                   </div>
 
                   {/* Roda */}
                   <div className="absolute inset-x-3 -bottom-[7px] flex justify-between">
-                    <span className="h-2.5 w-2.5 rounded-full border-2 border-slate-400 bg-white" />
-                    <span className="h-2.5 w-2.5 rounded-full border-2 border-slate-400 bg-white" />
+                    <span className="h-2.5 w-2.5 rounded-full border-2 border-faint bg-white" />
+                    <span className="h-2.5 w-2.5 rounded-full border-2 border-faint bg-white" />
                   </div>
                 </button>
               );
@@ -169,24 +170,24 @@ export function TrainDiagram2D() {
           </div>
 
           {/* Rel + peron */}
-          <div className="mt-2.5 h-[3px] rounded-full bg-slate-400" />
+          <div className="mt-2.5 h-[3px] rounded-full bg-faint" />
           <div className="mt-1 flex items-center justify-between">
-            <span className="rounded-sm bg-warning/15 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-widest text-[#b45309]">
+            <span className="rounded-sm bg-mid/15 px-2 py-0.5 text-label font-semibold uppercase tracking-widest text-ink">
               Garis Peron
             </span>
-            <span className="text-[10px] text-faint">Gerbong 1 &amp; 6 · gerbong wanita</span>
+            <span className="text-label text-faint">Gerbong 1 &amp; 6 · gerbong wanita</span>
           </div>
         </div>
 
         {/* Footer info */}
         <div className="mt-auto pt-3">
           {redistribution ? (
-            <div className="flex items-center justify-center gap-2 rounded-xl border border-secondary/25 bg-secondary/5 px-3 py-2 text-[11.5px] text-ink">
-              <span className="rounded-md bg-red-500 px-1.5 py-0.5 text-[9px] font-bold uppercase text-white">
+            <div className="flex items-center justify-center gap-2 rounded-xl border border-accent/25 bg-accent/5 px-3 py-2 text-label text-ink">
+              <span className="rounded-md bg-high px-1.5 py-0.5 text-label font-bold uppercase text-white">
                 G{String(redistribution.fromCarId).padStart(2, "0")}
               </span>
-              <span className="font-semibold text-secondary">Pindah Penumpang</span>
-              <span className="rounded-md bg-green-600 px-1.5 py-0.5 text-[9px] font-bold uppercase text-white">
+              <span className="font-semibold text-accent">Pindah Penumpang</span>
+              <span className="rounded-md bg-low px-1.5 py-0.5 text-label font-bold uppercase text-white">
                 G{String(redistribution.toCarId).padStart(2, "0")}
               </span>
               <span className="text-muted">
@@ -194,7 +195,7 @@ export function TrainDiagram2D() {
               </span>
             </div>
           ) : (
-            <div className="text-center text-[11px] text-faint">
+            <div className="text-center text-label text-faint">
               Distribusi seimbang — tidak ada redistribusi aktif.
             </div>
           )}
@@ -206,7 +207,7 @@ export function TrainDiagram2D() {
 
 function DotLegend({ color, label }: { color: string; label: string }) {
   return (
-    <span className="flex items-center gap-1 rounded-full border border-line bg-white px-2 py-1 text-[9.5px] font-semibold text-ink">
+    <span className="flex items-center gap-1 rounded-full border border-line bg-white px-2 py-1 text-label font-semibold text-ink">
       <span className="h-2 w-2 rounded-full" style={{ background: color }} />
       {label}
     </span>
@@ -229,29 +230,29 @@ function FlowTrack({
   return (
     <div className="absolute inset-x-0 top-2" style={{ left: `${leftPct}%`, width: `${widthPct}%` }}>
       {/* Track */}
-      <div className="relative h-3 rounded-full border border-secondary/30 bg-gradient-to-r from-red-200/70 via-amber-100/70 to-green-200/70">
+      <div className="relative h-3 rounded-full border border-accent/30 bg-gradient-to-r from-red-200/70 via-amber-100/70 to-green-200/70">
         {/* Titik penumpang beranimasi */}
         {[0, 1, 2, 3].map((i) => (
           <span
             key={i}
             className="flow-dot absolute top-1/2 h-2 w-2 -translate-y-1/2 rounded-full border border-white shadow-sm"
             style={{
-              background: reversed ? "#16A34A" : "#ED242B",
+              background: reversed ? DENSITY_COLOR.GREEN : DENSITY_COLOR.RED,
               animationDelay: `${i * 0.4}s`,
             }}
           />
         ))}
         {/* Panah tujuan */}
         <span
-          className="absolute -top-1 text-[11px] font-bold"
-          style={{ [reversed ? "left" : "right"]: "-4px", color: reversed ? "#16A34A" : "#ED242B" } as React.CSSProperties}
+          className="absolute -top-1 text-label font-bold"
+          style={{ [reversed ? "left" : "right"]: "-4px", color: reversed ? DENSITY_COLOR.GREEN : DENSITY_COLOR.RED } as React.CSSProperties}
         >
           {reversed ? "◀" : "▶"}
         </span>
       </div>
       {/* Label */}
       <div className="mt-1 flex justify-center">
-        <span className="rounded-full border border-secondary/25 bg-white px-2.5 py-0.5 text-[9.5px] font-bold uppercase tracking-wider text-secondary shadow-sm">
+        <span className="rounded-full border border-accent/25 bg-white px-2.5 py-0.5 text-label font-bold uppercase tracking-wider text-accent shadow-sm">
           Pindah Penumpang · G{String(fromCarId).padStart(2, "0")} → G{String(toCarId).padStart(2, "0")}
         </span>
       </div>

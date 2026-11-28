@@ -1,6 +1,7 @@
 import { Server, Cpu, Database, Radio, Box, Video, Sparkles, Timer } from "lucide-react";
 import { Panel } from "@/components/ui/Panel";
 import { useThemisStore, useTrainSummary } from "@/store/useThemisStore";
+import { DENSITY_COLOR } from "@/lib/format";
 
 /** Mirror `SystemHealth.tsx` — 8 check, mode simulasi lokal. */
 export function SystemHealthPanel() {
@@ -27,14 +28,14 @@ export function SystemHealthPanel() {
     },
   ];
 
-  const statusColor = { ok: "#16A34A", warning: "#F59E0B", error: "#ED242B" };
+  const statusColor = { ok: DENSITY_COLOR.GREEN, warning: DENSITY_COLOR.YELLOW, error: DENSITY_COLOR.RED };
   const okCount = items.filter((i) => i.status === "ok").length;
 
   return (
     <Panel
       title="System Health"
       action={
-        <span className="font-mono text-[10px] font-semibold text-green">
+        <span className="font-mono text-label font-semibold text-low">
           {okCount}/{items.length} OK
         </span>
       }
@@ -44,14 +45,14 @@ export function SystemHealthPanel() {
         {items.map((item) => (
           <li
             key={item.label}
-            className="flex items-center justify-between gap-2 rounded-lg bg-slate-50 px-2.5 py-1.5"
+            className="flex items-center justify-between gap-2 rounded-lg bg-canvas px-2.5 py-1.5"
           >
-            <span className="flex min-w-0 items-center gap-1.5 text-[11px] text-muted">
+            <span className="flex min-w-0 items-center gap-1.5 text-label text-muted">
               <item.icon size={11} className="shrink-0 text-faint" />
               <span className="truncate">{item.label}</span>
             </span>
             <span className="flex shrink-0 items-center gap-1.5">
-              <span className="truncate font-mono text-[10px] text-ink">{item.value}</span>
+              <span className="truncate font-mono text-label text-ink">{item.value}</span>
               <span className="h-1.5 w-1.5 rounded-full" style={{ background: statusColor[item.status] }} />
             </span>
           </li>

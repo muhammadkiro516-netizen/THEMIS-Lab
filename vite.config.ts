@@ -25,7 +25,7 @@ export default defineConfig({
           if (id.includes("recharts") || id.includes("d3-") || id.includes("victory-vendor")) {
             return "charts";
           }
-          if (id.includes("framer-motion")) {
+          if (id.includes("framer-motion") || id.includes("node_modules/motion")) {
             return "motion";
           }
           return undefined;

@@ -4,11 +4,7 @@ import { DENSITY_COLOR, DENSITY_LABEL, percent } from "@/lib/format";
 import { WOMEN_CARS } from "@/lib/constants";
 import { cn } from "@/lib/cn";
 
-/**
- * Strip gerbong di bawah viewport — mirror `TrainOverview`:
- * badge "Penuh" (sumber) & "Tujuan" (target), gerbong wanita 1 & 6,
- * tren prediksi per gerbong.
- */
+/** Deret 10 gerbong di bawah viewport — cara kedua (selain 3D) memilih gerbong. */
 export function CarStrip() {
   const cars = useThemisStore((s) => s.cars);
   const selectedCarId = useThemisStore((s) => s.selectedCarId);
@@ -18,81 +14,53 @@ export function CarStrip() {
   const redistribution = useThemisStore((s) => s.redistribution);
 
   return (
-    <div className="pointer-events-auto">
-      <div className="scrollbar-slim flex items-stretch gap-1.5 overflow-x-auto rounded-2xl p-2">
+    <div className="card rounded-2xl p-1.5" data-tour="strip">
+      <div className="scrollbar-slim flex items-stretch gap-1.5 overflow-x-auto pt-2.5">
         {cars.map((car) => {
           const color = DENSITY_COLOR[car.densityIndicator];
-          const active = selectedCarId === car.carId || hoveredCarId === car.carId;
+          const selected = selectedCarId === car.carId;
+          const active = selected || hoveredCarId === car.carId;
           const isSource = redistribution?.fromCarId === car.carId;
           const isTarget = redistribution?.toCarId === car.carId;
-          const isWomen = WOMEN_CARS.has(car.carId);
           return (
             <button
               key={car.carId}
-              onClick={() => selectCar(car.carId === selectedCarId ? null : car.carId)}
+              onClick={() => selectCar(selected ? null : car.carId)}
               onMouseEnter={() => hoverCar(car.carId)}
               onMouseLeave={() => hoverCar(null)}
+              aria-pressed={selected}
               className={cn(
-                "relative w-[92px] shrink-0 rounded-xl border bg-white px-2 py-1.5 text-left transition",
-                active ? "border-primary/40 shadow-sm" : "border-line hover:border-primary/25",
+                "relative min-w-[96px] flex-1 rounded-xl border-2 bg-white px-2 py-1.5 text-left transition",
+                selected ? "border-primary" : active ? "border-primary/30" : "border-transparent hover:bg-canvas",
+                isSource && !selected && "border-high/60",
+                isTarget && !selected && "border-low/60",
               )}
-              style={
-                isSource
-                  ? { borderColor: "rgba(237,36,43,.55)", boxShadow: "0 0 0 2px rgba(237,36,43,.12)" }
-                  : isTarget
-                    ? { borderColor: "rgba(22,163,74,.55)", boxShadow: "0 0 0 2px rgba(22,163,74,.12)" }
-                    : undefined
-              }
             >
-              <div className="flex items-center justify-between">
-                <span className="font-mono text-[10px] font-bold text-muted">
-                  G{String(car.carId).padStart(2, "0")}
-                </span>
-                {isWomen && <Female className="h-3 w-3 text-pink-500" />}
+              <div className="flex items-center justify-between gap-1 whitespace-nowrap text-label text-muted">
+                <span>Gerbong {car.carId}</span>
+                {WOMEN_CARS.has(car.carId) && <Female className="h-3 w-3 text-primary" />}
               </div>
-              <div className="mt-0.5 font-display text-[15px] font-bold leading-none" style={{ color }}>
+              <div className="font-display text-body font-bold" style={{ color }}>
                 {percent(car.occupancyRatio)}
               </div>
-              <div className="mt-1 h-1 w-full overflow-hidden rounded-full bg-slate-200">
-                <div
-                  className="h-full rounded-full transition-all duration-500"
-                  style={{ width: `${car.occupancyRatio * 100}%`, background: color }}
-                />
+              <div className="mt-0.5 h-1 w-full overflow-hidden rounded-full bg-tint">
+                <div className="h-full rounded-full transition-all duration-500" style={{ width: `${car.occupancyRatio * 100}%`, background: color }} />
               </div>
-              <div className="mt-1 flex items-center justify-between">
-                <span className="text-[8.5px] font-semibold uppercase tracking-wider" style={{ color }}>
-                  {DENSITY_LABEL[car.densityIndicator]}
-                </span>
-                {car.prediction.trend === "increasing" && <span className="text-[9px] text-red-500">▲</span>}
-                {car.prediction.trend === "decreasing" && <span className="text-[9px] text-green-600">▼</span>}
+              <div className="mt-0.5 text-label font-semibold" style={{ color }}>
+                {DENSITY_LABEL[car.densityIndicator]}
               </div>
-              {isSource && (
-                <span className="animate-badge-bob absolute -top-2 left-1/2 rounded-full bg-red-500 px-1.5 py-px text-[8px] font-bold uppercase tracking-wider text-white shadow">
-                  Penuh
-                </span>
-              )}
-              {isTarget && (
+              {(isSource || isTarget) && (
                 <span
-                  className="animate-badge-bob absolute -top-2 left-1/2 rounded-full bg-green-600 px-1.5 py-px text-[8px] font-bold uppercase tracking-wider text-white shadow"
-                  style={{ animationDelay: "0.3s" }}
+                  className="absolute -top-2.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full px-1.5 text-label font-semibold text-white"
+                  style={{ background: isSource ? DENSITY_COLOR.RED : DENSITY_COLOR.GREEN }}
                 >
-                  Tujuan
+                  {isSource ? "Padat" : "Tujuan"}
                 </span>
               )}
             </button>
           );
         })}
       </div>
-      {redistribution && (
-        <div className="mt-1.5 text-center text-[10.5px] text-muted">
-          <span className="rounded-md bg-white px-2 py-0.5 shadow-sm">
-            <span className="font-semibold text-red-600">Penuh</span> · Pindah Penumpang · Gerbong{" "}
-            {redistribution.fromCarId} <span className="font-bold text-secondary">→</span> Gerbong{" "}
-            {redistribution.toCarId} · <span className="font-semibold text-green-700">Tujuan</span> · selisih{" "}
-            {percent(redistribution.occupancyDiff)}
-          </span>
-        </div>
-      )}
     </div>
   );
 }
