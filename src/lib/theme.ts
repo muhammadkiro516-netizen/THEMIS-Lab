@@ -5,9 +5,22 @@
  */
 export const BRAND = {
   primary: "#2D2A70",
-  accent: "#EC6C25",
-  ink: "#1F2937",
+  /** Oranye sinyal: hanya aksi utama, kamera aktif, sapuan scan. */
+  accent: "#FF6A13",
+  ink: "#121833",
   white: "#FFFFFF",
+} as const;
+
+/** Ruang kendali (Lab Kamera, latar gelap). */
+export const CONTROL = {
+  bg: "#070B1A",
+  panel: "#0E1430",
+  raise: "#151D42",
+  line: "#1E2752",
+  /** Garis kuning keselamatan KRL (motif tipis). */
+  safety: "#FFD400",
+  /** Kamera tidak aktif (kerucut, garis kebenaran simulasi). */
+  idle: "#7C83E8",
 } as const;
 
 /** Campur dua warna hex (t = 0 → a, t = 1 → b). */

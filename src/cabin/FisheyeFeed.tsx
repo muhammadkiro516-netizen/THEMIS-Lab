@@ -57,13 +57,13 @@ function compose(
         }
         const m = mask[si];
         if (m === MASK_OCC) {
-          r = r + (237 - r) * a;
-          g = g + (36 - g) * a;
-          b = b + (43 - b) * a;
+          r = r + (255 - r) * a;
+          g = g + (59 - g) * a;
+          b = b + (48 - b) * a;
         } else if (m === MASK_FREE) {
-          r = r + (22 - r) * a * 0.85;
-          g = g + (200 - g) * a * 0.85;
-          b = b + (110 - b) * a * 0.85;
+          r = r + (25 - r) * a * 0.85;
+          g = g + (210 - g) * a * 0.85;
+          b = b + (124 - b) * a * 0.85;
         } else if (m === MASK_UNREAD) {
           const stripe = ((x + y) >> 2) & 1;
           const v = stripe ? 160 : 90;
@@ -127,18 +127,34 @@ export const FisheyeFeed = memo(function FisheyeFeed({ cam, size = 440, hud = tr
       if (!hud) return;
 
       const c = W / 2;
-      // garis sapuan radar
+      // sapuan radar: ekor oranye memudar + garis berpendar
       if (layerRef.current === "scan") {
         const ang = sweep % TAU;
+        const tail = ctx.createConicGradient(ang - 1.1, c, c);
+        tail.addColorStop(0, "rgba(255,106,19,0)");
+        tail.addColorStop(1.1 / TAU, "rgba(255,106,19,0.28)");
+        tail.addColorStop(1.1 / TAU + 0.0005, "rgba(255,106,19,0)");
+        tail.addColorStop(1, "rgba(255,106,19,0)");
+        ctx.fillStyle = tail;
+        ctx.beginPath();
+        ctx.moveTo(c, c);
+        ctx.arc(c, c, c * 0.98, ang - 1.1, ang);
+        ctx.closePath();
+        ctx.fill();
         const grad = ctx.createLinearGradient(c, c, c + Math.cos(ang) * c, c + Math.sin(ang) * c);
-        grad.addColorStop(0, "rgba(236,108,37,0.0)");
-        grad.addColorStop(1, "rgba(236,108,37,0.95)");
+        grad.addColorStop(0, "rgba(255,106,19,0.1)");
+        grad.addColorStop(1, "rgba(255,140,60,1)");
+        ctx.save();
+        ctx.shadowColor = "rgba(255,106,19,0.9)";
+        ctx.shadowBlur = W / 40;
         ctx.strokeStyle = grad;
-        ctx.lineWidth = W / 300;
+        ctx.lineWidth = W / 220;
+        ctx.lineCap = "round";
         ctx.beginPath();
         ctx.moveTo(c, c);
         ctx.lineTo(c + Math.cos(ang) * c * 0.98, c + Math.sin(ang) * c * 0.98);
         ctx.stroke();
+        ctx.restore();
       }
       // cincin sudut (30° / 60°) — membantu membaca distorsi lensa
       ctx.strokeStyle = "rgba(255,255,255,0.16)";

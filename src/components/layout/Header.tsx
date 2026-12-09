@@ -1,6 +1,6 @@
 import { CircleHelp, Home, Pause, Play, Volume2, VolumeX } from "lucide-react";
 import { useThemisStore, useStation } from "@/store/useThemisStore";
-import { DENSITY_COLOR } from "@/lib/format";
+import { DENSITY_TEXT } from "@/lib/format";
 import { StatusPill } from "@/components/ui/KpiCard";
 
 interface HeaderProps {
@@ -18,7 +18,8 @@ export function Header({ voiceEnabled, onToggleVoice, onHelp }: HeaderProps) {
   const toggleLive = useThemisStore((s) => s.toggleLive);
 
   return (
-    <header className="card z-30 flex h-14 shrink-0 items-center justify-between gap-3 rounded-2xl px-3 sm:px-4">
+    <header className="card relative z-30 flex h-14 shrink-0 items-center justify-between gap-3 overflow-hidden rounded-xl px-3 sm:px-4">
+      <span aria-hidden className="safety-line absolute inset-x-0 bottom-0" />
       <div className="flex min-w-0 items-center gap-3">
         <a href="#/" title="Kembali ke beranda" className="shrink-0">
           <img src="/themis-logo.png" alt="THEMIS" className="h-6 w-auto sm:h-7" />
@@ -34,7 +35,7 @@ export function Header({ voiceEnabled, onToggleVoice, onHelp }: HeaderProps) {
         <StatusPill
           className="hidden md:inline-flex"
           label={isLive ? "Live · tiap 4 dtk" : "Dijeda"}
-          color={isLive ? DENSITY_COLOR.GREEN : DENSITY_COLOR.YELLOW}
+          color={isLive ? DENSITY_TEXT.GREEN : DENSITY_TEXT.YELLOW}
           pulse={isLive}
         />
         <button onClick={toggleLive} className={iconBtn} title={isLive ? "Jeda simulasi" : "Lanjutkan simulasi"}>

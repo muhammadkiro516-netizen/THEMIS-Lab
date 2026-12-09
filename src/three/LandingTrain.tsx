@@ -1,11 +1,11 @@
 import { Suspense, useEffect, useMemo, useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { Html, Line, OrbitControls, useGLTF } from "@react-three/drei";
+import { Line, OrbitControls, useGLTF } from "@react-three/drei";
 import * as THREE from "three";
 import { buildTrainTemplate } from "@/three/trainTemplate";
 import { MODEL_SCALE, MODEL_URLS } from "@/three/models";
 import { GLOW_TEXTURE, SHADOW_TEXTURE } from "@/three/shadowTexture";
-import { DENSITY_COLOR, DENSITY_LABEL } from "@/lib/format";
+import { DENSITY_COLOR, DENSITY_TEXT, DENSITY_LABEL } from "@/lib/format";
 import { BRAND, SCENE } from "@/lib/theme";
 import type { DensityIndicator } from "@/types";
 import type { StoryPhase } from "@/three/story";
@@ -36,9 +36,26 @@ const CARS: StoryCar[] = [
 ];
 
 const levelOf = (o: number): DensityIndicator => (o > 0.7 ? "RED" : o >= 0.4 ? "YELLOW" : "GREEN");
+const isFocus = (car: StoryCar, phase: StoryPhase) =>
+  (phase === 0 && car.id === 3) || (phase === 1 && car.id !== 5) || (phase === 2 && car.id !== 5);
 
-function ShowcaseCarriage({ car, phase }: { car: StoryCar; phase: StoryPhase }) {
+/** Label gerbong = DOM biasa di atas kanvas (bukan drei Html: tidak ada root
+ *  React terpisah yang dilepas saat pindah halaman). Posisinya diatur useFrame. */
+const labelRefs: (HTMLDivElement | null)[] = [null, null, null];
+
+function ShowcaseCarriage({ car, phase, index }: { car: StoryCar; phase: StoryPhase; index: number }) {
   const { scene } = useGLTF(car.url);
+  const anchor = useRef<THREE.Group>(null);
+  const proj = useMemo(() => new THREE.Vector3(), []);
+  useFrame((state) => {
+    const el = labelRefs[index];
+    const a = anchor.current;
+    if (!el || !a) return;
+    a.getWorldPosition(proj).project(state.camera);
+    const { width, height } = state.size;
+    el.style.visibility = proj.z < 1 ? "visible" : "hidden";
+    el.style.transform = `translate(-50%, -50%) translate(${((proj.x + 1) / 2) * width}px, ${((1 - proj.y) / 2) * height}px)`;
+  });
   const template = useMemo(() => buildTrainTemplate(scene, car.url), [scene, car.url]);
   const occ = car.occ[phase];
   const level = levelOf(occ);
@@ -78,7 +95,6 @@ function ShowcaseCarriage({ car, phase }: { car: StoryCar; phase: StoryPhase }) 
     skinMat?.emissive.lerp(target, 0.06);
   });
 
-  const focus = (phase === 0 && car.id === 3) || (phase === 1 && car.id !== 5) || (phase === 2 && car.id !== 5);
 
   return (
     <group position={[car.x, 0, 0]}>
@@ -103,17 +119,7 @@ function ShowcaseCarriage({ car, phase }: { car: StoryCar; phase: StoryPhase }) 
         <primitive object={glowMat} attach="material" />
       </mesh>
 
-      <Html position={[0, 1.6, 0]} center zIndexRange={[10, 0]} style={{ pointerEvents: "none" }}>
-        <div
-          className="whitespace-nowrap rounded-xl border bg-white/95 px-2.5 py-1 text-center shadow-card transition-all duration-500"
-          style={{ opacity: focus ? 1 : 0.55, borderColor: DENSITY_COLOR[level] }}
-        >
-          <div className="font-mono text-label text-faint">Gerbong {car.id}</div>
-          <div className="text-label font-semibold" style={{ color: DENSITY_COLOR[level] }}>
-            {DENSITY_LABEL[level]} · {Math.round(occ * 100)}%
-          </div>
-        </div>
-      </Html>
+      <group ref={anchor} position={[0, 1.6, 0]} />
     </group>
   );
 }
@@ -167,6 +173,7 @@ function StoryArc({ visible }: { visible: boolean }) {
 export function LandingTrain({ phase }: { phase: StoryPhase }) {
   const small = useIsSmall();
   return (
+    <div className="relative h-full w-full">
     <Canvas
       dpr={[1, 1.6]}
       gl={{ antialias: true, powerPreference: "high-performance" }}
@@ -179,8 +186,8 @@ export function LandingTrain({ phase }: { phase: StoryPhase }) {
       <directionalLight position={[-9, 7, -8]} intensity={0.35} color={SCENE.fill} />
 
       <Suspense fallback={null}>
-        {CARS.map((c) => (
-          <ShowcaseCarriage key={c.id} car={c} phase={phase} />
+        {CARS.map((c, i) => (
+          <ShowcaseCarriage key={c.id} car={c} phase={phase} index={i} />
         ))}
         <StoryArc visible={phase === 1} />
       </Suspense>
@@ -196,5 +203,27 @@ export function LandingTrain({ phase }: { phase: StoryPhase }) {
         target={[0, 0.8, 0]}
       />
     </Canvas>
+      <div className="pointer-events-none absolute inset-0 z-10 overflow-hidden">
+        {CARS.map((car, i) => {
+          const occ = car.occ[phase];
+          const level = levelOf(occ);
+          return (
+            <div
+              key={car.id}
+              ref={(el) => {
+                labelRefs[i] = el;
+              }}
+              className="absolute left-0 top-0 whitespace-nowrap rounded-[10px] border bg-white/95 px-2.5 py-1 text-center shadow-card transition-opacity duration-200"
+              style={{ opacity: isFocus(car, phase) ? 1 : 0.55, borderColor: DENSITY_COLOR[level], visibility: "hidden" }}
+            >
+              <div className="font-mono text-label text-faint">Gerbong {car.id}</div>
+              <div className="text-label font-semibold" style={{ color: DENSITY_TEXT[level] }}>
+                {DENSITY_LABEL[level]} · {Math.round(occ * 100)}%
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
   );
 }

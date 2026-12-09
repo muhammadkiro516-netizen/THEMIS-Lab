@@ -89,7 +89,7 @@ export function Compare({
         <button
           type="button"
           aria-label="Geser untuk membandingkan"
-          className="absolute top-1/2 left-1/2 flex h-9 w-9 -translate-x-1/2 -translate-y-1/2 cursor-ew-resize items-center justify-center rounded-full bg-accent text-white shadow-float"
+          className="absolute top-1/2 left-1/2 flex h-9 w-9 -translate-x-1/2 -translate-y-1/2 cursor-ew-resize items-center justify-center rounded-full bg-accent text-on-accent shadow-float"
         >
           <ChevronsLeftRight size={16} />
         </button>

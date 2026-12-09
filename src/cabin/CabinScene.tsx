@@ -26,6 +26,8 @@ import { VisionDriver } from "@/cabin/VisionDriver";
 import { HELPER_LAYER, LIGHT_PRESET, camLabelRefs, crowdGroupRef, crowdRef, lightKey } from "@/cabin/shared";
 import { GX, GZ } from "@/cabin/vision";
 import { useThemisStore } from "@/store/useThemisStore";
+import { BRAND, CONTROL } from "@/lib/theme";
+import { UNSURE_COLOR } from "@/lib/format";
 
 export function CabinCanvas() {
   // Render adaptif: bila fps < 50, turunkan DPR dulu (jumlah penumpang dan
@@ -50,11 +52,12 @@ export function CabinCanvas() {
         onFallback={() => setDpr(1)}
       />
       <AdaptiveDpr />
-      <color attach="background" args={["#10142a"]} />
+      <color attach="background" args={[CONTROL.panel]} />
       <CabinLights />
       <CabinShell />
       <CrowdMesh />
       <CameraRigs />
+      <TransferFlow />
       <HeatOverlay />
       <GroundGrid />
       <CrowdDriver />
@@ -249,7 +252,7 @@ function CabinShell() {
 function GroundGrid() {
   return (
     <group position={[0, -0.02, 0]}>
-      <gridHelper args={[60, 60, "#2a3160", "#1b2147"]} layers={HELPER_LAYER} />
+      <gridHelper args={[60, 60, "#232C5E", "#171E47"]} layers={HELPER_LAYER} />
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.01, 0]} layers={HELPER_LAYER}>
         <planeGeometry args={[CABIN.length + 0.3, CABIN.width + 0.3]} />
         <meshBasicMaterial color="#060816" />
@@ -531,7 +534,7 @@ const coneFrag = /* glsl */ `
   void main(){
     float y = vUv.y;                 // 0 = alas (lantai), 1 = puncak (kamera)
     float band = smoothstep(0.0, 0.08, fract(y * 6.0 - uTime * 0.9)) * (1.0 - smoothstep(0.08, 0.16, fract(y * 6.0 - uTime * 0.9)));
-    float a = (0.035 + 0.05 * uActive) * (0.4 + y) + band * (0.08 + 0.14 * uActive);
+    float a = (0.035 + 0.075 * uActive) * (0.4 + y) + band * (0.08 + 0.22 * uActive);
     gl_FragColor = vec4(uColor, a);
   }
 `;
@@ -560,7 +563,7 @@ function CameraRigs() {
     () =>
       CAMERAS.map(() => ({
         cone: new THREE.ShaderMaterial({
-          uniforms: { uTime: { value: 0 }, uColor: { value: new THREE.Color("#EC6C25") }, uActive: { value: 0 } },
+          uniforms: { uTime: { value: 0 }, uColor: { value: new THREE.Color(BRAND.accent) }, uActive: { value: 0 } },
           vertexShader: coneVert,
           fragmentShader: coneFrag,
           transparent: true,
@@ -571,7 +574,7 @@ function CameraRigs() {
         ring: new THREE.ShaderMaterial({
           uniforms: {
             uTime: { value: 0 },
-            uColor: { value: new THREE.Color("#EC6C25") },
+            uColor: { value: new THREE.Color(BRAND.accent) },
             uActive: { value: 0 },
             uHalf: { value: new THREE.Vector2(CABIN.length / 8 / ZONE_R, HALF_W / ZONE_R) },
           },
@@ -603,7 +606,7 @@ function CameraRigs() {
     mats.forEach((m, i) => {
       const active = i === activeCam ? 1 : 0;
       const conf = stats?.perCam[i]?.confidence ?? 1;
-      const col = conf < 0.5 ? "#9CA3AF" : i === activeCam ? "#EC6C25" : "#8B87E8";
+      const col = conf < 0.5 ? UNSURE_COLOR : i === activeCam ? BRAND.accent : CONTROL.idle;
       for (const mm of [m.cone, m.ring]) {
         mm.uniforms.uTime.value = t + i * 0.37;
         mm.uniforms.uActive.value = THREE.MathUtils.lerp(mm.uniforms.uActive.value, active, 0.1);
@@ -664,11 +667,11 @@ export function CamLabels() {
           ref={(el) => {
             camLabelRefs[i] = el;
           }}
-          className="absolute left-0 top-0 whitespace-nowrap rounded-full px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-white shadow"
+          className="absolute left-0 top-0 whitespace-nowrap rounded-[5px] px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider shadow"
           style={{
             opacity: 0,
-            background: i === activeCam ? "#EC6C25" : "rgba(15,18,34,0.85)",
-            border: "1px solid rgba(255,255,255,0.25)",
+            background: i === activeCam ? BRAND.accent : "rgba(7,11,26,0.88)",
+            color: i === activeCam ? CONTROL.bg : "#fff",
           }}
         >
           CAM {cam.id}
@@ -676,6 +679,70 @@ export function CamLabels() {
         </span>
       ))}
     </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Aliran "Jalankan saran": chevron oranye di lorong menuju ujung      */
+/* gerbong tujuan (alat bantu visual, tidak terlihat kamera visi)      */
+/* ------------------------------------------------------------------ */
+
+const flowFrag = /* glsl */ `
+  uniform float uTime; uniform float uDir; uniform float uFade; uniform float uLen; uniform vec3 uColor;
+  varying vec2 vUv;
+  void main(){
+    float X = (vUv.x - 0.5) * uLen;
+    float Y = (vUv.y - 0.5) * 0.8;
+    if (abs(Y) > 0.3) discard;
+    float c = fract((X * uDir + abs(Y) * 0.9) / 0.9 - uTime * 1.7);
+    float band = smoothstep(0.0, 0.06, c) * (1.0 - smoothstep(0.2, 0.3, c));
+    float q = uDir > 0.0 ? vUv.x : 1.0 - vUv.x;          // 0 = ujung asal, 1 = ujung tujuan
+    float a = band * smoothstep(0.02, 0.3, q) * uFade * 0.95;
+    gl_FragColor = vec4(uColor, a);
+  }
+`;
+
+function TransferFlow() {
+  const req = useCabinLab((s) => s.transferReq);
+  const mesh = useRef<THREE.Mesh>(null);
+  const t0 = useRef(-1);
+  const mat = useMemo(
+    () =>
+      new THREE.ShaderMaterial({
+        uniforms: {
+          uTime: { value: 0 },
+          uDir: { value: 1 },
+          uFade: { value: 0 },
+          uLen: { value: CABIN.length },
+          uColor: { value: new THREE.Color(BRAND.accent) },
+        },
+        vertexShader: coneVert,
+        fragmentShader: flowFrag,
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+      }),
+    [],
+  );
+  useEffect(() => () => mat.dispose(), [mat]);
+  useEffect(() => {
+    if (!req) return;
+    t0.current = performance.now();
+    mat.uniforms.uDir.value = req.dir;
+  }, [req, mat]);
+  useFrame((state) => {
+    const m = mesh.current;
+    if (!m) return;
+    const e = t0.current < 0 ? 1e9 : (performance.now() - t0.current) / 1000;
+    const fade = e < 0.25 ? e / 0.25 : e < 6 ? 1 : Math.max(0, 1 - (e - 6) / 0.8);
+    m.visible = fade > 0;
+    mat.uniforms.uFade.value = fade;
+    mat.uniforms.uTime.value = state.clock.elapsedTime;
+  });
+  return (
+    <mesh ref={mesh} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.05, 0]} material={mat} layers={HELPER_LAYER} renderOrder={7} visible={false}>
+      <planeGeometry args={[CABIN.length, 0.8]} />
+    </mesh>
   );
 }
 
@@ -707,15 +774,15 @@ function HeatOverlay() {
         continue;
       }
       if (unread > read) {
-        data[k] = 150;
-        data[k + 1] = 155;
-        data[k + 2] = 165;
+        data[k] = 138;
+        data[k + 1] = 147;
+        data[k + 2] = 168;
         data[k + 3] = 170;
         continue;
       }
       const f = Math.max(0, Math.min(1, visionBus.cellOcc[i] / read));
       // hijau → kuning → merah (warna status THEMIS)
-      const [r, g, b] = f < 0.5 ? lerp3([22, 163, 74], [245, 158, 11], f * 2) : lerp3([245, 158, 11], [237, 36, 43], (f - 0.5) * 2);
+      const [r, g, b] = f < 0.5 ? lerp3([25, 210, 124], [255, 176, 32], f * 2) : lerp3([255, 176, 32], [255, 59, 48], (f - 0.5) * 2);
       data[k] = r;
       data[k + 1] = g;
       data[k + 2] = b;

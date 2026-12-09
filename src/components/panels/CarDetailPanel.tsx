@@ -2,7 +2,7 @@ import { MousePointerClick, ScanLine, X, DoorOpen, DoorClosed, HeartPulse, Trend
 import { motion } from "motion/react";
 import type { ReactNode } from "react";
 import { useThemisStore, useSelectedCar } from "@/store/useThemisStore";
-import { DENSITY_COLOR, DENSITY_LABEL, percent } from "@/lib/format";
+import { DENSITY_COLOR, DENSITY_TEXT, DENSITY_LABEL, percent } from "@/lib/format";
 import { riskLabel } from "@/engine/risk";
 import { ACTION_LABEL } from "@/engine/cales";
 import { MiniBar, StatusPill } from "@/components/ui/KpiCard";
@@ -18,7 +18,7 @@ export function CarDetailPanel() {
 
   if (!car) {
     return (
-      <div className="flex flex-col items-center rounded-2xl bg-canvas px-4 py-8 text-center">
+      <div className="flex flex-col items-center rounded-xl bg-canvas px-4 py-8 text-center">
         <MousePointerClick size={22} className="text-primary" />
         <p className="mt-3 text-body font-semibold text-ink">Belum ada gerbong dipilih</p>
         <p className="mt-1 text-label text-muted">Klik gerbong di tampilan 3D atau di deret gerbong di bawahnya.</p>
@@ -27,6 +27,7 @@ export function CarDetailPanel() {
   }
 
   const color = DENSITY_COLOR[car.densityIndicator];
+  const textColor = DENSITY_TEXT[car.densityIndicator];
   const door = doorStates[car.carId];
   const c = cales[car.carId];
   const doorOpen = door?.doorAction === "OPEN_MIDDLE";
@@ -37,7 +38,7 @@ export function CarDetailPanel() {
       initial={{ opacity: 0, y: -10 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -10 }}
-      className="rounded-2xl border border-line bg-white"
+      className="rounded-xl border border-line bg-white"
     >
       <header className="flex items-center justify-between border-b border-line px-4 py-3">
         <div className="flex items-center gap-2">
@@ -57,7 +58,7 @@ export function CarDetailPanel() {
       <div className="space-y-3 px-4 py-3">
         <div className="flex items-end justify-between">
           <div>
-            <div className="font-display text-display font-bold leading-none" style={{ color }}>
+            <div className="num text-display leading-none" style={{ color: textColor }}>
               {percent(car.occupancyRatio)}
             </div>
             <div className="mt-1 text-label text-muted">
@@ -72,7 +73,7 @@ export function CarDetailPanel() {
           <Stat
             label="Risiko"
             value={`${riskLabel(car.riskScore)} (${car.riskScore.toFixed(1)})`}
-            color={car.riskScore > 0.6 ? DENSITY_COLOR.RED : car.riskScore > 0.3 ? DENSITY_COLOR.YELLOW : DENSITY_COLOR.GREEN}
+            color={car.riskScore > 0.6 ? DENSITY_TEXT.RED : car.riskScore > 0.3 ? DENSITY_TEXT.YELLOW : DENSITY_TEXT.GREEN}
           />
           <Stat
             label="Prediksi 15 menit"
@@ -87,7 +88,7 @@ export function CarDetailPanel() {
               )
             }
           />
-          <Stat label="Kamera" value={`${car.cameraId} · active`} color={DENSITY_COLOR.GREEN} />
+          <Stat label="Kamera" value={`${car.cameraId} · active`} color={DENSITY_TEXT.GREEN} />
         </div>
 
         <button

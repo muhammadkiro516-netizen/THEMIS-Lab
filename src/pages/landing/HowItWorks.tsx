@@ -2,7 +2,7 @@ import { ArrowRight, ChevronDown, Megaphone } from "lucide-react";
 import { StickyScroll, type StickyItem } from "@/components/ext/aceternity/StickyScroll";
 import { SectionHead } from "@/pages/landing/SectionHead";
 import { TrainStrip } from "@/pages/landing/TrainStrip";
-import { DENSITY_COLOR, DENSITY_LABEL, DENSITY_ORDER, DENSITY_RANGE } from "@/lib/format";
+import { DENSITY_COLOR, DENSITY_TEXT, DENSITY_LABEL, DENSITY_ORDER, DENSITY_RANGE } from "@/lib/format";
 
 const PIPELINE = [
   ["Kamera fisheye plafon", "Empat kamera per gerbong menangkap seluruh lantai 360°."],
@@ -17,7 +17,7 @@ const PIPELINE = [
 ];
 
 const Frame = ({ children }: { children: React.ReactNode }) => (
-  <div className="card flex h-full min-h-[280px] flex-col justify-center overflow-hidden rounded-3xl p-5">{children}</div>
+  <div className="card flex h-full min-h-[280px] flex-col justify-center overflow-hidden rounded-[14px] p-5">{children}</div>
 );
 
 const ITEMS: StickyItem[] = [
@@ -51,7 +51,7 @@ const ITEMS: StickyItem[] = [
         <div className="mt-5 grid grid-cols-3 gap-2">
           {DENSITY_ORDER.map((d) => (
             <div key={d} className="rounded-xl bg-canvas px-3 py-2">
-              <div className="flex items-center gap-1.5 text-label font-semibold" style={{ color: DENSITY_COLOR[d] }}>
+              <div className="flex items-center gap-1.5 text-label font-semibold" style={{ color: DENSITY_TEXT[d] }}>
                 <span className="h-2 w-2 rounded-full" style={{ background: DENSITY_COLOR[d] }} />
                 {DENSITY_LABEL[d]}
               </div>
@@ -69,17 +69,17 @@ const ITEMS: StickyItem[] = [
       "Saat ada gerbong merah, THEMIS memilih gerbong tujuan terbaik, membuka pintu tengah, dan menyiarkan pengumuman dalam dua bahasa.",
     content: (
       <Frame>
-        <div className="eyebrow text-accent">Rekomendasi #1</div>
+        <div className="eyebrow text-accent-ink">Rekomendasi #1</div>
         <div className="mt-3 flex items-center gap-3 font-display text-body font-bold text-ink">
-          <span className="rounded-xl px-3 py-2 text-white" style={{ background: DENSITY_COLOR.RED }}>
+          <span className="rounded-xl px-3 py-2 text-on-accent" style={{ background: DENSITY_COLOR.RED }}>
             Gerbong 3 · 97%
           </span>
-          <ArrowRight className="text-accent" />
-          <span className="rounded-xl px-3 py-2 text-white" style={{ background: DENSITY_COLOR.GREEN }}>
+          <ArrowRight className="text-accent-ink" />
+          <span className="rounded-xl px-3 py-2 text-on-accent" style={{ background: DENSITY_COLOR.GREEN }}>
             Gerbong 9 · 22%
           </span>
         </div>
-        <div className="mt-5 rounded-2xl bg-canvas p-4">
+        <div className="mt-5 rounded-xl bg-canvas p-4">
           <div className="flex items-center gap-2 text-label font-semibold text-primary">
             <Megaphone size={14} /> Pengumuman otomatis
           </div>
@@ -101,7 +101,7 @@ export function HowItWorks() {
           <StickyScroll items={ITEMS} />
         </div>
 
-        <details className="group card mx-auto mt-8 max-w-3xl rounded-2xl">
+        <details className="group card mx-auto mt-8 max-w-3xl rounded-xl">
           <summary className="flex cursor-pointer list-none items-center justify-between px-5 py-4 text-body font-semibold text-ink">
             Detail teknis: 9 tahap pipeline AI
             <ChevronDown size={18} className="text-faint transition group-open:rotate-180" />
@@ -109,7 +109,7 @@ export function HowItWorks() {
           <ol className="grid gap-2 border-t border-line px-5 py-4 sm:grid-cols-3">
             {PIPELINE.map(([t, d], i) => (
               <li key={t} className="rounded-xl bg-canvas p-3">
-                <div className="font-mono text-label text-accent">{String(i + 1).padStart(2, "0")}</div>
+                <div className="font-mono text-label text-accent-ink">{String(i + 1).padStart(2, "0")}</div>
                 <div className="text-label font-semibold text-ink">{t}</div>
                 <div className="text-label text-muted">{d}</div>
               </li>

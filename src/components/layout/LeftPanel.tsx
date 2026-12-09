@@ -3,7 +3,7 @@ import { Panel } from "@/components/ui/Panel";
 import { KpiCard } from "@/components/ui/KpiCard";
 import { OccupancyChart } from "@/components/panels/OccupancyChart";
 import { CountUp } from "@/components/ext/reactbits/CountUp";
-import { DENSITY_COLOR } from "@/lib/format";
+import { DENSITY_TEXT } from "@/lib/format";
 import { useThemisStore, useStation, useTrainSummary } from "@/store/useThemisStore";
 import { TOTAL_CAMERAS } from "@/lib/constants";
 import { cn } from "@/lib/cn";
@@ -30,7 +30,7 @@ export function StatusContent() {
           <KpiCard
             label="Gerbong padat"
             value={`${summary.redCars} dari 10`}
-            color={summary.redCars > 0 ? DENSITY_COLOR.RED : undefined}
+            color={summary.redCars > 0 ? DENSITY_TEXT.RED : undefined}
             sub={`${summary.yellowCars} sedang · ${summary.greenCars} lega`}
           />
           <KpiCard label="Kamera aktif" value={`${summary.camerasOnline}/${TOTAL_CAMERAS}`} sub="4 per gerbong" />

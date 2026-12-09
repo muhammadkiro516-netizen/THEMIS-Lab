@@ -35,7 +35,7 @@ export function ProblemCompare() {
         />
 
         <Compare
-          className="card mt-12 h-[280px] rounded-3xl sm:h-[340px]"
+          className="card mt-12 h-[280px] rounded-[14px] sm:h-[340px]"
           firstLabel="Tanpa THEMIS"
           secondLabel="Dengan THEMIS"
           first={
@@ -53,7 +53,7 @@ export function ProblemCompare() {
 
         <div className="mt-12 grid gap-4 md:grid-cols-3">
           {POINTS.map((p, i) => (
-            <div key={p.title} className={i === 2 ? "card rounded-3xl border-primary/20 bg-primary p-6 text-white" : "card rounded-3xl p-6"}>
+            <div key={p.title} className={i === 2 ? "card rounded-[14px] border-primary/20 bg-primary p-6 text-white" : "card rounded-[14px] p-6"}>
               <p.icon size={20} className={i === 2 ? "text-white" : "text-primary"} />
               <div className="mt-4 font-display text-body font-bold">{p.title}</div>
               <p className={i === 2 ? "mt-1 text-body text-white/80" : "mt-1 text-body text-muted"}>{p.text}</p>

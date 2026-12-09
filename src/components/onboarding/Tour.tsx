@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { X } from "lucide-react";
 import { useThemisStore } from "@/store/useThemisStore";
-import { DENSITY_COLOR, DENSITY_LABEL, DENSITY_ORDER } from "@/lib/format";
+import { DENSITY_COLOR, DENSITY_TEXT, DENSITY_LABEL, DENSITY_ORDER } from "@/lib/format";
 import { cn } from "@/lib/cn";
 
 export const TOUR_KEY = "themis-tour-done";
@@ -25,7 +25,7 @@ const STEPS: Step[] = [
         Warna lantai di bawah tiap gerbong menunjukkan kepadatannya:
         <span className="mt-2 flex flex-wrap gap-2">
           {DENSITY_ORDER.map((d) => (
-            <span key={d} className="flex items-center gap-1.5 rounded-full bg-canvas px-2 py-0.5 text-label font-semibold" style={{ color: DENSITY_COLOR[d] }}>
+            <span key={d} className="flex items-center gap-1.5 rounded-full bg-canvas px-2 py-0.5 text-label font-semibold" style={{ color: DENSITY_TEXT[d] }}>
               <span className="h-2 w-2 rounded-full" style={{ background: DENSITY_COLOR[d] }} />
               {DENSITY_LABEL[d]}
             </span>
@@ -133,7 +133,7 @@ export function Tour({ firstRun }: { firstRun: boolean }) {
   return (
     <div className="fixed inset-0 z-[100]" role="dialog" aria-modal="true" aria-label={current.title}>
       <motion.div
-        className="absolute rounded-2xl ring-2 ring-accent"
+        className="absolute rounded-xl ring-2 ring-accent"
         animate={{ top: rect.top - pad, left: rect.left - pad, width: rect.width + pad * 2, height: rect.height + pad * 2 }}
         transition={{ type: "spring", stiffness: 300, damping: 32 }}
         style={{ boxShadow: "0 0 0 9999px rgb(31 41 55 / 0.55)" }}
@@ -145,7 +145,7 @@ export function Tour({ firstRun }: { firstRun: boolean }) {
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0 }}
-          className="absolute rounded-2xl bg-white p-5 shadow-float"
+          className="absolute rounded-xl bg-white p-5 shadow-float"
           style={
             inside
               ? { width: cardW, left: cardLeft, top: rect.top + 16 }
@@ -153,7 +153,7 @@ export function Tour({ firstRun }: { firstRun: boolean }) {
           }
         >
           <div className="flex items-start justify-between gap-3">
-            <div className="eyebrow text-accent">
+            <div className="eyebrow text-accent-ink">
               Panduan · {step + 1}/{STEPS.length}
             </div>
             <button onClick={close} aria-label="Tutup panduan" className="-m-1 rounded-full p-1 text-faint hover:bg-tint hover:text-ink">

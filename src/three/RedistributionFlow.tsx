@@ -155,7 +155,7 @@ export function RedistributionFlow() {
           zIndexRange={[45, 30]}
           style={{ pointerEvents: "none" }}
         >
-          <div className="whitespace-nowrap rounded-full bg-accent px-3 py-1 text-center text-label font-semibold text-white shadow-float">
+          <div className="whitespace-nowrap rounded-full bg-accent px-3 py-1 text-center text-label font-semibold text-on-accent shadow-float">
             {small ? "" : "Pindahkan "}±{passengersToMove(redistribution.fromOccupancy, redistribution.toOccupancy)} penumpang → Gerbong {to}
           </div>
         </Html>

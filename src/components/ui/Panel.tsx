@@ -12,10 +12,10 @@ interface PanelProps {
 
 export function Panel({ title, icon, action, children, className, bodyClassName }: PanelProps) {
   return (
-    <section className={cn("card rounded-2xl", className)}>
+    <section className={cn("card rounded-xl", className)}>
       {(title || action) && (
-        <header className="flex items-center justify-between gap-2 border-b border-line px-4 py-3">
-          <div className="flex items-center gap-2 text-body font-semibold text-ink">
+        <header className="flex items-center justify-between gap-2 px-4 pb-1 pt-3">
+          <div className="flex items-center gap-2 font-display text-[13px] font-bold uppercase tracking-[0.06em] text-ink">
             {icon && <span className="text-primary">{icon}</span>}
             <span>{title}</span>
           </div>

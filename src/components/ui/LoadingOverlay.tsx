@@ -18,7 +18,7 @@ export function LoadingOverlay() {
   if (ready) return null;
 
   return (
-    <div className="absolute inset-0 z-50 flex flex-col items-center justify-center rounded-3xl bg-tint/95">
+    <div className="absolute inset-0 z-50 flex flex-col items-center justify-center rounded-[14px] bg-tint/95">
       <img src="/themis-logo.png" alt="THEMIS" className="h-9 w-auto" />
       <p className="mt-5 text-body font-semibold text-ink">Menyiapkan kereta 3D…</p>
       <p className="mt-1 text-label text-muted">10 gerbong dengan penumpang sesuai tingkat kepadatan</p>

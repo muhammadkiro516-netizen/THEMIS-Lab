@@ -1,11 +1,22 @@
 import type { DensityIndicator } from "@/types";
 import { CAPACITY_PER_CAR } from "@/lib/constants";
 
+/** Warna status untuk isian & teks di latar gelap. Selalu disertai label. */
 export const DENSITY_COLOR: Record<DensityIndicator, string> = {
-  GREEN: "#16A34A",
-  YELLOW: "#F59E0B",
-  RED: "#ED242B",
+  GREEN: "#19D27C",
+  YELLOW: "#FFB020",
+  RED: "#FF3B30",
 };
+
+/** Varian gelap untuk TEKS status di latar terang (kontras ≥ 5:1). */
+export const DENSITY_TEXT: Record<DensityIndicator, string> = {
+  GREEN: "#087A45",
+  YELLOW: "#9A5800",
+  RED: "#D0180F",
+};
+
+/** Keyakinan < 0,5: "Tidak pasti". */
+export const UNSURE_COLOR = "#8A93A8";
 
 /** Satu-satunya label kepadatan yang dipakai di seluruh UI. */
 export const DENSITY_LABEL: Record<DensityIndicator, string> = {
@@ -26,9 +37,9 @@ export const DENSITY_ORDER: DensityIndicator[] = ["GREEN", "YELLOW", "RED"];
 export const carName = (carId: number) => `Gerbong ${carId}`;
 
 export const DENSITY_HEX_INT: Record<DensityIndicator, number> = {
-  GREEN: 0x16a34a,
-  YELLOW: 0xf59e0b,
-  RED: 0xed242b,
+  GREEN: 0x19d27c,
+  YELLOW: 0xffb020,
+  RED: 0xff3b30,
 };
 
 export function percent(value: number, digits = 0): string {

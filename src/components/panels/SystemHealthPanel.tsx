@@ -35,7 +35,7 @@ export function SystemHealthPanel() {
     <Panel
       title="System Health"
       action={
-        <span className="font-mono text-label font-semibold text-low">
+        <span className="font-mono text-label font-semibold text-low-ink">
           {okCount}/{items.length} OK
         </span>
       }

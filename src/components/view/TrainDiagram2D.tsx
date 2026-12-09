@@ -1,6 +1,6 @@
 import { Minus, TrendingDown, TrendingUp } from "lucide-react";
 import { useThemisStore, useStation } from "@/store/useThemisStore";
-import { DENSITY_COLOR, DENSITY_LABEL, percent } from "@/lib/format";
+import { DENSITY_COLOR, DENSITY_TEXT, DENSITY_LABEL, percent } from "@/lib/format";
 import { WOMEN_CARS, TRAIN_ID, FORMATION } from "@/lib/constants";
 import { SCENARIOS } from "@/engine/scenarios";
 import { Female } from "@/components/icons/Female";
@@ -74,6 +74,7 @@ export function TrainDiagram2D() {
           <div className="flex items-end gap-1">
             {cars.map((car) => {
               const color = DENSITY_COLOR[car.densityIndicator];
+              const textColor = DENSITY_TEXT[car.densityIndicator];
               const isSelected = selectedCarId === car.carId;
               const isSource = from === car.carId;
               const isTarget = to === car.carId;
@@ -99,12 +100,12 @@ export function TrainDiagram2D() {
 
                   {/* badge sumber / tujuan */}
                   {isSource && (
-                    <span className="animate-badge-bob absolute -top-2.5 left-1/2 z-10 rounded-full bg-high px-1.5 py-px text-label font-bold uppercase tracking-wider text-white shadow">
+                    <span className="animate-badge-bob absolute -top-2.5 left-1/2 z-10 rounded-full bg-high px-1.5 py-px text-label font-bold uppercase tracking-wider text-on-accent shadow">
                       Penuh
                     </span>
                   )}
                   {isTarget && (
-                    <span className="animate-badge-bob absolute -top-2.5 left-1/2 z-10 rounded-full bg-low px-1.5 py-px text-label font-bold uppercase tracking-wider text-white shadow" style={{ animationDelay: "0.3s" }}>
+                    <span className="animate-badge-bob absolute -top-2.5 left-1/2 z-10 rounded-full bg-low px-1.5 py-px text-label font-bold uppercase tracking-wider text-on-accent shadow" style={{ animationDelay: "0.3s" }}>
                       Tujuan
                     </span>
                   )}
@@ -116,10 +117,10 @@ export function TrainDiagram2D() {
                     {WOMEN_CARS.has(car.carId) && <Female className="h-2.5 w-2.5 text-primary" />}
                   </div>
 
-                  <div className="mt-0.5 text-center font-display text-body font-bold leading-none" style={{ color }}>
+                  <div className="num mt-0.5 text-center text-body leading-none" style={{ color: textColor }}>
                     {percent(car.occupancyRatio)}
                   </div>
-                  <div className="mt-0.5 text-center text-label font-semibold uppercase tracking-wider" style={{ color }}>
+                  <div className="mt-0.5 text-center text-label font-semibold uppercase tracking-wider" style={{ color: textColor }}>
                     {DENSITY_LABEL[car.densityIndicator]}
                   </div>
 
@@ -151,9 +152,9 @@ export function TrainDiagram2D() {
                   {/* Trend */}
                   <div className="mt-1 flex justify-center">
                     {car.prediction.trend === "increasing" ? (
-                      <TrendingUp size={11} className="text-high" />
+                      <TrendingUp size={11} className="text-high-ink" />
                     ) : car.prediction.trend === "decreasing" ? (
-                      <TrendingDown size={11} className="text-low" />
+                      <TrendingDown size={11} className="text-low-ink" />
                     ) : (
                       <Minus size={11} className="text-faint" />
                     )}
@@ -183,11 +184,11 @@ export function TrainDiagram2D() {
         <div className="mt-auto pt-3">
           {redistribution ? (
             <div className="flex items-center justify-center gap-2 rounded-xl border border-accent/25 bg-accent/5 px-3 py-2 text-label text-ink">
-              <span className="rounded-md bg-high px-1.5 py-0.5 text-label font-bold uppercase text-white">
+              <span className="rounded-md bg-high px-1.5 py-0.5 text-label font-bold uppercase text-on-accent">
                 G{String(redistribution.fromCarId).padStart(2, "0")}
               </span>
-              <span className="font-semibold text-accent">Pindah Penumpang</span>
-              <span className="rounded-md bg-low px-1.5 py-0.5 text-label font-bold uppercase text-white">
+              <span className="font-semibold text-accent-ink">Pindah Penumpang</span>
+              <span className="rounded-md bg-low px-1.5 py-0.5 text-label font-bold uppercase text-on-accent">
                 G{String(redistribution.toCarId).padStart(2, "0")}
               </span>
               <span className="text-muted">
@@ -252,7 +253,7 @@ function FlowTrack({
       </div>
       {/* Label */}
       <div className="mt-1 flex justify-center">
-        <span className="rounded-full border border-accent/25 bg-white px-2.5 py-0.5 text-label font-bold uppercase tracking-wider text-accent shadow-sm">
+        <span className="rounded-full border border-accent/25 bg-white px-2.5 py-0.5 text-label font-bold uppercase tracking-wider text-accent-ink shadow-sm">
           Pindah Penumpang · G{String(fromCarId).padStart(2, "0")} → G{String(toCarId).padStart(2, "0")}
         </span>
       </div>

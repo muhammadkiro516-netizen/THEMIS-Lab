@@ -32,7 +32,7 @@ export function RightPanel({ className, withStatus = false }: { className?: stri
 
   return (
     <aside className={cn("scrollbar-slim flex w-full shrink-0 flex-col gap-2.5 lg:w-[340px] lg:overflow-y-auto lg:pb-3 lg:pl-1", className)}>
-      <div className="card sticky top-0 z-10 flex gap-1 rounded-2xl p-1.5" role="tablist" data-tour="tabs">
+      <div className="card sticky top-0 z-10 flex gap-1 rounded-xl p-1.5" role="tablist" data-tour="tabs">
         {tabs.map((t) => {
           const active = tab === t.id;
           return (
@@ -50,7 +50,7 @@ export function RightPanel({ className, withStatus = false }: { className?: stri
               <t.icon size={14} className="relative" />
               <span className="relative">{t.label}</span>
               {t.id === "sistem" && warnings > 0 && (
-                <span className="relative rounded-full bg-high px-1.5 font-mono text-label text-white">{warnings}</span>
+                <span className="relative rounded-full bg-high px-1.5 font-mono text-label text-on-accent">{warnings}</span>
               )}
               {t.id === "detail" && selectedCarId != null && (
                 <span className="relative font-mono text-label opacity-80">G{selectedCarId}</span>

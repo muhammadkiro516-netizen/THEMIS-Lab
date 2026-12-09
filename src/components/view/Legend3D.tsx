@@ -8,7 +8,7 @@ export function Legend3D() {
 
   return (
     <div className="pointer-events-auto absolute bottom-3 left-3 z-50 flex flex-col items-start gap-2">
-      <div className="glass flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl px-3 py-2 shadow-card">
+      <div className="glass flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl px-3 py-2 shadow-card">
         {DENSITY_ORDER.map((d) => (
           <span key={d} className="flex items-center gap-1.5 text-label text-ink">
             <span className="h-2.5 w-2.5 rounded-full" style={{ background: DENSITY_COLOR[d] }} />

@@ -13,7 +13,7 @@ export function ScenarioSwitcher({ className }: { className?: string }) {
   const setScenario = useThemisStore((s) => s.setScenario);
 
   return (
-    <div className={cn("card flex items-center gap-2 rounded-2xl p-1.5", className)} data-tour="scenario">
+    <div className={cn("card flex items-center gap-2 rounded-xl p-1.5", className)} data-tour="scenario">
       <span className="hidden shrink-0 pl-2.5 pr-1 text-label font-semibold text-muted xl:block">Kondisi kereta</span>
       <div className="scrollbar-slim flex min-w-0 flex-1 gap-1 overflow-x-auto">
         {SCENARIO_ORDER.map((name) => {

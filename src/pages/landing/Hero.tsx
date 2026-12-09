@@ -57,7 +57,7 @@ export function Hero() {
         <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
           <a
             href="#/dashboard"
-            className="group inline-flex items-center gap-2 rounded-full bg-accent py-2 pl-6 pr-2 text-body font-semibold text-white shadow-float transition hover:brightness-105"
+            className="btn-signal group inline-flex items-center gap-2 rounded-full bg-accent py-2 pl-6 pr-2 text-body font-semibold text-on-accent shadow-float"
           >
             Coba Demo Langsung
             <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white/20 transition group-hover:translate-x-0.5">
@@ -80,7 +80,7 @@ export function Hero() {
 
       {/* Panggung 3D bercerita */}
       <div className="relative z-10 mx-auto mt-12 max-w-6xl px-4">
-        <div className="card relative overflow-hidden rounded-3xl bg-gradient-to-b from-white to-tint">
+        <div className="card relative overflow-hidden rounded-[14px] bg-gradient-to-b from-white to-tint">
           <div className="relative h-[300px] sm:h-[400px] lg:h-[460px]">
             <Suspense fallback={<div className="skeleton-shimmer absolute inset-0" />}>
               <LandingTrain phase={phase} />
@@ -89,7 +89,7 @@ export function Hero() {
 
           {/* Narasi langkah — sinkron dengan animasi 3D */}
           <div className="absolute inset-x-3 bottom-3 sm:inset-x-auto sm:left-1/2 sm:w-[30rem] sm:-translate-x-1/2">
-            <div className="glass rounded-2xl p-3 text-left shadow-float">
+            <div className="glass rounded-xl p-3 text-left shadow-float">
               <div className="flex gap-1.5">
                 {STEPS.map((s, i) => (
                   <button
@@ -137,7 +137,7 @@ export function Hero() {
 
         <dl className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
           {STATS.map((s) => (
-            <div key={s.label} className="card rounded-2xl px-4 py-4 text-center">
+            <div key={s.label} className="card rounded-xl px-4 py-4 text-center">
               <dt className="sr-only">{s.label}</dt>
               <dd className="font-display text-display font-bold text-primary">
                 <CountUp to={s.to} suffix={s.suffix} duration={1.4} />
@@ -171,7 +171,7 @@ function FloatCard({
           initial={{ opacity: 0, y: 10, scale: 0.96 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: -6 }}
-          className={cn("absolute hidden rounded-2xl border border-line bg-white px-4 py-3 text-left shadow-float sm:block", className)}
+          className={cn("absolute hidden rounded-xl border border-line bg-white px-4 py-3 text-left shadow-float sm:block", className)}
         >
           <div className="flex items-center gap-2">
             <span className="h-2.5 w-2.5 rounded-full" style={{ background: color }} />

@@ -3,9 +3,14 @@
 /* ==========================================================================
    THEMIS DESIGN SYSTEM
    --------------------------------------------------------------------------
-   3 warna brand : primary (indigo) · accent (oranye) · ink (netral)
-                   + putih sebagai kanvas. Semua tint = campuran 3 warna ini.
-   Warna status  : low / mid / high — HANYA untuk data kepadatan.
+   Arah desain   : "ruang kendali KRL" — papan informasi stasiun & rambu
+                   Commuter Line: tegas, kontras, sedikit kata, angka besar.
+   3 warna brand : primary (indigo) · accent (oranye sinyal, dipakai hemat:
+                   aksi utama, kamera aktif, sapuan scan) · ink (netral)
+   Ruang kendali : cr-bg / cr-panel / cr-raise / cr-line (lab, latar gelap)
+   Motif         : garis kuning keselamatan (safety) — tipis, sebagai pembatas.
+   Warna status  : low / mid / high / unsure — HANYA untuk data kepadatan,
+                   selalu disertai label. Varian *-ink untuk teks di latar terang.
    3 font        : display (Plus Jakarta Sans) · sans (Inter) · mono (JetBrains Mono)
    3 ukuran font : display · body · label
    Palet & skala bawaan Tailwind sengaja direset agar tidak ada warna/ukuran
@@ -14,12 +19,13 @@
 
 :root {
   --brand-primary: #2d2a70;
-  --brand-accent: #ec6c25;
-  --brand-ink: #1f2937;
+  --brand-accent: #ff6a13;
+  --brand-ink: #121833;
 
-  --status-low: #16a34a;
-  --status-mid: #f59e0b;
-  --status-high: #ed242b;
+  --status-low: #19d27c;
+  --status-mid: #ffb020;
+  --status-high: #ff3b30;
+  --status-unsure: #8a93a8;
 }
 
 @theme {
@@ -30,21 +36,36 @@
   /* Brand */
   --color-primary: var(--brand-primary);
   --color-accent: var(--brand-accent);
+  /* oranye untuk TEKS di latar terang (kontras 5,2:1) */
+  --color-accent-ink: #c2410c;
+  /* teks di atas oranye sinyal (kontras 6,8:1) */
+  --color-on-accent: #070b1a;
   --color-ink: var(--brand-ink);
+  --color-safety: #ffd400;
+
+  /* Ruang kendali (lab) */
+  --color-cr-bg: #070b1a;
+  --color-cr-panel: #0e1430;
+  --color-cr-raise: #151d42;
+  --color-cr-line: #1e2752;
   --color-white: #ffffff;
   --color-black: #000000;
 
   /* Turunan netral (tint dari ink & primary) */
-  --color-muted: color-mix(in oklab, var(--brand-ink) 66%, white);
-  --color-faint: color-mix(in oklab, var(--brand-ink) 44%, white);
+  --color-muted: color-mix(in oklab, var(--brand-ink) 74%, white);
+  --color-faint: color-mix(in oklab, var(--brand-ink) 62%, white);
   --color-line: color-mix(in oklab, var(--brand-primary) 11%, white);
-  --color-canvas: color-mix(in oklab, var(--brand-primary) 4%, white);
+  --color-canvas: color-mix(in oklab, var(--brand-primary) 6%, white);
   --color-tint: color-mix(in oklab, var(--brand-primary) 8%, white);
 
   /* Status (data-only) */
   --color-low: var(--status-low);
   --color-mid: var(--status-mid);
   --color-high: var(--status-high);
+  --color-unsure: var(--status-unsure);
+  --color-low-ink: #087a45;
+  --color-mid-ink: #9a5800;
+  --color-high-ink: #d0180f;
 
   /* Font */
   --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
@@ -60,7 +81,7 @@
   --text-label: 0.75rem;
   --text-label--line-height: 1.4;
 
-  --shadow-card: 0 1px 2px rgb(31 41 55 / 0.04), 0 12px 32px -18px rgb(45 42 112 / 0.28);
+  --shadow-card: 0 1px 2px rgb(18 24 51 / 0.06), 0 10px 24px -18px rgb(45 42 112 / 0.3);
   --shadow-float: 0 24px 60px -28px rgb(45 42 112 / 0.45);
 }
 
@@ -97,12 +118,99 @@ h3 {
   color: var(--color-faint);
 }
 
-/* Permukaan kartu standar */
+/* Permukaan kartu standar: dipisah dengan beda latar, bukan garis */
 .card {
   background: var(--color-white);
-  border: 1px solid var(--color-line);
-  border-radius: 1.5rem;
+  border-radius: 12px;
   box-shadow: var(--shadow-card);
+}
+
+/* Angka besar: papan informasi stasiun */
+.num {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+}
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Garis kuning keselamatan (motif tipis) */
+.safety-line {
+  background: repeating-linear-gradient(90deg, var(--color-safety) 0 18px, transparent 18px 24px);
+  height: 2px;
+}
+
+/* Tombol aksi utama: oranye sinyal, teks gelap, tekan terasa */
+.btn-signal {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-weight: 700;
+  box-shadow: 0 1px 0 rgb(0 0 0 / 0.25), 0 6px 16px -8px rgb(255 106 19 / 0.7);
+  transition:
+    transform 160ms ease-out,
+    box-shadow 160ms ease-out,
+    opacity 160ms ease-out;
+}
+.btn-signal:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 2px 0 rgb(0 0 0 / 0.25), 0 10px 22px -8px rgb(255 106 19 / 0.85);
+}
+.btn-signal:active {
+  transform: translateY(1px);
+  box-shadow: 0 0 0 rgb(0 0 0 / 0.25), 0 3px 8px -4px rgb(255 106 19 / 0.6);
+}
+.btn-signal:disabled {
+  opacity: 0.35;
+  transform: none;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+/* Tombol sekunder di ruang kendali */
+.btn-cr {
+  background: var(--color-cr-raise);
+  color: rgb(255 255 255 / 0.9);
+  transition: transform 160ms ease-out, background-color 160ms ease-out;
+}
+.btn-cr:hover {
+  background: color-mix(in oklab, var(--color-cr-raise) 80%, white);
+}
+.btn-cr:active {
+  transform: translateY(1px);
+}
+
+/* Kedip halus satu kali (zona baru terdeteksi padat) */
+@keyframes blink-once {
+  0% { opacity: 0; }
+  20% { opacity: 1; }
+  100% { opacity: 0; }
+}
+.animate-blink-once {
+  animation: blink-once 900ms ease-out 1;
+}
+
+/* Tooltip "i" (tanpa JS) */
+.tip {
+  position: relative;
+}
+.tip > .tip-bubble {
+  pointer-events: none;
+  position: absolute;
+  z-index: 80;
+  right: 0;
+  top: calc(100% + 6px);
+  width: max-content;
+  max-width: 260px;
+  opacity: 0;
+  transform: translateY(-2px);
+  transition: opacity 150ms ease-out, transform 150ms ease-out;
+}
+.tip:hover > .tip-bubble,
+.tip:focus-visible > .tip-bubble {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 .glass {
@@ -137,7 +245,7 @@ h3 {
   }
 }
 .animate-fade-in {
-  animation: fade-in 0.4s ease-out forwards;
+  animation: fade-in 0.25s ease-out forwards;
 }
 
 @keyframes pulse-dot {

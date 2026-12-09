@@ -1,6 +1,6 @@
 import { Female } from "@/components/icons/Female";
 import { useThemisStore } from "@/store/useThemisStore";
-import { DENSITY_COLOR, DENSITY_LABEL, percent } from "@/lib/format";
+import { DENSITY_COLOR, DENSITY_TEXT, DENSITY_LABEL, percent } from "@/lib/format";
 import { WOMEN_CARS } from "@/lib/constants";
 import { cn } from "@/lib/cn";
 
@@ -14,10 +14,11 @@ export function CarStrip() {
   const redistribution = useThemisStore((s) => s.redistribution);
 
   return (
-    <div className="card rounded-2xl p-1.5" data-tour="strip">
+    <div className="card rounded-xl p-1.5" data-tour="strip">
       <div className="scrollbar-slim flex items-stretch gap-1.5 overflow-x-auto pt-2.5">
         {cars.map((car) => {
           const color = DENSITY_COLOR[car.densityIndicator];
+          const textColor = DENSITY_TEXT[car.densityIndicator];
           const selected = selectedCarId === car.carId;
           const active = selected || hoveredCarId === car.carId;
           const isSource = redistribution?.fromCarId === car.carId;
@@ -40,18 +41,18 @@ export function CarStrip() {
                 <span>Gerbong {car.carId}</span>
                 {WOMEN_CARS.has(car.carId) && <Female className="h-3 w-3 text-primary" />}
               </div>
-              <div className="font-display text-body font-bold" style={{ color }}>
+              <div className="num text-body" style={{ color: textColor }}>
                 {percent(car.occupancyRatio)}
               </div>
               <div className="mt-0.5 h-1 w-full overflow-hidden rounded-full bg-tint">
                 <div className="h-full rounded-full transition-all duration-500" style={{ width: `${car.occupancyRatio * 100}%`, background: color }} />
               </div>
-              <div className="mt-0.5 text-label font-semibold" style={{ color }}>
+              <div className="mt-0.5 text-label font-semibold" style={{ color: textColor }}>
                 {DENSITY_LABEL[car.densityIndicator]}
               </div>
               {(isSource || isTarget) && (
                 <span
-                  className="absolute -top-2.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full px-1.5 text-label font-semibold text-white"
+                  className="absolute -top-2.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full px-1.5 text-label font-semibold text-on-accent"
                   style={{ background: isSource ? DENSITY_COLOR.RED : DENSITY_COLOR.GREEN }}
                 >
                   {isSource ? "Padat" : "Tujuan"}

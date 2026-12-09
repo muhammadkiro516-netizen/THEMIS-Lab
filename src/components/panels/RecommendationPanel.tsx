@@ -1,6 +1,6 @@
 import { ArrowRight, Megaphone, UserRound } from "lucide-react";
 import { useThemisStore } from "@/store/useThemisStore";
-import { DENSITY_COLOR, passengersToMove, percent } from "@/lib/format";
+import { DENSITY_TEXT, passengersToMove, percent } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import { WOMEN_CARS } from "@/lib/constants";
 
@@ -31,7 +31,7 @@ export function RecommendationPanel() {
 
   if (items.length === 0) {
     return (
-      <div className="rounded-2xl bg-canvas px-4 py-4 text-body text-muted">
+      <div className="rounded-xl bg-canvas px-4 py-4 text-body text-muted">
         Distribusi penumpang sudah seimbang. Tidak ada saran perpindahan saat ini — coba pilih kondisi
         <b className="text-ink"> Jam Sibuk</b> atau <b className="text-ink">Tidak Merata</b> di atas.
       </div>
@@ -47,12 +47,12 @@ export function RecommendationPanel() {
           key={`${r.from}-${r.to}`}
           onClick={() => focusCamera({ kind: "pair", from: r.from, to: r.to })}
           className={cn(
-            "block w-full rounded-2xl border px-3.5 py-3 text-left transition hover:shadow-card",
+            "block w-full rounded-xl border px-3.5 py-3 text-left transition hover:shadow-card",
             i === 0 ? "border-accent/50 bg-white" : "border-line bg-white",
           )}
         >
           <div className="flex items-center justify-between">
-            <span className={cn("text-label font-semibold", i === 0 ? "text-accent" : "text-muted")}>
+            <span className={cn("text-label font-semibold", i === 0 ? "text-accent-ink" : "text-muted")}>
               {i === 0 ? "Pilihan terbaik" : `Alternatif ${i}`}
             </span>
             {r.women && (
@@ -62,9 +62,9 @@ export function RecommendationPanel() {
             )}
           </div>
           <div className="mt-1 flex items-center gap-2 font-display text-body font-bold text-ink">
-            <span style={{ color: DENSITY_COLOR.RED }}>Gerbong {r.from}</span>
-            <ArrowRight size={15} className="text-accent" />
-            <span style={{ color: DENSITY_COLOR.GREEN }}>Gerbong {r.to}</span>
+            <span style={{ color: DENSITY_TEXT.RED }}>Gerbong {r.from}</span>
+            <ArrowRight size={15} className="text-accent-ink" />
+            <span style={{ color: DENSITY_TEXT.GREEN }}>Gerbong {r.to}</span>
           </div>
           <div className="mt-0.5 text-label text-muted">
             ±{passengersToMove(occ(r.from), occ(r.to))} penumpang · keyakinan {percent(r.confidence)}
@@ -73,7 +73,7 @@ export function RecommendationPanel() {
       ))}
 
       {announcement && (
-        <div className="rounded-2xl bg-canvas px-3.5 py-3">
+        <div className="rounded-xl bg-canvas px-3.5 py-3">
           <div className="flex items-center gap-1.5 text-label font-semibold text-primary">
             <Megaphone size={13} /> Pengumuman yang disiarkan
           </div>

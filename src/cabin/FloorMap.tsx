@@ -44,9 +44,9 @@ export const FloorMap = memo(function FloorMap({ view }: { view: FloorView }) {
           const src = RECT_SRC[(RZ - 1 - j) * RX + i];
           const o = (j * RX + i) * 4;
           if (src < 0) {
-            d[o] = 30;
-            d[o + 1] = 36;
-            d[o + 2] = 64;
+            d[o] = 14;
+            d[o + 1] = 20;
+            d[o + 2] = 48;
             d[o + 3] = 255;
             continue;
           }
@@ -60,22 +60,22 @@ export const FloorMap = memo(function FloorMap({ view }: { view: FloorView }) {
           } else {
             const m = visionBus.masks[cam][p];
             if (m === MASK_OCC) {
-              d[o] = 237;
-              d[o + 1] = 36;
-              d[o + 2] = 43;
+              d[o] = 255;
+              d[o + 1] = 59;
+              d[o + 2] = 48;
             } else if (m === MASK_FREE) {
-              d[o] = 22;
-              d[o + 1] = 163;
-              d[o + 2] = 74;
+              d[o] = 25;
+              d[o + 1] = 178;
+              d[o + 2] = 106;
             } else if (m === MASK_UNREAD) {
               const s = ((i + j) >> 1) & 1;
-              d[o] = s ? 150 : 100;
-              d[o + 1] = s ? 155 : 105;
-              d[o + 2] = s ? 165 : 115;
+              d[o] = s ? 138 : 92;
+              d[o + 1] = s ? 147 : 99;
+              d[o + 2] = s ? 168 : 118;
             } else {
-              d[o] = 40;
-              d[o + 1] = 44;
-              d[o + 2] = 60;
+              d[o] = 21;
+              d[o + 1] = 29;
+              d[o + 2] = 66;
             }
           }
           d[o + 3] = 255;
@@ -87,11 +87,12 @@ export const FloorMap = memo(function FloorMap({ view }: { view: FloorView }) {
       ctx.imageSmoothingEnabled = v === "rect";
       ctx.drawImage(off, 0, 0, W, H);
       // batas zona kamera
-      ctx.strokeStyle = "rgba(255,255,255,0.55)";
-      ctx.setLineDash([W / 160, W / 200]);
-      ctx.lineWidth = W / 900;
+      // batas zona kamera: garis kuning keselamatan (putus-putus)
+      ctx.strokeStyle = "rgba(255,212,0,0.85)";
+      ctx.setLineDash([W / 120, W / 160]);
+      ctx.lineWidth = W / 600;
       ctx.font = `700 ${Math.round(H / 7)}px 'JetBrains Mono', monospace`;
-      ctx.fillStyle = "rgba(255,255,255,0.85)";
+      ctx.fillStyle = "#FFD400";
       for (const z of CAMERA_ZONES) {
         const x0 = ((z.x0 + CABIN.length / 2) / CABIN.length) * W;
         if (z.id > 1) {

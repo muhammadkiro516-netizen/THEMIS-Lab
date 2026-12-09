@@ -27,7 +27,7 @@ export function AlertsPanel() {
       icon={<ShieldAlert size={13} />}
       action={
         warnings.length === 0 ? (
-          <span className="flex items-center gap-1 text-label font-semibold text-low">
+          <span className="flex items-center gap-1 text-label font-semibold text-low-ink">
             <ShieldCheck size={12} /> Aman
           </span>
         ) : null

@@ -1,4 +1,4 @@
-import { DENSITY_COLOR, DENSITY_LABEL, percent } from "@/lib/format";
+import { DENSITY_COLOR, DENSITY_TEXT, DENSITY_LABEL, percent } from "@/lib/format";
 import { WOMEN_CARS } from "@/lib/constants";
 import { cn } from "@/lib/cn";
 import type { CarOccupancy } from "@/types";
@@ -17,6 +17,7 @@ interface Props {
  */
 export function CarLabel({ car, role, expanded }: Props) {
   const color = DENSITY_COLOR[car.densityIndicator];
+  const textColor = DENSITY_TEXT[car.densityIndicator];
   const women = WOMEN_CARS.has(car.carId);
 
   if (!expanded) {
@@ -44,7 +45,7 @@ export function CarLabel({ car, role, expanded }: Props) {
     >
       {role && (
         <div
-          className="mb-1 inline-flex rounded-full px-2 py-0.5 font-mono text-label font-medium uppercase tracking-wider text-white"
+          className="mb-1 inline-flex rounded-full px-2 py-0.5 font-mono text-label font-medium uppercase tracking-wider text-on-accent"
           style={{ background: role === "source" ? DENSITY_COLOR.RED : DENSITY_COLOR.GREEN }}
         >
           {role === "source" ? "Terlalu padat" : "Tujuan pindah"}
@@ -57,7 +58,7 @@ export function CarLabel({ car, role, expanded }: Props) {
         </span>
       </div>
       <div className="mt-0.5 flex items-center justify-between text-label">
-        <span className="font-semibold" style={{ color }}>
+        <span className="font-semibold" style={{ color: textColor }}>
           {DENSITY_LABEL[car.densityIndicator]}
         </span>
         <span className="font-mono text-ink">{percent(car.occupancyRatio)}</span>

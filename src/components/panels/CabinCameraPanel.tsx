@@ -24,7 +24,7 @@ export function CabinCameraPanel({ className }: { className?: string }) {
       onClick={() => openLab(car.carId)}
       title="Buka Lab Kamera & AI gerbong ini"
       data-tour="cabin-lab"
-      className={`group pointer-events-auto block w-36 text-left overflow-hidden rounded-2xl border border-white/10 bg-ink/95 shadow-[0_12px_30px_-12px_rgba(10,13,26,0.8)] sm:w-44 ${className ?? ""}`}
+      className={`group pointer-events-auto block w-36 text-left overflow-hidden rounded-xl border border-white/10 bg-ink/95 shadow-[0_12px_30px_-12px_rgba(10,13,26,0.8)] sm:w-44 ${className ?? ""}`}
     >
       <div className="relative aspect-square overflow-hidden">
         <img
@@ -55,7 +55,7 @@ export function CabinCameraPanel({ className }: { className?: string }) {
           Live
         </span>
         {/* Ajakan: masuk ke dalam gerbong */}
-        <span className="absolute inset-x-2 bottom-2 flex items-center justify-center gap-1 rounded-full bg-accent px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-white shadow-lg transition group-hover:brightness-110">
+        <span className="absolute inset-x-2 bottom-2 flex items-center justify-center gap-1 rounded-full bg-accent px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-on-accent shadow-lg transition group-hover:brightness-110">
           <ScanLine size={11} /> Buka Lab Kamera AI
         </span>
         <span className="absolute right-2 top-2 flex items-center gap-1 rounded-full bg-black/60 px-1.5 py-0.5 font-mono text-label text-white/80">
