@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { OrbitControls } from "@react-three/drei";
+import { AdaptiveDpr, OrbitControls, PerformanceMonitor } from "@react-three/drei";
 import * as THREE from "three";
 import {
   AISLE_HALF,
@@ -28,9 +28,13 @@ import { GX, GZ } from "@/cabin/vision";
 import { useThemisStore } from "@/store/useThemisStore";
 
 export function CabinCanvas() {
+  // Render adaptif: bila fps < 50, turunkan DPR dulu (jumlah penumpang dan
+  // detail kabin tidak pernah dikurangi).
+  const [dpr, setDpr] = useState(() => Math.min(1.5, window.devicePixelRatio || 1));
   return (
     <Canvas
-      dpr={[1, 1.5]}
+      dpr={dpr}
+      performance={{ min: 0.75 }}
       gl={{ antialias: true, powerPreference: "high-performance", preserveDrawingBuffer: false }}
       camera={{ position: [-2.5, 9.6, 12.8], fov: 38, near: 0.1, far: 200 }}
       onCreated={({ camera, raycaster }) => {
@@ -38,6 +42,14 @@ export function CabinCanvas() {
         raycaster.layers.enable(HELPER_LAYER);
       }}
     >
+      <PerformanceMonitor
+        bounds={(hz) => [Math.min(50, hz * 0.83), Math.min(58, hz * 0.97)]}
+        flipflops={3}
+        onDecline={() => setDpr((d) => Math.max(1, +(d - 0.25).toFixed(2)))}
+        onIncline={() => setDpr((d) => Math.min(1.5, window.devicePixelRatio || 1, +(d + 0.25).toFixed(2)))}
+        onFallback={() => setDpr(1)}
+      />
+      <AdaptiveDpr />
       <color attach="background" args={["#10142a"]} />
       <CabinLights />
       <CabinShell />
@@ -254,6 +266,7 @@ const MAX_AGENTS = 340;
 
 function CrowdMesh() {
   const torso = useRef<THREE.InstancedMesh>(null);
+  const colorKey = useRef<number | null>(null);
   const head = useRef<THREE.InstancedMesh>(null);
   const hair = useRef<THREE.InstancedMesh>(null);
   const legs = useRef<THREE.InstancedMesh>(null);
@@ -293,6 +306,9 @@ function CrowdMesh() {
     const v = new THREE.Vector3();
     const s = new THREE.Vector3();
     const c = new THREE.Color();
+    const key = rosterKey(agents);
+    const recolor = key !== colorKey.current;
+    colorKey.current = key;
     let hijabCount = 0;
 
     const put = (mesh: THREE.InstancedMesh | null, i: number, px: number, py: number, pz: number, rx = 0, sx = 1, sy = 1, sz = 1) => {
@@ -360,13 +376,15 @@ function CrowdMesh() {
         if (a.backpack) put(bag.current, bags++, 0, torsoY + 0.05 + sway, -0.2);
       }
 
-      torso.current?.setColorAt(i, c.setHex(a.shirt));
-      head.current?.setColorAt(i, c.setHex(a.skin));
-      hair.current?.setColorAt(i, c.setHex(a.hair));
-      legs.current?.setColorAt(i * 2, c.setHex(a.pants));
-      legs.current?.setColorAt(i * 2 + 1, c.setHex(a.pants));
-      arms.current?.setColorAt(i * 2, c.setHex(a.shirt));
-      arms.current?.setColorAt(i * 2 + 1, c.setHex(a.shirt));
+      if (recolor) {
+        torso.current?.setColorAt(i, c.setHex(a.shirt));
+        head.current?.setColorAt(i, c.setHex(a.skin));
+        hair.current?.setColorAt(i, c.setHex(a.hair));
+        legs.current?.setColorAt(i * 2, c.setHex(a.pants));
+        legs.current?.setColorAt(i * 2 + 1, c.setHex(a.pants));
+        arms.current?.setColorAt(i * 2, c.setHex(a.shirt));
+        arms.current?.setColorAt(i * 2 + 1, c.setHex(a.shirt));
+      }
       if (a.hijab) hijabCount++;
     }
     void hijabCount;
@@ -375,13 +393,13 @@ function CrowdMesh() {
       if (!m) continue;
       m.count = n;
       m.instanceMatrix.needsUpdate = true;
-      if (m.instanceColor) m.instanceColor.needsUpdate = true;
+      if (recolor && m.instanceColor) m.instanceColor.needsUpdate = true;
     }
     for (const m of [legs.current, arms.current]) {
       if (!m) continue;
       m.count = n * 2;
       m.instanceMatrix.needsUpdate = true;
-      if (m.instanceColor) m.instanceColor.needsUpdate = true;
+      if (recolor && m.instanceColor) m.instanceColor.needsUpdate = true;
     }
     if (bag.current) {
       bag.current.count = bags;
@@ -407,8 +425,16 @@ function CrowdMesh() {
   );
 }
 
+/** Sidik urutan agen: warna instans hanya ditulis ulang bila daftar agen berubah. */
+function rosterKey(agents: Agent[]): number {
+  let h = agents.length;
+  for (let i = 0; i < agents.length; i++) h = (h * 31 + agents[i].id) | 0;
+  return h;
+}
+
 function HijabMesh({ geo, mat }: { geo: THREE.BufferGeometry; mat: THREE.Material }) {
   const ref = useRef<THREE.InstancedMesh>(null);
+  const colorKey = useRef<number | null>(null);
   useFrame((state) => {
     const m = ref.current;
     if (!m) return;
@@ -417,6 +443,9 @@ function HijabMesh({ geo, mat }: { geo: THREE.BufferGeometry; mat: THREE.Materia
     const base = new THREE.Matrix4();
     const local = new THREE.Matrix4();
     const c = new THREE.Color();
+    const key = rosterKey(agents);
+    const recolor = key !== colorKey.current;
+    colorKey.current = key;
     let k = 0;
     for (const a of agents) {
       if (!a.hijab || k >= MAX_AGENTS) continue;
@@ -428,12 +457,12 @@ function HijabMesh({ geo, mat }: { geo: THREE.BufferGeometry; mat: THREE.Materia
       const y = seated ? 0.48 + 0.66 : a.height - 0.13 + sway;
       local.makeScale(1.02, 1.12, 1.05).setPosition(0, y, -0.01);
       m.setMatrixAt(k, base.multiply(local));
-      m.setColorAt(k, c.setHex(a.hair));
+      if (recolor) m.setColorAt(k, c.setHex(a.hair));
       k++;
     }
     m.count = k;
     m.instanceMatrix.needsUpdate = true;
-    if (m.instanceColor) m.instanceColor.needsUpdate = true;
+    if (recolor && m.instanceColor) m.instanceColor.needsUpdate = true;
   });
   return <instancedMesh ref={ref} args={[geo, mat, MAX_AGENTS]} frustumCulled={false} />;
 }

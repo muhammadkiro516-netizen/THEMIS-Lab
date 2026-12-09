@@ -90,10 +90,22 @@ function buildCalib(camIndex: number): CamCalib {
   return { floor, weight, cell, totalWeight: total };
 }
 
-export const CALIB: CamCalib[] = CAMERAS.map((_, i) => buildCalib(i));
+/** Tabel kalibrasi lensa per kamera. Dihitung malas (di Web Worker visi;
+ *  di utas utama hanya bila worker tidak tersedia). */
+let calibCache: CamCalib[] | null = null;
+export function getCalib(): CamCalib[] {
+  if (!calibCache) calibCache = CAMERAS.map((_, i) => buildCalib(i));
+  return calibCache;
+}
 
 /** Indeks piksel sumber untuk citra lantai yang diluruskan (RX × RZ). */
-export const RECT_SRC: Int32Array = (() => {
+let rectCache: Int32Array | null = null;
+export function getRectSrc(): Int32Array {
+  if (!rectCache) rectCache = buildRectSrc();
+  return rectCache;
+}
+
+function buildRectSrc(): Int32Array {
   const S = FISH_SIZE;
   const out = new Int32Array(RX * RZ).fill(-1);
   for (let j = 0; j < RZ; j++) {
@@ -109,7 +121,7 @@ export const RECT_SRC: Int32Array = (() => {
     }
   }
   return out;
-})();
+}
 
 export interface CamResult {
   coverage: number; // lantai tertutup ÷ lantai terbaca (0..1)
@@ -143,7 +155,7 @@ export function processFrame(
   noiseAmp: number,
 ): CamResult {
   const t0 = performance.now();
-  const cal = CALIB[camIndex];
+  const cal = getCalib()[camIndex];
   const thr = diffThreshold(noiseAmp);
   let wRead = 0;
   let wOcc = 0;

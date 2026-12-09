@@ -21,7 +21,7 @@ export function CarLabel({ car, role, expanded }: Props) {
 
   if (!expanded) {
     return (
-      <div className="flex items-center gap-1.5 whitespace-nowrap rounded-full border border-line bg-white/90 py-0.5 pl-1 pr-2 font-mono text-label font-medium text-ink shadow-card backdrop-blur">
+      <div className="flex items-center gap-1.5 whitespace-nowrap rounded-full border border-line bg-white/95 py-0.5 pl-1 pr-2 font-mono text-label font-medium text-ink shadow-card">
         <span
           className="flex h-5 w-5 items-center justify-center rounded-full text-white"
           style={{ background: color }}

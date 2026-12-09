@@ -193,11 +193,11 @@ function SceneOverlay({ demo }: { demo: ReturnType<typeof useAutoDemo> }) {
   return (
     <>
       <div className="pointer-events-none absolute left-3 top-3 z-[60] flex flex-col gap-1.5">
-        <span className="rounded-full bg-black/55 px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-white/80 backdrop-blur">
+        <span className="rounded-full bg-black/70 px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-white/80">
           Seret untuk memutar · klik kubah CAM untuk memilih kamera
         </span>
         {showHeat && (
-          <div className="flex gap-2 rounded-full bg-black/55 px-2.5 py-1 text-[10px] text-white/80 backdrop-blur">
+          <div className="flex gap-2 rounded-full bg-black/70 px-2.5 py-1 text-[10px] text-white/80">
             <Dot c={DENSITY_COLOR.GREEN} /> lantai terlihat
             <Dot c={DENSITY_COLOR.RED} /> lantai tertutup
             <Dot c="#9CA3AF" /> tidak terbaca
@@ -218,7 +218,7 @@ function SceneOverlay({ demo }: { demo: ReturnType<typeof useAutoDemo> }) {
       <button
         onClick={toggleHeat}
         className={cn(
-          "rounded-full border px-3 py-1.5 text-label font-semibold backdrop-blur transition",
+          "rounded-full border px-3 py-1.5 text-label font-semibold transition",
           showHeat ? "border-accent bg-accent/90 text-white" : "border-white/20 bg-black/50 text-white/80",
         )}
       >
@@ -250,7 +250,7 @@ function DemoCaption({ demo }: { demo: ReturnType<typeof useAutoDemo> }) {
   const p = Math.min(1, (performance.now() - demo.startedAt.current) / cur.dur);
   return (
     <div className="pointer-events-none absolute inset-x-0 bottom-14 z-[60] flex justify-center px-4">
-      <div className="w-full max-w-[640px] overflow-hidden rounded-2xl border border-white/15 bg-[#0b0e1d]/90 shadow-2xl backdrop-blur">
+      <div className="w-full max-w-[640px] overflow-hidden rounded-2xl border border-white/15 bg-[#0b0e1d]/90 shadow-2xl">
         <div className="px-4 py-3">
           <div className="flex items-center justify-between">
             <span className="font-display text-[15px] font-bold text-white">{cur.title}</span>
@@ -273,7 +273,7 @@ function Dot({ c }: { c: string }) {
 }
 
 function Chip({ children }: { children: ReactNode }) {
-  return <span className="flex items-center gap-1 rounded-full bg-black/60 px-2 py-1 text-white/85 backdrop-blur">{children}</span>;
+  return <span className="flex items-center gap-1 rounded-full bg-black/75 px-2 py-1 text-white/85">{children}</span>;
 }
 
 /* ------------------------------------------------------------------ */

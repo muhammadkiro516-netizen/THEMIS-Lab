@@ -1,21 +1,29 @@
-import { useEffect, useRef } from "react";
+import { memo, useEffect, useRef } from "react";
 import { useCabinLab, visionBus, type FeedLayer } from "@/cabin/useCabinLab";
 import { FISH_SIZE, MASK_FREE, MASK_NONFLOOR, MASK_OCC, MASK_UNREAD } from "@/cabin/vision";
 
 const S = FISH_SIZE;
 
-/** Sudut tiap piksel dari pusat lensa (untuk animasi sapuan radar). */
-const ANGLE = (() => {
-  const a = new Float32Array(S * S);
+const TAU = Math.PI * 2;
+
+/** Sudut tiap piksel dari pusat lensa, 0..255 (untuk animasi sapuan radar). */
+const ANGLE8 = (() => {
+  const a = new Uint8Array(S * S);
   for (let y = 0; y < S; y++) {
     for (let x = 0; x < S; x++) {
-      a[y * S + x] = Math.atan2(y - S / 2, x - S / 2);
+      const t = Math.atan2(y - S / 2, x - S / 2);
+      a[y * S + x] = Math.floor((((t % TAU) + TAU) % TAU) / TAU * 256) & 255;
     }
   }
   return a;
 })();
 
-const TAU = Math.PI * 2;
+/** Kecerahan jejak sapuan per selisih sudut (0..255): terang di belakang garis, memudar ke 0,22. */
+const TRAIL = (() => {
+  const t = new Float32Array(256);
+  for (let i = 0; i < 256; i++) t[i] = 0.22 + 0.5 * Math.exp(-((i + 0.5) / 256) * TAU / 1.1);
+  return t;
+})();
 
 /**
  * Menggambar bingkai kamera + hasil segmentasi ke kanvas 2D.
@@ -30,6 +38,7 @@ function compose(
   const frame = visionBus.frames[cam];
   const mask = visionBus.masks[cam];
   const d = img.data;
+  const sweep8 = Math.floor((((sweep % TAU) + TAU) % TAU) / TAU * 256) & 255;
   for (let y = 0; y < S; y++) {
     const srcRow = S - 1 - y;
     for (let x = 0; x < S; x++) {
@@ -44,9 +53,7 @@ function compose(
         if (layer === "mask") a = 0.55;
         else {
           // jejak sapuan: terang tepat di belakang garis, memudar ke 0,22
-          let delta = sweep - ANGLE[y * S + x];
-          delta = ((delta % TAU) + TAU) % TAU;
-          a = 0.22 + 0.5 * Math.exp(-delta / 1.1);
+          a = TRAIL[(sweep8 - ANGLE8[y * S + x]) & 255];
         }
         const m = mask[si];
         if (m === MASK_OCC) {
@@ -77,7 +84,7 @@ function compose(
   }
 }
 
-export function FisheyeFeed({ cam, size = 440, hud = true }: { cam: number; size?: number; hud?: boolean }) {
+export const FisheyeFeed = memo(function FisheyeFeed({ cam, size = 440, hud = true }: { cam: number; size?: number; hud?: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const layerRef = useRef<FeedLayer>(useCabinLab.getState().layer);
   const layer = useCabinLab((s) => s.layer);
@@ -94,15 +101,24 @@ export function FisheyeFeed({ cam, size = 440, hud = true }: { cam: number; size
     const img = octx.createImageData(S, S);
     let raf = 0;
     let lastDraw = 0;
+    let lastFrameAt = -1;
+    let lastLayer: FeedLayer | null = null;
     const t0 = performance.now();
 
     const draw = (now: number) => {
       raf = requestAnimationFrame(draw);
+      // Umpan besar ≤30 fps, thumbnail ≤4 fps.
       if (now - lastDraw < (hud ? 33 : 250)) return;
-      lastDraw = now;
       if (!visionBus.hasRef || visionBus.frameAt[cam] === 0) return;
+      const layerNow = hud ? layerRef.current : "mask";
+      const fresh = visionBus.frameAt[cam] !== lastFrameAt || layerNow !== lastLayer;
+      // Tanpa bingkai baru dan tanpa sapuan bergerak → tidak perlu gambar ulang.
+      if (!fresh && layerNow !== "scan") return;
+      lastDraw = now;
+      lastFrameAt = visionBus.frameAt[cam];
+      lastLayer = layerNow;
       const sweep = ((now - t0) / 1000) * 2.1;
-      compose(img, cam, hud ? layerRef.current : "mask", sweep);
+      compose(img, cam, layerNow, sweep);
       octx.putImageData(img, 0, 0);
       const W = canvas.width;
       ctx.imageSmoothingEnabled = true;
@@ -158,4 +174,4 @@ export function FisheyeFeed({ cam, size = 440, hud = true }: { cam: number; size
       aria-label={`Umpan kamera fisheye CAM ${cam + 1}`}
     />
   );
-}
+});

@@ -1,6 +1,6 @@
-import { useEffect, useRef } from "react";
+import { memo, useEffect, useRef } from "react";
 import { visionBus } from "@/cabin/useCabinLab";
-import { FISH_SIZE, MASK_FREE, MASK_OCC, MASK_UNREAD, RECT_SRC, RX, RZ } from "@/cabin/vision";
+import { FISH_SIZE, MASK_FREE, MASK_OCC, MASK_UNREAD, RX, RZ, getRectSrc } from "@/cabin/vision";
 import { CAMERA_ZONES, CABIN } from "@/cabin/layout";
 
 export type FloorView = "rect" | "occ";
@@ -11,7 +11,7 @@ export type FloorView = "rect" | "occ";
  *   rect = citra kamera yang sudah diluruskan
  *   occ  = hasil segmentasi yang diproyeksikan ke denah lantai
  */
-export function FloorMap({ view }: { view: FloorView }) {
+export const FloorMap = memo(function FloorMap({ view }: { view: FloorView }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const viewRef = useRef(view);
   viewRef.current = view;
@@ -37,6 +37,7 @@ export function FloorMap({ view }: { view: FloorView }) {
       lastVersion = visionBus.version;
       const d = img.data;
       const v = viewRef.current;
+      const RECT_SRC = getRectSrc();
       for (let j = 0; j < RZ; j++) {
         for (let i = 0; i < RX; i++) {
           // baris kanvas atas = sisi +z (sama dengan orientasi umpan kamera)
@@ -117,4 +118,4 @@ export function FloorMap({ view }: { view: FloorView }) {
       aria-label="Denah lantai gerbong dari empat kamera"
     />
   );
-}
+});

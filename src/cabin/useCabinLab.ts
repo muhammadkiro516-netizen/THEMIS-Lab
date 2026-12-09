@@ -109,9 +109,10 @@ export const useCabinLab = create<CabinLabState>((set, get) => ({
  */
 const S2 = FISH_SIZE * FISH_SIZE;
 export const visionBus = {
-  frames: [0, 1, 2, 3].map(() => new Uint8Array(S2 * 4)),
-  refs: [0, 1, 2, 3].map(() => new Uint8Array(S2 * 4)),
-  masks: [0, 1, 2, 3].map(() => new Uint8Array(S2)),
+  // Buffer bingkai/mask bisa ditukar (dari worker), jadi bertipe Uint8Array umum.
+  frames: [0, 1, 2, 3].map(() => new Uint8Array(S2 * 4)) as Uint8Array[],
+  refs: [0, 1, 2, 3].map(() => new Uint8Array(S2 * 4)) as Uint8Array[],
+  masks: [0, 1, 2, 3].map(() => new Uint8Array(S2)) as Uint8Array[],
   frameAt: [0, 0, 0, 0],
   cellOcc: new Float32Array(GX * GZ),
   cellRead: new Float32Array(GX * GZ),

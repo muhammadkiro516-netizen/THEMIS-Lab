@@ -24,7 +24,7 @@ export function CabinCameraPanel({ className }: { className?: string }) {
       onClick={() => openLab(car.carId)}
       title="Buka Lab Kamera & AI gerbong ini"
       data-tour="cabin-lab"
-      className={`group pointer-events-auto block w-36 text-left overflow-hidden rounded-2xl border border-white/10 bg-ink/95 shadow-[0_12px_30px_-12px_rgba(10,13,26,0.8)] backdrop-blur sm:w-44 ${className ?? ""}`}
+      className={`group pointer-events-auto block w-36 text-left overflow-hidden rounded-2xl border border-white/10 bg-ink/95 shadow-[0_12px_30px_-12px_rgba(10,13,26,0.8)] sm:w-44 ${className ?? ""}`}
     >
       <div className="relative aspect-square overflow-hidden">
         <img

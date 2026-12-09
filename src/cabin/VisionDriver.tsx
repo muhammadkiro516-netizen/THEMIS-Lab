@@ -5,13 +5,18 @@ import { CAMERAS, CAPACITY } from "@/cabin/layout";
 import { crowdGroupRef, crowdRef, lightKey } from "@/cabin/shared";
 import { useCabinLab, visionBus, type Lighting } from "@/cabin/useCabinLab";
 import { FISH_SIZE, SATURATION_COVERAGE, SATURATION_FLOOR, THETA_MAX, calibrate, processFrame, type CamResult } from "@/cabin/vision";
+import type { FromWorker, ToWorker } from "@/cabin/vision.worker";
+
+const S2 = FISH_SIZE * FISH_SIZE;
 import { useThemisStore } from "@/store/useThemisStore";
 
 /**
  * Menjalankan kamera fisheye virtual + pipeline visi setiap bingkai.
  *
- * Kamera aktif: ±12 bingkai/dtk (tampil di umpan besar).
- * Tiga kamera lain: bergiliran, masing-masing ±2 bingkai/dtk.
+ * Kamera aktif: ±10 bingkai/dtk (tampil di umpan besar).
+ * Tiga kamera lain: bergiliran, satu tangkapan tiap 250 ms.
+ * Paling banyak satu tangkapan per bingkai; piksel dibaca async (tanpa
+ * GPU stall) dan segmentasi berjalan di Web Worker (vision.worker.ts).
  * Bingkai acuan (gerbong kosong) direkam ulang saat profil cahaya berubah —
  * sama seperti kalibrasi depo untuk profil siang/malam.
  */
@@ -121,12 +126,20 @@ export function VisionDriver() {
 
   const state = useRef({
     refKey: "",
+    gen: 0,
+    refNext: -1, // kamera berikutnya untuk bingkai acuan (−1 = selesai)
+    refReady: [-1, -1, -1, -1], // generasi acuan yang sudah tersedia per kamera
+    refsGot: 0,
     lastActive: 0,
     lastOther: 0,
     rr: 0,
     lastPublish: 0,
     lastSync: 0,
     results: [null, null, null, null] as (CamResult | null)[],
+    busy: [false, false, false, false],
+    pool: [[], [], [], []] as Uint8Array[][],
+    jobId: 0,
+    dead: false,
     captureMs: 0,
     processMs: 0,
     frames: 0,
@@ -135,7 +148,68 @@ export function VisionDriver() {
     frameDt: 16,
   });
 
-  const capture = (cam: number, fx: CamFx, out: Uint8Array) => {
+  // Buffer bingkai per kamera (didaur ulang). Buffer yang sedang tampil di
+  // umpan atau sedang dibaca GPU/worker tidak pernah ditulisi.
+  const take = (c: number) => state.current.pool[c].pop() ?? new Uint8Array(S2 * 4);
+  const give = (c: number, b: Uint8Array) => {
+    const p = state.current.pool[c];
+    if (b.byteLength === S2 * 4 && p.length < 3) p.push(b);
+  };
+
+  /** Hasil satu bingkai siap (dari worker atau jalur sinkron). */
+  const accept = (c: number, gen: number, frame: Uint8Array, mask: Uint8Array, result: CamResult, cells?: [Float32Array, Float32Array, Float32Array]) => {
+    const s = state.current;
+    s.busy[c] = false;
+    if (s.dead || gen !== s.gen || result.ms < 0) {
+      give(c, frame);
+      return;
+    }
+    if (visionBus.frames[c] !== frame) give(c, visionBus.frames[c]);
+    visionBus.frames[c] = frame;
+    visionBus.masks[c] = mask;
+    if (cells) {
+      visionBus.cellOcc.set(cells[0]);
+      visionBus.cellRead.set(cells[1]);
+      visionBus.cellUnread.set(cells[2]);
+    }
+    s.results[c] = result;
+    visionBus.frameAt[c] = performance.now();
+    visionBus.version++;
+    s.processMs = s.processMs * 0.8 + result.ms * 0.2;
+    if (c === useCabinLab.getState().activeCam) s.frames++;
+  };
+
+  // Web Worker segmentasi lantai. Bila gagal dibuat, kembali ke jalur sinkron.
+  const workerRef = useRef<Worker | null>(null);
+  useEffect(() => {
+    const s = state.current;
+    s.dead = false;
+    let w: Worker | null = null;
+    try {
+      w = new Worker(new URL("./vision.worker.ts", import.meta.url), { type: "module" });
+      w.onmessage = (e: MessageEvent<FromWorker>) => {
+        const m = e.data;
+        accept(m.cam, m.gen, m.frame, m.mask, m.result, [m.cellOcc, m.cellRead, m.cellUnread]);
+      };
+      w.onerror = () => {
+        w?.terminate();
+        workerRef.current = null;
+        s.busy.fill(false);
+      };
+    } catch {
+      w = null;
+    }
+    workerRef.current = w;
+    return () => {
+      s.dead = true;
+      w?.terminate();
+      workerRef.current = null;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  /** Render satu kamera fisheye ke fishRT (tanpa membaca piksel). */
+  const render = (cam: number, fx: CamFx) => {
     const [x, y, z] = CAMERAS[cam].position;
     rig.cubeCam.position.set(x, y, z);
     rig.cubeCam.updateMatrixWorld(true);
@@ -150,75 +224,123 @@ export function VisionDriver() {
     const prev = gl.getRenderTarget();
     gl.setRenderTarget(rig.fishRT);
     gl.render(rig.quadScene, rig.quadCam);
-    gl.readRenderTargetPixels(rig.fishRT, 0, 0, FISH_SIZE, FISH_SIZE, out);
     gl.setRenderTarget(prev);
+  };
+
+  /** Baca fishRT tanpa membuat CPU menunggu GPU (PBO + fence). */
+  const readback = (buf: Uint8Array): Promise<unknown> => {
+    if (typeof gl.readRenderTargetPixelsAsync === "function") {
+      return gl.readRenderTargetPixelsAsync(rig.fishRT, 0, 0, FISH_SIZE, FISH_SIZE, buf);
+    }
+    gl.readRenderTargetPixels(rig.fishRT, 0, 0, FISH_SIZE, FISH_SIZE, buf);
+    return Promise.resolve();
   };
 
   useFrame((_, delta) => {
     const lab = useCabinLab.getState();
     const s = state.current;
     const now = performance.now();
+    const dtMs = delta * 1000;
     // Kualitas adaptif: laptop lambat → kamera di-sampling lebih jarang,
     // animasi 3D tetap mulus.
-    s.frameDt = s.frameDt * 0.95 + delta * 1000 * 0.05;
+    s.frameDt = s.frameDt * 0.95 + dtMs * 0.05;
     const slow = s.frameDt > 34;
     const key = `${lab.carId}:${lightKey(lab.lighting)}`;
 
-    // 1) Bingkai acuan gerbong kosong untuk profil cahaya ini.
+    // 1) Profil cahaya / gerbong berubah → rekam ulang bingkai acuan kosong.
     if (s.refKey !== key) {
-      const g = crowdGroupRef.current;
-      if (!g) return;
-      g.visible = false;
-      for (let c = 0; c < CAMERAS.length; c++) capture(c, fxFor(lab.lighting, c, true), visionBus.refs[c]);
-      g.visible = true;
       s.refKey = key;
-      visionBus.hasRef = true;
+      s.gen++;
+      s.refNext = 0;
+      s.refsGot = 0;
       s.results = [null, null, null, null];
-      return;
     }
 
-    // 2) Kamera aktif ±12 fps, kamera lain bergiliran.
-    const jobs: number[] = [];
-    if (now - s.lastActive > (slow ? 180 : 80)) {
-      jobs.push(lab.activeCam);
-      s.lastActive = now;
+    // 2) Paling banyak SATU tangkapan cube camera per bingkai.
+    //    Bingkai yang sudah lambat dilewati agar tidak menambah patah-patah.
+    const heavyFrame = dtMs > Math.max(20, s.frameDt * 1.4);
+    if (s.refNext >= 0) {
+      const g = crowdGroupRef.current;
+      if (g && !heavyFrame) {
+        const c = s.refNext;
+        const gen = s.gen;
+        g.visible = false;
+        render(c, fxFor(lab.lighting, c, true));
+        g.visible = true;
+        const buf = new Uint8Array(S2 * 4);
+        readback(buf).then(
+          () => {
+            if (s.dead || gen !== s.gen) return;
+            visionBus.refs[c] = buf;
+            const copy = buf.slice();
+            workerRef.current?.postMessage({ type: "ref", cam: c, gen, ref: copy } satisfies ToWorker, [copy.buffer]);
+            s.refReady[c] = gen;
+            if (++s.refsGot === CAMERAS.length) visionBus.hasRef = true;
+          },
+          () => {
+            if (gen === s.gen) s.refNext = c; // ulangi kamera ini
+          },
+        );
+        s.refNext = c + 1 < CAMERAS.length ? c + 1 : -1;
+      }
+    } else if (!heavyFrame) {
+      const ready = (c: number) => s.refReady[c] === s.gen && !s.busy[c];
+      let job = -1;
+      // Pemanasan setelah acuan baru: isi hasil tiap kamera secepatnya.
+      for (let c = 0; c < CAMERAS.length && job < 0; c++) if (!s.results[c] && ready(c)) job = c;
+      if (job < 0 && now - s.lastActive > (slow ? 180 : 90) && ready(lab.activeCam)) {
+        job = lab.activeCam;
+        s.lastActive = now;
+      }
+      if (job < 0 && now - s.lastOther > (slow ? 450 : 250)) {
+        for (let k = 0; k < CAMERAS.length; k++) {
+          s.rr = (s.rr + 1) % CAMERAS.length;
+          if (s.rr !== lab.activeCam && ready(s.rr)) {
+            job = s.rr;
+            break;
+          }
+        }
+        s.lastOther = now;
+      }
+      if (job >= 0) {
+        const c = job;
+        const gen = s.gen;
+        const fx = fxFor(lab.lighting, c, false);
+        const t0 = performance.now();
+        render(c, fx);
+        const buf = take(c);
+        s.busy[c] = true;
+        const id = ++s.jobId;
+        readback(buf).then(
+          () => {
+            if (s.dead || gen !== s.gen) {
+              s.busy[c] = false;
+              give(c, buf);
+              return;
+            }
+            const w = workerRef.current;
+            if (w) {
+              w.postMessage({ type: "frame", id, cam: c, gen, frame: buf, noise: fx.noise } satisfies ToWorker, [buf.buffer]);
+            } else {
+              const mask = visionBus.masks[c];
+              const r = processFrame(c, buf, visionBus.refs[c], mask, visionBus.cellOcc, visionBus.cellRead, visionBus.cellUnread, fx.noise);
+              accept(c, gen, buf, mask, r);
+            }
+          },
+          () => {
+            s.busy[c] = false;
+            give(c, buf);
+          },
+        );
+        s.captureMs = s.captureMs * 0.8 + (performance.now() - t0) * 0.2;
+      }
     }
-    if (now - s.lastOther > (slow ? 360 : 140)) {
-      s.rr = (s.rr + 1) % CAMERAS.length;
-      if (s.rr === lab.activeCam) s.rr = (s.rr + 1) % CAMERAS.length;
-      jobs.push(s.rr);
-      s.lastOther = now;
-    }
-    if (jobs.length === 0) return;
-
-    for (const c of jobs) {
-      const fx = fxFor(lab.lighting, c, false);
-      const t0 = performance.now();
-      capture(c, fx, visionBus.frames[c]);
-      const t1 = performance.now();
-      s.results[c] = processFrame(
-        c,
-        visionBus.frames[c],
-        visionBus.refs[c],
-        visionBus.masks[c],
-        visionBus.cellOcc,
-        visionBus.cellRead,
-        visionBus.cellUnread,
-        fx.noise,
-      );
-      visionBus.frameAt[c] = now;
-      s.captureMs = s.captureMs * 0.8 + (t1 - t0) * 0.2;
-      s.processMs = s.processMs * 0.8 + (s.results[c]!.ms) * 0.2;
-      if (c === lab.activeCam) s.frames++;
-    }
-    visionBus.version++;
 
     if (now - s.fpsT > 1000) {
       s.fps = (s.frames * 1000) / (now - s.fpsT);
       s.frames = 0;
       s.fpsT = now;
     }
-
     // 3) Fusi 4 kamera + publikasi ke UI (4×/dtk).
     if (now - s.lastPublish < 250 || s.results.some((r) => !r)) return;
     s.lastPublish = now;
@@ -265,9 +387,16 @@ export function VisionDriver() {
     });
 
     // 4) Mode kendali manual: angka kamera dipakai dasbor (bila yakin).
+    //    Hanya bila angkanya berubah ≥0,5 poin: setiap override menghitung
+    //    ulang seluruh dasbor, jadi pembaruan kecil yang tak terlihat dilewati.
     if (lab.mode === "manual" && usable && now - s.lastSync > 1000) {
-      s.lastSync = now;
-      useThemisStore.getState().setOverride(lab.carId, Math.min(1.25, measured));
+      const store = useThemisStore.getState();
+      const next = Math.min(1.25, measured);
+      const cur = store.overrides[lab.carId];
+      if (cur == null || Math.abs(cur - next) >= 0.005) {
+        s.lastSync = now;
+        store.setOverride(lab.carId, next);
+      }
     }
   });
 

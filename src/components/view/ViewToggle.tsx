@@ -7,7 +7,7 @@ export function ViewToggle() {
   const setViewMode = useThemisStore((s) => s.setViewMode);
 
   return (
-    <div className="pointer-events-auto absolute left-3 top-3 z-50 flex items-center gap-0.5 rounded-full border border-line bg-white/90 p-1 shadow-sm backdrop-blur">
+    <div className="pointer-events-auto absolute left-3 top-3 z-50 flex items-center gap-0.5 rounded-full border border-line bg-white/90 p-1 shadow-sm">
       {(
         [
           { id: "3d", label: "3D", icon: Box },
