@@ -564,9 +564,11 @@ function CameraRigs() {
     CAMERAS.forEach((cam, i) => {
       const el = camLabelRefs[i];
       if (!el) return;
-      proj.set(cam.position[0], CABIN.camHeight + 0.4, 0).project(state.camera);
-      const visible = proj.z < 1 && Math.abs(proj.x) < 1.1 && Math.abs(proj.y) < 1.1;
-      el.style.opacity = visible ? "1" : "0";
+      proj.set(cam.position[0], CABIN.camHeight + 0.42, 0).project(state.camera);
+      const visible = proj.z < 1 && Math.abs(proj.x) < 1.05 && Math.abs(proj.y) < 1.05;
+      el.style.opacity = "1";
+      el.style.visibility = visible ? "visible" : "hidden";
+      if (!visible) return;
       el.style.transform = `translate(-50%, -50%) translate(${((proj.x + 1) / 2) * width}px, ${((1 - proj.y) / 2) * height}px)`;
     });
     mats.forEach((m, i) => {

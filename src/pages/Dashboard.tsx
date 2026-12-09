@@ -116,7 +116,9 @@ export function Dashboard() {
             {viewMode === "3d" ? (
               <>
                 {/* Saat Lab Kamera terbuka, kanvas 3D utama dijeda (lihat Scene). */}
-                <Scene />
+                <div className="absolute inset-0" style={{ visibility: labOpen ? "hidden" : "visible" }}>
+                  <Scene />
+                </div>
                 <LoadingOverlay />
                 <Legend3D />
               </>

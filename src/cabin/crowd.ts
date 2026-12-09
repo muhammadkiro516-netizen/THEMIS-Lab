@@ -304,23 +304,28 @@ export class Crowd {
     }
   }
 
-  /** Pilih satu penumpang untuk turun: yang berdiri paling dekat pintu. */
+  /**
+   * Pilih satu penumpang untuk turun, kebalikan urutan saat naik: slot berdiri
+   * terakhir (paling jauh dari pintu) dulu, penumpang duduk paling akhir
+   * (acak deterministik). Sebaran sisa penumpang jadi sama dengan saat gerbong
+   * terisi dari kosong, sehingga kurva kalibrasi tetap cocok.
+   */
   private dismissOne(): boolean {
     let best: Agent | null = null;
-    let bestScore = Infinity;
+    let bestScore = -Infinity;
     for (const a of this.agents) {
       if (a.state !== "idle" && a.state !== "enter") continue;
-      const dd = Math.abs(a.x - nearestDoor(a.x)) + (a.seat >= 0 ? 1.5 : 0) + hash(a.id * 5.1) * 1.5;
-      if (dd < bestScore) {
-        bestScore = dd;
+      const score = a.slot >= 0 ? 1000 + a.slot : a.seat >= 0 ? hash(a.id * 5.1) : -1;
+      if (score > bestScore) {
+        bestScore = score;
         best = a;
       }
     }
     if (!best) return false;
+    const side = best.z >= 0 ? 1 : -1;
     this.release(best);
     best.state = "leave";
     const door = nearestDoor(best.x);
-    const side = best.z >= 0 ? 1 : -1;
     best.path = [
       { x: door, z: side * AISLE_HALF * 0.5 },
       { x: door, z: side * (HALF_W + 1.0) },

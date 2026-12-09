@@ -70,6 +70,11 @@ export function CabinLab() {
             moving: a.filter((x) => x.path.length > 0).length,
           };
         },
+        moving: () =>
+          crowdRef.current.agents
+            .filter((x) => x.path.length > 0)
+            .slice(0, 6)
+            .map((x) => ({ s: x.state, x: +x.x.toFixed(2), z: +x.z.toFixed(2), seat: x.seat, slot: x.slot, path: x.path })),
         set: (p: Partial<ReturnType<typeof useCabinLab.getState>>) => useCabinLab.setState(p),
       };
     }
