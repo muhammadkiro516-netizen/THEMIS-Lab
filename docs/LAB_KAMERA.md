@@ -28,14 +28,22 @@ Di produksi, langkah 3 diganti model YOLOv8-seg yang dilatih pada bingkai sintet
 
 ## Hasil uji (digital twin, kondisi siang)
 
-| Penumpang | Kebenaran | Terukur kamera |
-|---|---|---|
-| 60 | 30% | 29% |
-| 120 | 60% | 60% |
-| 160 | 80% | 83% |
-| 200 | 100% | ≥75% (kamera jenuh, kelas Padat benar) |
+Diukur 10 Des 2026 di laptop tim (Chrome, mode manual, rata-rata 6 sampel setelah penumpang berhenti bergerak).
+
+| Penumpang | Kebenaran | Isi langsung | Setelah turun dari 240 | Setelah naik dari 0 |
+|---|---|---|---|---|
+| 60 | 30% | 28% | 29% | 28% |
+| 120 | 60% | 62% | 62% | 65% |
+| 160 | 80% | 84% / ≥75% jenuh | 78% | 86% / ≥75% jenuh |
+| 200 | 100% | ≥75% (kamera jenuh, kelas Padat benar) | | |
+
+Selisih terbesar 6,1 poin (target ≤10). 160 orang berada tepat di batas jenuh (±87% lantai tertutup), jadi kadang tampil angka, kadang "≥75% · kamera jenuh".
 
 Di atas ±87% lantai tertutup, kamera plafon jenuh: hampir seluruh lantai sudah tertutup sehingga 160 dan 240 orang tampak serupa. THEMIS melaporkan batas bawah **≥75% (Padat)**, bukan angka karangan.
+
+Batasan yang jujur:
+- Angka dibaca setelah penumpang berhenti bergerak. Saat orang sedang berjalan masuk/keluar, selisih sementara bisa >10 poin.
+- Hasil bergantung pada sebaran penumpang. Kurva kalibrasi dibuat dari pola "kursi dulu, lalu berdiri dekat pintu". Setelah ada yang turun, penumpang yang berdiri bergeser mengisi kursi kosong dan ruang lega dekat pintu (seperti di kereta sungguhan), sehingga pola sebarannya kembali sama.
 
 Kondisi kamera yang bisa dicoba: Siang, Malam (keyakinan ±0,8–0,95), Silau (piksel silau abu-abu, keyakinan turun), CAM 2 terhalang (zona 2 abu-abu, 3 kamera lain tetap mengukur), Listrik padam (keyakinan < 0,5 → tidak dipakai untuk saran).
 

@@ -110,13 +110,13 @@ export function Dashboard() {
           <InsightBar />
 
           <div
-            className="relative h-[52vh] min-h-[320px] overflow-hidden rounded-3xl border border-line bg-tint lg:h-auto lg:flex-1"
+            className="relative isolate h-[52vh] min-h-[320px] overflow-hidden rounded-3xl border border-line bg-tint lg:h-auto lg:flex-1"
             data-tour="viewport"
           >
             {viewMode === "3d" ? (
               <>
-                {/* Saat Lab Kamera terbuka, kanvas 3D utama dilepas agar GPU fokus ke kabin. */}
-                {!labOpen && <Scene />}
+                {/* Saat Lab Kamera terbuka, kanvas 3D utama dijeda (lihat Scene). */}
+                <Scene />
                 <LoadingOverlay />
                 <Legend3D />
               </>

@@ -27,3 +27,7 @@ export function lightKey(l: Lighting): "day" | "night" | "blackout" {
   if (l === "blackout") return "blackout";
   return "day";
 }
+
+/** Label "CAM n" di atas kubah kamera: elemen DOM biasa yang posisinya
+ *  diperbarui tiap bingkai oleh CameraRigs (tanpa root React terpisah). */
+export const camLabelRefs: (HTMLSpanElement | null)[] = [null, null, null, null];

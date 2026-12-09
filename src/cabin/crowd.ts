@@ -59,6 +59,7 @@ export class Crowd {
   private nextId = 1;
   private spawnAcc = 0;
   private leaveAcc = 0;
+  private settleAcc = 0;
   /** Penumpang naik/turun selama sesi (untuk "arus" di UI). */
   boarded = 0;
   alighted = 0;
@@ -142,6 +143,8 @@ export class Crowd {
       }
     } else this.leaveAcc = 0;
 
+    this.resettle(dt);
+
     const keep: Agent[] = [];
     for (const a of this.agents) {
       this.step(a, dt);
@@ -167,7 +170,7 @@ export class Crowd {
       a.x = p.x;
       a.z = p.z;
       a.path.shift();
-      if (a.path.length === 0 && a.state === "enter") {
+      if (a.path.length === 0 && (a.state === "enter" || a.state === "idle")) {
         a.yaw = a.seat >= 0 ? SEATS[a.seat].yaw : a.yaw;
       }
       return;
@@ -243,6 +246,62 @@ export class Crowd {
     }
     this.agents.push(a);
     return a;
+  }
+
+  /**
+   * Setelah ada yang turun, penumpang yang berdiri bergeser seperti di kereta
+   * sungguhan: kursi kosong diduduki, lalu ruang lega dekat pintu diisi lagi.
+   * Pola sebaran ini sama dengan saat gerbong terisi dari kosong.
+   */
+  private resettle(dt: number) {
+    this.settleAcc += dt * 10; // paling banyak ±10 orang bergeser per detik
+    if (this.settleAcc < 1) return;
+    let budget = Math.floor(this.settleAcc);
+    this.settleAcc -= budget;
+    const standers = this.agents.filter((a) => a.state === "idle" && a.slot >= 0 && a.path.length === 0);
+    if (standers.length === 0) return;
+
+    // 1) Kursi kosong → penumpang berdiri terdekat duduk.
+    for (let s = 0; s < SEATS.length && budget > 0; s++) {
+      if (this.seatTaken[s]) continue;
+      let best: Agent | null = null;
+      let bd = Infinity;
+      for (const a of standers) {
+        if (a.slot < 0) continue;
+        const d = Math.hypot(a.x - SEATS[s].x, a.z - SEATS[s].z);
+        if (d < bd) {
+          bd = d;
+          best = a;
+        }
+      }
+      if (!best) break;
+      this.slotTaken[best.slot] = false;
+      best.slot = -1;
+      best.seat = s;
+      this.seatTaken[s] = true;
+      best.path = [{ x: SEATS[s].x, z: SEATS[s].z }];
+      budget--;
+    }
+
+    // 2) Berdiri → titik berdiri yang lebih lega (peringkat lebih baik) di dekatnya.
+    standers.sort((a, b) => b.slot - a.slot);
+    for (const a of standers) {
+      if (budget <= 0) break;
+      if (a.slot < 0) continue;
+      let target = -1;
+      for (let i = 0; i < a.slot; i++) {
+        if (!this.slotTaken[i] && Math.abs(STANDING_SLOTS[i].x - a.x) < 4.5) {
+          target = i;
+          break;
+        }
+      }
+      if (target < 0) continue;
+      this.slotTaken[a.slot] = false;
+      this.slotTaken[target] = true;
+      a.slot = target;
+      a.path = [{ x: STANDING_SLOTS[target].x, z: STANDING_SLOTS[target].z }];
+      budget--;
+    }
   }
 
   /** Pilih satu penumpang untuk turun: yang berdiri paling dekat pintu. */

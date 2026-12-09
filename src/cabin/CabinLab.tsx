@@ -17,7 +17,7 @@ import {
   SunDim,
   Users,
 } from "lucide-react";
-import { CabinCanvas } from "@/cabin/CabinScene";
+import { CabinCanvas, CamLabels } from "@/cabin/CabinScene";
 import { FisheyeFeed } from "@/cabin/FisheyeFeed";
 import { FloorMap, type FloorView } from "@/cabin/FloorMap";
 import { CAPACITY, MAX_PASSENGERS } from "@/cabin/layout";
@@ -62,6 +62,14 @@ export function CabinLab() {
           useCabinLab.getState().setManualCount(n);
         },
         stats: () => useCabinLab.getState().stats,
+        crowd: () => {
+          const a = crowdRef.current.agents;
+          return {
+            seated: a.filter((x) => x.seat >= 0).length,
+            standing: a.filter((x) => x.slot >= 0).length,
+            moving: a.filter((x) => x.path.length > 0).length,
+          };
+        },
         set: (p: Partial<ReturnType<typeof useCabinLab.getState>>) => useCabinLab.setState(p),
       };
     }
@@ -83,6 +91,7 @@ export function CabinLab() {
         <div className="scrollbar-slim flex min-h-0 flex-col gap-2.5 lg:overflow-y-auto">
           <div className="relative h-[46vh] min-h-[300px] lg:min-h-[240px] shrink-0 lg:shrink overflow-hidden rounded-3xl border border-white/10 lg:h-auto lg:flex-1">
             <CabinCanvas />
+            <CamLabels />
             <SceneOverlay demo={demo} />
           </div>
           <Controls />
@@ -149,14 +158,14 @@ function LabHeader() {
               </span>
               {(isFrom || isTo) && (
                 <span
-                  className="absolute -top-2 rounded-full px-1 text-[9px] font-bold uppercase"
+                  className="absolute -top-2 rounded-full px-1 text-[10px] font-bold uppercase leading-tight"
                   style={{ background: isFrom ? DENSITY_COLOR.RED : DENSITY_COLOR.GREEN }}
                 >
                   {isFrom ? "asal" : "tujuan"}
                 </span>
               )}
               {overrides[c.carId] != null && (
-                <span className="absolute -bottom-1.5 rounded-full bg-accent px-1 text-[8px] font-bold uppercase">kamera</span>
+                <span className="absolute -bottom-2 rounded-full bg-accent px-1 text-[10px] font-bold uppercase leading-tight">kamera</span>
               )}
             </button>
           );
@@ -459,7 +468,8 @@ function FeedCard() {
         </div>
         <Seg value={layer} onChange={(v) => setLayer(v as FeedLayer)} options={LAYERS} />
       </div>
-      <div className="relative overflow-hidden rounded-2xl bg-black">
+      {/* Dibatasi tinggi layar: di laptop 1366×768 kartu hasil tetap terlihat tanpa gulir. */}
+      <div className="relative mx-auto overflow-hidden rounded-2xl bg-black" style={{ width: "min(100%, 44vh)" }}>
         <FisheyeFeed cam={activeCam} />
         <span className="absolute left-2.5 top-2.5 flex items-center gap-1.5 rounded-full bg-black/65 px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider">
           <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#ED242B]" /> Live · CAM {activeCam + 1} · G{String(carId).padStart(2, "0")}
@@ -469,13 +479,13 @@ function FeedCard() {
         </span>
         {cam && (
           <div className="absolute bottom-2.5 left-2.5 right-2.5 flex items-end justify-between gap-2 font-mono text-[10px]">
-            <span className="rounded-lg bg-black/65 px-2 py-1 leading-tight">
-              Zona CAM {activeCam + 1}: lantai tertutup <b className="text-white">{percent(cam.coverage)}</b>
+            <span className="whitespace-nowrap rounded-lg bg-black/65 px-2 py-1 leading-tight">
+              Lantai tertutup <b className="text-white">{percent(cam.coverage)}</b>
               <br />
               terbaca {percent(cam.readable)} · cahaya {cam.meanLuma.toFixed(2)}
             </span>
             <span
-              className="rounded-lg px-2 py-1 font-bold"
+              className="whitespace-nowrap rounded-lg px-2 py-1 font-bold"
               style={{ background: cam.confidence < 0.5 ? "#6B7280" : "rgba(0,0,0,0.65)" }}
             >
               keyakinan {cam.confidence.toFixed(2)}

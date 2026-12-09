@@ -6,6 +6,7 @@ import { Platform } from "@/three/Platform";
 import { RedistributionFlow } from "@/three/RedistributionFlow";
 import { CameraDirector } from "@/three/CameraDirector";
 import { useThemisStore } from "@/store/useThemisStore";
+import { useCabinLab } from "@/cabin/useCabinLab";
 import { useIsSmall } from "@/lib/useIsSmall";
 import { BRAND, SCENE } from "@/lib/theme";
 
@@ -14,6 +15,9 @@ const CAM_TARGET: [number, number, number] = [0, 1.05, 0];
 export function Scene() {
   const selectCar = useThemisStore((s) => s.selectCar);
   const small = useIsSmall();
+  // Saat Lab Kamera terbuka, kanvas dasbor dijeda (tidak dilepas): GPU fokus ke
+  // kabin, dan saat kembali model tidak perlu dimuat ulang.
+  const labOpen = useCabinLab((s) => s.open);
   // Sudut samping-atas: seluruh 10 gerbong terlihat sejajar, mudah dibaca
   // sebagai "deret gerbong" (bukan diorama yang berputar).
   const camPos: [number, number, number] = small ? [10, 20, 46] : [8, 14, 36];
@@ -21,6 +25,7 @@ export function Scene() {
   return (
     <Canvas
       dpr={[1, 1.6]}
+      frameloop={labOpen ? "never" : "always"}
       gl={{ antialias: !small, powerPreference: "high-performance" }}
       onPointerMissed={() => selectCar(null)}
       style={{ background: "transparent" }}

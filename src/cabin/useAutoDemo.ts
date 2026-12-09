@@ -72,7 +72,7 @@ function steps(): DemoStep[] {
     {
       title: "8 · Saran dijalankan",
       text: "Kondisi normal kembali. Petugas menerima saran: sebagian penumpang pindah lewat sambungan. Kamera mengukur gerbong ini makin lega.",
-      dur: 13000,
+      dur: 15000,
       run: () => {
         lab().setLighting("day");
         lab().setActiveCam(0);

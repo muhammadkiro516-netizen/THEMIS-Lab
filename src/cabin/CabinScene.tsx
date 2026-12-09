@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Html, OrbitControls } from "@react-three/drei";
+import { OrbitControls } from "@react-three/drei";
 import * as THREE from "three";
 import {
   AISLE_HALF,
@@ -23,7 +23,7 @@ import {
 } from "@/cabin/textures";
 import { useCabinLab, visionBus } from "@/cabin/useCabinLab";
 import { VisionDriver } from "@/cabin/VisionDriver";
-import { HELPER_LAYER, LIGHT_PRESET, crowdGroupRef, crowdRef, lightKey } from "@/cabin/shared";
+import { HELPER_LAYER, LIGHT_PRESET, camLabelRefs, crowdGroupRef, crowdRef, lightKey } from "@/cabin/shared";
 import { GX, GZ } from "@/cabin/vision";
 import { useThemisStore } from "@/store/useThemisStore";
 
@@ -556,8 +556,19 @@ function CameraRigs() {
     [],
   );
 
+  const proj = useMemo(() => new THREE.Vector3(), []);
   useFrame((state) => {
     const t = state.clock.elapsedTime;
+    // Label CAM: proyeksikan titik di atas kubah ke layar.
+    const { width, height } = state.size;
+    CAMERAS.forEach((cam, i) => {
+      const el = camLabelRefs[i];
+      if (!el) return;
+      proj.set(cam.position[0], CABIN.camHeight + 0.4, 0).project(state.camera);
+      const visible = proj.z < 1 && Math.abs(proj.x) < 1.1 && Math.abs(proj.y) < 1.1;
+      el.style.opacity = visible ? "1" : "0";
+      el.style.transform = `translate(-50%, -50%) translate(${((proj.x + 1) / 2) * width}px, ${((1 - proj.y) / 2) * height}px)`;
+    });
     mats.forEach((m, i) => {
       const active = i === activeCam ? 1 : 0;
       const conf = stats?.perCam[i]?.confidence ?? 1;
@@ -603,23 +614,37 @@ function CameraRigs() {
               <sphereGeometry args={[0.45, 8, 8]} />
               <meshBasicMaterial transparent opacity={0} depthWrite={false} />
             </mesh>
-            <Html center position={[0, 0.38, 0]} style={{ pointerEvents: "none" }} zIndexRange={[30, 0]}>
-              <span
-                className="whitespace-nowrap rounded-full px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider shadow"
-                style={{
-                  background: i === activeCam ? "#EC6C25" : "rgba(15,18,34,0.85)",
-                  color: "#fff",
-                  border: "1px solid rgba(255,255,255,0.25)",
-                }}
-              >
-                CAM {cam.id}
-                {stats?.perCam[i] && stats.perCam[i].confidence < 0.5 ? " · ?" : ""}
-              </span>
-            </Html>
           </group>
         </group>
       ))}
     </group>
+  );
+}
+
+/** Label CAM (DOM biasa di atas kanvas), posisinya diatur CameraRigs. */
+export function CamLabels() {
+  const activeCam = useCabinLab((s) => s.activeCam);
+  const stats = useCabinLab((s) => s.stats);
+  return (
+    <div className="pointer-events-none absolute inset-0 z-[30] overflow-hidden">
+      {CAMERAS.map((cam, i) => (
+        <span
+          key={cam.id}
+          ref={(el) => {
+            camLabelRefs[i] = el;
+          }}
+          className="absolute left-0 top-0 whitespace-nowrap rounded-full px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-white shadow"
+          style={{
+            opacity: 0,
+            background: i === activeCam ? "#EC6C25" : "rgba(15,18,34,0.85)",
+            border: "1px solid rgba(255,255,255,0.25)",
+          }}
+        >
+          CAM {cam.id}
+          {stats?.perCam[i] && stats.perCam[i].confidence < 0.5 ? " · ?" : ""}
+        </span>
+      ))}
+    </div>
   );
 }
 
