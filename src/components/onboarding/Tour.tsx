@@ -55,6 +55,13 @@ const STEPS: Step[] = [
     title: "Klik gerbong untuk detail",
     body: "Klik gerbong di tampilan 3D atau di deret ini. Kamera akan mendekat dan tab Detail terbuka.",
   },
+  {
+    target: "cabin-lab",
+    title: "Lab Kamera AI",
+    body: "Buka Lab Kamera AI: lihat bagaimana kamera fisheye mengukur lantai yang tertutup di dalam gerbong.",
+    // Panel kamera hanya tampil di mode 3D.
+    onEnter: () => store().setViewMode("3d"),
+  },
 ];
 
 interface Rect {

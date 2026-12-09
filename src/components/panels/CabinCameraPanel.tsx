@@ -29,7 +29,7 @@ export function CabinCameraPanel({ className }: { className?: string }) {
       <div className="relative aspect-square overflow-hidden">
         <img
           src="/fisheye-cam1.jpg"
-          alt="Umpan kamera fisheye di dalam kabin gerbong 1"
+          alt={`Umpan kamera fisheye di dalam kabin gerbong ${car.carId}`}
           className="absolute inset-0 h-full w-full object-cover"
           style={{ transform: "scale(1.06)" }}
         />

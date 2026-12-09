@@ -80,8 +80,8 @@ export function CabinLab() {
     <div className="fixed inset-0 z-[90] flex flex-col gap-2.5 overflow-y-auto bg-[#0b0e1d] p-2.5 text-white lg:overflow-hidden">
       <LabHeader />
       <div className="grid min-h-0 flex-1 grid-cols-1 gap-2.5 lg:grid-cols-[minmax(0,1fr)_440px]">
-        <div className="flex min-h-0 flex-col gap-2.5">
-          <div className="relative h-[46vh] min-h-[300px] overflow-hidden rounded-3xl border border-white/10 lg:h-auto lg:flex-1">
+        <div className="scrollbar-slim flex min-h-0 flex-col gap-2.5 lg:overflow-y-auto">
+          <div className="relative h-[46vh] min-h-[300px] lg:min-h-[240px] shrink-0 lg:shrink overflow-hidden rounded-3xl border border-white/10 lg:h-auto lg:flex-1">
             <CabinCanvas />
             <SceneOverlay demo={demo} />
           </div>
@@ -116,15 +116,15 @@ function LabHeader() {
       >
         <ArrowLeft size={14} /> Dasbor
       </button>
-      <div className="min-w-0">
+      <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
           <ScanLine size={16} className="text-accent" />
           <h1 className="font-display text-[1.05rem] font-bold leading-tight">Lab Kamera &amp; AI · Gerbong {carId}</h1>
         </div>
-        <p className="text-label text-white/55">4 kamera fisheye plafon · okupansi dihitung dari piksel bingkai, bukan dari data skenario</p>
+        <p className="truncate text-label text-white/55">4 kamera fisheye plafon · okupansi dihitung dari piksel bingkai, bukan dari data skenario</p>
       </div>
 
-      <div className="ml-auto flex flex-wrap items-center gap-1">
+      <div className="flex flex-wrap items-center gap-1">
         {cars.map((c) => {
           const active = c.carId === carId;
           const col = DENSITY_COLOR[c.densityIndicator];
