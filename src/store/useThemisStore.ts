@@ -62,6 +62,8 @@ interface ThemisState {
   cameraFocus: CameraFocus & { nonce: number };
   panelTab: PanelTab;
   tourStep: number | null;
+  /** Okupansi yang ditimpa hasil kamera di Lab Kamera (carId → rasio). */
+  overrides: Record<number, number>;
 
   setScenario: (s: ScenarioName) => void;
   selectCar: (carId: number | null) => void;
@@ -74,6 +76,8 @@ interface ThemisState {
   focusRecommendation: () => void;
   setPanelTab: (t: PanelTab) => void;
   setTourStep: (n: number | null) => void;
+  setOverride: (carId: number, ratio: number | null) => void;
+  clearOverrides: () => void;
 }
 
 const initialCars = buildCars(SCENARIOS[DEFAULT_SCENARIO].cars);
@@ -112,6 +116,7 @@ export const useThemisStore = create<ThemisState>((set, get) => ({
   cameraFocus: { kind: "sweep", nonce: 0 },
   panelTab: "reko",
   tourStep: null,
+  overrides: {},
 
   setScenario: (scenario) => {
     const def = SCENARIOS[scenario];
@@ -126,6 +131,7 @@ export const useThemisStore = create<ThemisState>((set, get) => ({
     };
     set({
       scenario,
+      overrides: {},
       cars,
       warnings: generateWarnings(cars, TRAIN_ID),
       recommendation: buildRecommendation(cars),
@@ -168,6 +174,27 @@ export const useThemisStore = create<ThemisState>((set, get) => ({
   },
   setPanelTab: (panelTab) => set({ panelTab }),
   setTourStep: (tourStep) => set({ tourStep }),
+  setOverride: (carId, ratio) => {
+    const overrides = { ...get().overrides };
+    if (ratio == null) delete overrides[carId];
+    else overrides[carId] = ratio;
+    // Hitung ulang turunan (saran, peringatan, pengumuman) tanpa memajukan waktu.
+    const cars = buildCars(get().cars.map((c) => overrides[c.carId] ?? c.occupancyRatio));
+    const redistribution = analyzeFleet(cars);
+    set({
+      overrides,
+      cars,
+      warnings: generateWarnings(cars, TRAIN_ID),
+      recommendation: buildRecommendation(cars),
+      redistribution,
+      announcement: generateAnnouncement(redistribution),
+      doorStates: buildDoorStates(cars, redistribution),
+    });
+  },
+  clearOverrides: () => {
+    if (Object.keys(get().overrides).length === 0) return;
+    set({ overrides: {} });
+  },
   hoverCar: (hoveredCarId) => set({ hoveredCarId }),
   toggleLive: () => set({ isLive: !get().isLive }),
   setViewMode: (viewMode) => set({ viewMode }),
@@ -181,6 +208,8 @@ export const useThemisStore = create<ThemisState>((set, get) => ({
     const tick = state.tick + 1;
 
     const ratios = state.cars.map((_, i) => {
+      const ov = state.overrides[i + 1];
+      if (ov != null) return ov;
       // Dua gelombang berbeda fase + jitter → okupansi bergerak natural,
       // tidak monoton, sehingga grafik & indikator terlihat dinamis.
       const drift =

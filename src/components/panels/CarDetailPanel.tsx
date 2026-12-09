@@ -1,4 +1,4 @@
-import { MousePointerClick, X, DoorOpen, DoorClosed, HeartPulse, TrendingUp, TrendingDown, Minus } from "lucide-react";
+import { MousePointerClick, ScanLine, X, DoorOpen, DoorClosed, HeartPulse, TrendingUp, TrendingDown, Minus } from "lucide-react";
 import { motion } from "motion/react";
 import type { ReactNode } from "react";
 import { useThemisStore, useSelectedCar } from "@/store/useThemisStore";
@@ -7,12 +7,14 @@ import { riskLabel } from "@/engine/risk";
 import { ACTION_LABEL } from "@/engine/cales";
 import { MiniBar, StatusPill } from "@/components/ui/KpiCard";
 import { BRAND } from "@/lib/theme";
+import { useCabinLab } from "@/cabin/useCabinLab";
 
 export function CarDetailPanel() {
   const car = useSelectedCar();
   const doorStates = useThemisStore((s) => s.doorStates);
   const cales = useThemisStore((s) => s.cales);
   const selectCar = useThemisStore((s) => s.selectCar);
+  const openLab = useCabinLab((s) => s.openLab);
 
   if (!car) {
     return (
@@ -87,6 +89,13 @@ export function CarDetailPanel() {
           />
           <Stat label="Kamera" value={`${car.cameraId} · active`} color={DENSITY_COLOR.GREEN} />
         </div>
+
+        <button
+          onClick={() => openLab(car.carId)}
+          className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-3 py-2.5 text-label font-semibold text-white transition hover:brightness-110"
+        >
+          <ScanLine size={14} /> Lihat kamera &amp; AI di dalam gerbong {car.carId}
+        </button>
 
         <div>
           <div className="mb-1 flex items-center justify-between text-label uppercase tracking-wider text-faint">

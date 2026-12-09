@@ -1,0 +1,286 @@
+import { CABIN, CAMERAS, HALF_L, HALF_W, isStandingFloor } from "@/cabin/layout";
+
+/**
+ * Pipeline visi THEMIS versi browser.
+ *
+ *   1. Bingkai fisheye (dirender dari kamera plafon digital twin)
+ *   2. Model lensa: tiap piksel → sinar → titik di bidang lantai (equidistant)
+ *   3. Segmentasi lantai: bandingkan dengan bingkai acuan gerbong kosong
+ *      (background model). Piksel lantai yang berubah = lantai tertutup.
+ *   4. Fusi 4 kamera: tiap kamera hanya menghitung zonanya, piksel diberi
+ *      bobot luas lantai sesungguhnya (piksel tepi lensa mewakili lantai lebih luas)
+ *   5. Okupansi = lantai tertutup ÷ lantai terbaca, lalu dipetakan lewat
+ *      kurva kalibrasi ke skala engine (200 penumpang = 100%)
+ *
+ * Semua angka di sini dihitung dari piksel gambar — bukan dibaca dari
+ * jumlah agen. Di produksi, langkah 3 diganti model YOLOv8-seg.
+ */
+
+export const FISH_SIZE = 224;
+export const THETA_MAX = Math.PI / 2; // lensa 180°
+export const CELL = 0.25;
+export const GX = Math.round(CABIN.length / CELL); // 78
+export const GZ = Math.ceil(CABIN.width / CELL); // 12
+export const RX = 390; // citra lantai diluruskan, 5 cm / piksel
+export const RZ = 56;
+
+export const MASK_NONFLOOR = 0;
+export const MASK_FREE = 1;
+export const MASK_OCC = 2;
+export const MASK_UNREAD = 3;
+
+export interface CamCalib {
+  floor: Uint8Array;
+  weight: Float32Array;
+  cell: Int32Array;
+  totalWeight: number;
+}
+
+/** Arah sinar untuk koordinat lensa (u,v) ∈ [−1,1] — sama persis dengan shader. */
+export function lensDir(u: number, v: number): [number, number, number] | null {
+  const r = Math.hypot(u, v);
+  if (r > 1) return null;
+  const th = r * THETA_MAX;
+  const ph = Math.atan2(v, u);
+  return [Math.sin(th) * Math.cos(ph), -Math.cos(th), Math.sin(th) * Math.sin(ph)];
+}
+
+/** Proyeksi balik: titik lantai (x,z) → koordinat lensa (u,v) kamera cam. */
+export function floorToLens(camX: number, x: number, z: number): [number, number] {
+  const dx = x - camX;
+  const dy = -CABIN.camHeight;
+  const dz = z;
+  const len = Math.hypot(dx, dy, dz);
+  const th = Math.acos(-dy / len);
+  const ph = Math.atan2(dz, dx);
+  const r = th / THETA_MAX;
+  return [r * Math.cos(ph), r * Math.sin(ph)];
+}
+
+function buildCalib(camIndex: number): CamCalib {
+  const S = FISH_SIZE;
+  const cam = CAMERAS[camIndex];
+  const floor = new Uint8Array(S * S);
+  const weight = new Float32Array(S * S);
+  const cell = new Int32Array(S * S).fill(-1);
+  let total = 0;
+  for (let row = 0; row < S; row++) {
+    for (let col = 0; col < S; col++) {
+      const u = ((col + 0.5) / S) * 2 - 1;
+      const v = ((row + 0.5) / S) * 2 - 1;
+      const d = lensDir(u, v);
+      if (!d || d[1] > -0.08) continue;
+      const t = CABIN.camHeight / -d[1];
+      const x = cam.position[0] + d[0] * t;
+      const z = d[2] * t;
+      if (x < cam.zone.x0 || x >= cam.zone.x1) continue;
+      if (!isStandingFloor(x, z)) continue;
+      const i = row * S + col;
+      const th = Math.hypot(u, v) * THETA_MAX;
+      const c = Math.cos(th);
+      const w = Math.min(14, (th > 1e-4 ? Math.sin(th) / th : 1) / (c * c * c));
+      floor[i] = 1;
+      weight[i] = w;
+      const gx = Math.min(GX - 1, Math.max(0, Math.floor((x + HALF_L) / CELL)));
+      const gz = Math.min(GZ - 1, Math.max(0, Math.floor((z + HALF_W) / CELL)));
+      cell[i] = gz * GX + gx;
+      total += w;
+    }
+  }
+  return { floor, weight, cell, totalWeight: total };
+}
+
+export const CALIB: CamCalib[] = CAMERAS.map((_, i) => buildCalib(i));
+
+/** Indeks piksel sumber untuk citra lantai yang diluruskan (RX × RZ). */
+export const RECT_SRC: Int32Array = (() => {
+  const S = FISH_SIZE;
+  const out = new Int32Array(RX * RZ).fill(-1);
+  for (let j = 0; j < RZ; j++) {
+    for (let i = 0; i < RX; i++) {
+      const x = -HALF_L + ((i + 0.5) / RX) * CABIN.length;
+      const z = -HALF_W + ((j + 0.5) / RZ) * CABIN.width;
+      if (!isStandingFloor(x, z)) continue;
+      const ci = Math.min(3, Math.max(0, Math.floor((x + HALF_L) / (CABIN.length / 4))));
+      const [u, v] = floorToLens(CAMERAS[ci].position[0], x, z);
+      const col = Math.min(S - 1, Math.max(0, Math.floor(((u + 1) / 2) * S)));
+      const row = Math.min(S - 1, Math.max(0, Math.floor(((v + 1) / 2) * S)));
+      out[j * RX + i] = ci * S * S + row * S + col;
+    }
+  }
+  return out;
+})();
+
+export interface CamResult {
+  coverage: number; // lantai tertutup ÷ lantai terbaca (0..1)
+  readable: number; // porsi lantai yang terbaca (0..1)
+  meanLuma: number;
+  confidence: number;
+  floorPixels: number;
+  occPixels: number;
+  ms: number;
+}
+
+const luma = (r: number, g: number, b: number) => (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+
+/** Ambang derau sensor: 2 deviasi di atas amplitudo derau bingkai. */
+export function diffThreshold(noiseAmp: number) {
+  return Math.max(0.045, noiseAmp * 1.3);
+}
+
+/**
+ * Proses satu bingkai kamera. Mengisi `mask` (per piksel) dan akumulator
+ * sel lantai `cellOcc`/`cellRead` (dibagi rata antar kamera, tidak tumpang tindih).
+ */
+export function processFrame(
+  camIndex: number,
+  frame: Uint8Array,
+  ref: Uint8Array,
+  mask: Uint8Array,
+  cellOcc: Float32Array,
+  cellRead: Float32Array,
+  cellUnread: Float32Array,
+  noiseAmp: number,
+): CamResult {
+  const t0 = performance.now();
+  const cal = CALIB[camIndex];
+  const thr = diffThreshold(noiseAmp);
+  let wRead = 0;
+  let wOcc = 0;
+  let lumSum = 0;
+  let lumW = 0;
+  let floorPx = 0;
+  let occPx = 0;
+  const S2 = FISH_SIZE * FISH_SIZE;
+
+  // Bersihkan sel milik kamera ini.
+  for (let i = 0; i < S2; i++) {
+    const c = cal.cell[i];
+    if (c >= 0) {
+      cellOcc[c] = 0;
+      cellRead[c] = 0;
+      cellUnread[c] = 0;
+    }
+  }
+
+  for (let i = 0; i < S2; i++) {
+    if (!cal.floor[i]) {
+      mask[i] = MASK_NONFLOOR;
+      continue;
+    }
+    floorPx++;
+    const k = i * 4;
+    const r = frame[k];
+    const g = frame[k + 1];
+    const b = frame[k + 2];
+    const l = luma(r, g, b);
+    const w = cal.weight[i];
+    const c = cal.cell[i];
+    if (l > 0.965 || l < 0.03) {
+      mask[i] = MASK_UNREAD;
+      cellUnread[c] += w;
+      continue;
+    }
+    const lr = luma(ref[k], ref[k + 1], ref[k + 2]);
+    // Silau: piksel jauh lebih terang dari acuan dan mendekati jenuh → tidak bisa dipercaya.
+    if (l > 0.82 && l - lr > 0.22) {
+      mask[i] = MASK_UNREAD;
+      cellUnread[c] += w;
+      continue;
+    }
+    const diff = (Math.abs(r - ref[k]) + Math.abs(g - ref[k + 1]) + Math.abs(b - ref[k + 2])) / 765;
+    const rel = diff / Math.max(lr, 0.1);
+    const occ = diff > thr && rel > 0.14;
+    wRead += w;
+    lumSum += l * w;
+    lumW += w;
+    cellRead[c] += w;
+    if (occ) {
+      wOcc += w;
+      cellOcc[c] += w;
+      occPx++;
+      mask[i] = MASK_OCC;
+    } else mask[i] = MASK_FREE;
+  }
+
+  // Pembersihan derau: piksel "tertutup" yang sendirian (tanpa tetangga) dianggap derau.
+  const S = FISH_SIZE;
+  for (let row = 1; row < S - 1; row++) {
+    for (let col = 1; col < S - 1; col++) {
+      const i = row * S + col;
+      if (mask[i] !== MASK_OCC) continue;
+      let n = 0;
+      if (mask[i - 1] === MASK_OCC) n++;
+      if (mask[i + 1] === MASK_OCC) n++;
+      if (mask[i - S] === MASK_OCC) n++;
+      if (mask[i + S] === MASK_OCC) n++;
+      if (n === 0) {
+        mask[i] = MASK_FREE;
+        const w = cal.weight[i];
+        wOcc -= w;
+        cellOcc[cal.cell[i]] -= w;
+        occPx--;
+      }
+    }
+  }
+
+  const readable = cal.totalWeight > 0 ? wRead / cal.totalWeight : 0;
+  const meanLuma = lumW > 0 ? lumSum / lumW : 0;
+  const light = clamp01((meanLuma - 0.05) / 0.2);
+  const confidence = readable < 0.02 ? 0 : 0.97 * Math.pow(readable, 1.6) * (0.55 + 0.45 * light);
+  return {
+    coverage: wRead > 0 ? wOcc / wRead : 0,
+    readable,
+    meanLuma,
+    confidence,
+    floorPixels: floorPx,
+    occPixels: occPx,
+    ms: performance.now() - t0,
+  };
+}
+
+/**
+ * Kurva kalibrasi lantai tertutup → okupansi engine.
+ * Diukur dari digital twin: 0…260 penumpang, 4 kamera, kondisi siang.
+ * Kamera plafon melihat badan dari atas miring, jadi satu orang menutup
+ * lantai lebih luas dari jejak kakinya — kurva ini mengoreksinya.
+ * (Titik: [lantai tertutup, okupansi])
+ */
+export const CALIBRATION: [number, number][] = [
+  [0, 0],
+  [0.021, 0.05],
+  [0.04, 0.1],
+  [0.081, 0.2],
+  [0.205, 0.3],
+  [0.465, 0.4],
+  [0.627, 0.5],
+  [0.752, 0.6],
+  [0.862, 0.7],
+  [0.89, 0.85],
+  [0.905, 1.0],
+  [0.925, 1.2],
+  [1, 1.3],
+];
+
+/**
+ * Di atas ±86% lantai tertutup, kamera plafon "jenuh": hampir semua lantai
+ * sudah tertutup, sehingga 160 dan 240 orang tampak serupa. Kelas Padat
+ * tetap pasti; yang dilaporkan adalah batas bawah (≥75%), bukan angka palsu.
+ */
+export const SATURATION_COVERAGE = 0.87;
+/** Batas bawah okupansi yang masih pasti saat kamera jenuh. */
+export const SATURATION_FLOOR = 0.75;
+
+export function calibrate(coverage: number): number {
+  const c = clamp01(coverage);
+  for (let i = 1; i < CALIBRATION.length; i++) {
+    const [x0, y0] = CALIBRATION[i - 1];
+    const [x1, y1] = CALIBRATION[i];
+    if (c <= x1) return y0 + ((c - x0) / Math.max(1e-6, x1 - x0)) * (y1 - y0);
+  }
+  return CALIBRATION[CALIBRATION.length - 1][1];
+}
+
+function clamp01(v: number) {
+  return Math.max(0, Math.min(1, v));
+}

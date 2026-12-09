@@ -1,4 +1,5 @@
-import { ArrowRight, CheckCircle2, Crosshair, Maximize2 } from "lucide-react";
+import { ArrowRight, CheckCircle2, Crosshair, Maximize2, ScanLine } from "lucide-react";
+import { useCabinLab } from "@/cabin/useCabinLab";
 import { AnimatePresence, motion } from "motion/react";
 import { useThemisStore } from "@/store/useThemisStore";
 import { DENSITY_COLOR, passengersToMove, percent } from "@/lib/format";
@@ -13,6 +14,7 @@ export function InsightBar({ className }: { className?: string }) {
   const focusRecommendation = useThemisStore((s) => s.focusRecommendation);
   const focusCamera = useThemisStore((s) => s.focusCamera);
   const setPanelTab = useThemisStore((s) => s.setPanelTab);
+  const openLab = useCabinLab((s) => s.openLab);
   const key = r ? `${r.fromCarId}-${r.toCarId}` : "ok";
 
   return (
@@ -63,6 +65,12 @@ export function InsightBar({ className }: { className?: string }) {
               className="inline-flex items-center gap-1.5 rounded-full bg-accent px-3.5 py-2 text-label font-semibold text-white transition hover:brightness-105"
             >
               <Crosshair size={14} /> Fokus di 3D
+            </button>
+            <button
+              onClick={() => openLab(r.fromCarId)}
+              className="inline-flex items-center gap-1.5 rounded-full bg-primary px-3.5 py-2 text-label font-semibold text-white transition hover:brightness-110"
+            >
+              <ScanLine size={14} /> Lihat di kamera
             </button>
             <button
               onClick={() => setPanelTab("reko")}

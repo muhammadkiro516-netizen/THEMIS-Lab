@@ -20,6 +20,8 @@ import { useIsSmall } from "@/lib/useIsSmall";
 import { BRAND } from "@/lib/theme";
 import { SIMULATION_TICK_MS, ANNOUNCE_MIN_GAP_MS } from "@/lib/constants";
 import { prefetchVariants } from "@/three/models";
+import { CabinLab } from "@/cabin/CabinLab";
+import { useCabinLab } from "@/cabin/useCabinLab";
 import type { Announcement } from "@/types";
 
 /**
@@ -39,6 +41,7 @@ export function Dashboard() {
   const tourOpen = useThemisStore((s) => s.tourStep != null);
   const small = useIsSmall();
   const sceneReady = useSceneReady();
+  const labOpen = useCabinLab((s) => s.open);
 
   useDashboardToasts();
 
@@ -112,7 +115,8 @@ export function Dashboard() {
           >
             {viewMode === "3d" ? (
               <>
-                <Scene />
+                {/* Saat Lab Kamera terbuka, kanvas 3D utama dilepas agar GPU fokus ke kabin. */}
+                {!labOpen && <Scene />}
                 <LoadingOverlay />
                 <Legend3D />
               </>
@@ -135,6 +139,7 @@ export function Dashboard() {
 
       <Toaster position={small ? "top-center" : "bottom-right"} theme="light" options={{ fill: BRAND.ink }} />
       <Tour firstRun={firstRun} />
+      {labOpen && <CabinLab />}
     </div>
   );
 }

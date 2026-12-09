@@ -1,4 +1,5 @@
-import { Camera, Signal } from "lucide-react";
+import { Camera, ScanLine, Signal } from "lucide-react";
+import { useCabinLab } from "@/cabin/useCabinLab";
 import { useThemisStore } from "@/store/useThemisStore";
 import { DENSITY_COLOR, DENSITY_LABEL, percent } from "@/lib/format";
 
@@ -9,14 +10,21 @@ import { DENSITY_COLOR, DENSITY_LABEL, percent } from "@/lib/format";
  * area lantai gerbong. Nilai okupansi mengikuti data gerbong 1 secara live.
  */
 export function CabinCameraPanel({ className }: { className?: string }) {
-  const car = useThemisStore((s) => s.cars[0]);
+  // Gerbong yang sedang jadi fokus: dipilih → asal saran → gerbong 1.
+  const focusId = useThemisStore((s) => s.selectedCarId ?? s.redistribution?.fromCarId ?? 1);
+  const car = useThemisStore((s) => s.cars[focusId - 1]);
+  const openLab = useCabinLab((s) => s.openLab);
   if (!car) return null;
 
   const color = DENSITY_COLOR[car.densityIndicator];
 
   return (
-    <div
-      className={`pointer-events-auto w-36 overflow-hidden rounded-2xl border border-white/10 bg-ink/95 shadow-[0_12px_30px_-12px_rgba(10,13,26,0.8)] backdrop-blur sm:w-44 ${className ?? ""}`}
+    <button
+      type="button"
+      onClick={() => openLab(car.carId)}
+      title="Buka Lab Kamera & AI gerbong ini"
+      data-tour="cabin-lab"
+      className={`group pointer-events-auto block w-36 text-left overflow-hidden rounded-2xl border border-white/10 bg-ink/95 shadow-[0_12px_30px_-12px_rgba(10,13,26,0.8)] backdrop-blur sm:w-44 ${className ?? ""}`}
     >
       <div className="relative aspect-square overflow-hidden">
         <img
@@ -46,20 +54,24 @@ export function CabinCameraPanel({ className }: { className?: string }) {
           <span className="h-1.5 w-1.5 animate-pulse-dot rounded-full bg-high" />
           Live
         </span>
-        <span className="absolute bottom-2 right-2 flex items-center gap-1 rounded-full bg-black/60 px-1.5 py-0.5 font-mono text-label text-white/80">
+        {/* Ajakan: masuk ke dalam gerbong */}
+        <span className="absolute inset-x-2 bottom-2 flex items-center justify-center gap-1 rounded-full bg-accent px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-white shadow-lg transition group-hover:brightness-110">
+          <ScanLine size={11} /> Buka Lab Kamera AI
+        </span>
+        <span className="absolute right-2 top-2 flex items-center gap-1 rounded-full bg-black/60 px-1.5 py-0.5 font-mono text-label text-white/80">
           <Signal size={9} /> 100%
         </span>
       </div>
 
       <div className="flex items-center justify-between gap-1 px-2 py-1.5">
         <span className="flex items-center gap-1 font-mono text-label uppercase tracking-wider text-white/70">
-          <Camera size={10} /> CAM 01 · G01
+          <Camera size={10} /> CAM 01 · G{String(car.carId).padStart(2, "0")}
         </span>
         <span className="flex items-center gap-1 font-mono text-label font-bold" style={{ color }}>
           <span className="h-1.5 w-1.5 rounded-full" style={{ background: color }} />
           {percent(car.occupancyRatio)} {DENSITY_LABEL[car.densityIndicator]}
         </span>
       </div>
-    </div>
+    </button>
   );
 }
