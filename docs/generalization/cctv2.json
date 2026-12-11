@@ -1,0 +1,89 @@
+{
+ "generatedAt": "2026-12-11T13:58:22.968Z",
+ "guard": {
+  "minFreeFloor": 0.47,
+  "maxDensity": 0.8
+ },
+ "presets": {
+  "themis4": {
+   "label": "Desain THEMIS · 4 fisheye",
+   "note": "4 kamera fisheye 180° di plafon, tepat di atas lorong, menghadap ke bawah",
+   "n": 200,
+   "seeds": [
+    10000,
+    10199
+   ],
+   "maeUsable": 14.8,
+   "biasGe100": -26.9,
+   "nGe100": 34,
+   "f1Macro": 0.631,
+   "f1": [
+    0.852,
+    0.176,
+    0.864
+   ],
+   "danger": {
+    "padatAsLega": 1,
+    "ge100AsLega": 0,
+    "trains": 1000,
+    "bestPadat": 3,
+    "bestGe100": 0,
+    "signPadat": 44,
+    "signGe100": 0,
+    "signTotal": 3374,
+    "total": 48
+   },
+   "ge100": 0,
+   "unsure": 41,
+   "locked": 91,
+   "floorVisible": 100,
+   "readable": 94.9,
+   "freeVisible": 52.4,
+   "coverageGe100": 81
+  },
+  "cli125_2": {
+   "label": "Armada CLI-125 · 2 CCTV",
+   "note": "2 kamera CCTV di ujung gerbong, sudut lebar ±110°, menghadap ke tengah gerbong",
+   "n": 200,
+   "seeds": [
+    10000,
+    10199
+   ],
+   "maeUsable": 17.1,
+   "biasGe100": -18,
+   "nGe100": 34,
+   "f1Macro": 0.544,
+   "f1": [
+    0.862,
+    0,
+    0.771
+   ],
+   "danger": {
+    "padatAsLega": 0,
+    "ge100AsLega": 0,
+    "trains": 1000,
+    "bestPadat": 0,
+    "bestGe100": 0,
+    "signPadat": 0,
+    "signGe100": 0,
+    "signTotal": 3411,
+    "total": 0
+   },
+   "ge100": 0,
+   "unsure": 41,
+   "locked": 110,
+   "floorVisible": 100,
+   "readable": 95.4,
+   "freeVisible": 42.3,
+   "coverageGe100": 86.5
+  }
+ },
+ "repro4": {
+  "within1": 194,
+  "n": 200,
+  "maxDiff": 38.3,
+  "mae": 14.8,
+  "total": 48
+ },
+ "markdown": "\n\n## Bagian 6 · Preset kamera: Desain THEMIS 4 fisheye vs Armada CLI-125 2 CCTV\n\nPertanyaan: kalau THEMIS memakai CCTV yang sudah ada di armada (2 kamera di ujung gerbong, sudut lebar ±110°), seberapa\nbaik hasilnya dibanding desain THEMIS (4 fisheye 180° di plafon, menghadap ke bawah)? Digital twin, bukan kamera nyata.\n\n- **Preset 2 CCTV (simulasi):** kamera di ketinggian 2,25 m, 25 cm dari dinding ujung, sumbu optik 30° di bawah\n  horizontal menghadap ke tengah gerbong, lensa sudut lebar 110° (model equidistant). Tiap kamera menghitung separuh gerbong.\n  Variasi uji (tinggi, kemiringan, cahaya, pakaian, barang, sebaran) sama persis dengan uji 4 fisheye.\n- **Sama untuk kedua preset:** seed uji 10000–10199, kurva kalibrasi lantai-tertutup → okupansi, pengaman kamera\n  (lantai bebas < 0,47 atau kepadatan ≥ 0,80), 1000 rangkaian acak. Tidak ada penyetelan ulang untuk 2 CCTV,\n  jadi ini perbandingan \"pasang saja\", bukan batas terbaik 2 CCTV.\n\n| Ukuran | Desain THEMIS · 4 fisheye | Armada CLI-125 · 2 CCTV |\n| --- | --- | --- |\n| MAE, semua skenario terbaca (poin) | 14,8 | 17,1 |\n| Bias di gerbong ≥100% (poin) | -26,9 (n=34) | -18,0 (n=34) |\n| F1 makro status | 0,631 | 0,544 |\n| F1 Lega / Sedang / Padat | 0,85 / 0,18 / 0,86 | 0,86 / 0,00 / 0,77 |\n| Rekomendasi berbahaya (total) | 48 | 0 |\n| · ke gerbong ≥100% | 0 | 0 |\n| · Lega padahal Padat | 1 | 0 |\n| · PALING LEGA ke Padat | 3 | 0 |\n| · saran papan ke Padat | 44 dari 3374 | 0 dari 3411 |\n| Lantai berdiri terlihat, gerbong kosong (%) | 100,0 | 100,0 |\n| Lantai terbaca rata-rata per kamera, skenario uji (%) | 94,9 | 95,4 |\n| Lantai bebas terlihat, rata-rata skenario terbaca (%) | 52,4 | 42,3 |\n| Lantai tertutup terukur di gerbong ≥100% (%) | 81,0 | 86,5 |\n| Skenario tidak pasti | 41 dari 200 | 41 dari 200 |\n| Gerbong dikunci pengaman | 91 | 110 |\n\nData 4 fisheye = raw_test.json yang sama dengan Bagian 2–5. Setelah model lensa dibuat bisa diganti preset, run ulang 4 fisheye\ndi seed yang sama memberi 194 dari 200 skenario selisih ≤ 1 poin (maks 38,3), MAE 14,8, total berbahaya 48:\nprofil keterulangan sama seperti run ulang sebelumnya, jadi preset bawaan tidak berubah.\n\n\"Lantai berdiri terlihat\" dihitung dari geometri lensa (sel lantai 25 cm yang punya setidaknya satu piksel kamera).\nPada CCTV ujung, sebagian besar lantai terlihat dengan sudut rendah, sehingga satu penumpang menutupi lantai di belakangnya:\nlantai yang \"tertutup\" di gambar lebih luas daripada lantai yang benar-benar diinjak.\n"
+}

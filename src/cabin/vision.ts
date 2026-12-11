@@ -1,5 +1,5 @@
 import { LOCK_DENSITY, LOCK_FREE_FLOOR } from "@/lib/constants";
-import { CABIN, CAMERAS, HALF_L, HALF_W, isStandingFloor } from "@/cabin/layout";
+import { CABIN, CAMERAS, CAM_PRESET, HALF_L, HALF_W, isStandingFloor, type CamSpec } from "@/cabin/layout";
 
 /**
  * Pipeline visi THEMIS versi browser.
@@ -37,24 +37,28 @@ export interface CamCalib {
   totalWeight: number;
 }
 
-/** Arah sinar untuk koordinat lensa (u,v) ∈ [−1,1] — sama persis dengan shader. */
-export function lensDir(u: number, v: number): [number, number, number] | null {
+const DOWN: Pick<CamSpec, "F" | "A" | "B" | "thetaMax"> = { F: [0, -1, 0], A: [1, 0, 0], B: [0, 0, 1], thetaMax: THETA_MAX };
+
+/** Arah sinar (dunia) untuk koordinat lensa (u,v) ∈ [−1,1] — sama persis dengan shader. */
+export function lensDir(u: number, v: number, cam: Pick<CamSpec, "F" | "A" | "B" | "thetaMax"> = DOWN): [number, number, number] | null {
   const r = Math.hypot(u, v);
   if (r > 1) return null;
-  const th = r * THETA_MAX;
+  const th = r * cam.thetaMax;
   const ph = Math.atan2(v, u);
-  return [Math.sin(th) * Math.cos(ph), -Math.cos(th), Math.sin(th) * Math.sin(ph)];
+  const a = Math.sin(th) * Math.cos(ph);
+  const f = Math.cos(th);
+  const b = Math.sin(th) * Math.sin(ph);
+  return [0, 1, 2].map((k) => a * cam.A[k] + f * cam.F[k] + b * cam.B[k]) as [number, number, number];
 }
 
 /** Proyeksi balik: titik lantai (x,z) → koordinat lensa (u,v) kamera cam. */
-export function floorToLens(camX: number, x: number, z: number): [number, number] {
-  const dx = x - camX;
-  const dy = -CABIN.camHeight;
-  const dz = z;
-  const len = Math.hypot(dx, dy, dz);
-  const th = Math.acos(-dy / len);
-  const ph = Math.atan2(dz, dx);
-  const r = th / THETA_MAX;
+export function floorToLens(cam: CamSpec, x: number, z: number): [number, number] {
+  const d = [x - cam.position[0], -cam.position[1], z - cam.position[2]];
+  const len = Math.hypot(d[0], d[1], d[2]);
+  const dot = (v: number[]) => (d[0] * v[0] + d[1] * v[1] + d[2] * v[2]) / len;
+  const th = Math.acos(Math.max(-1, Math.min(1, dot(cam.F))));
+  const ph = Math.atan2(dot(cam.B), dot(cam.A));
+  const r = th / cam.thetaMax;
   return [r * Math.cos(ph), r * Math.sin(ph)];
 }
 
@@ -69,17 +73,18 @@ function buildCalib(camIndex: number): CamCalib {
     for (let col = 0; col < S; col++) {
       const u = ((col + 0.5) / S) * 2 - 1;
       const v = ((row + 0.5) / S) * 2 - 1;
-      const d = lensDir(u, v);
+      const d = lensDir(u, v, cam);
       if (!d || d[1] > -0.08) continue;
-      const t = CABIN.camHeight / -d[1];
+      const t = cam.position[1] / -d[1];
       const x = cam.position[0] + d[0] * t;
-      const z = d[2] * t;
+      const z = cam.position[2] + d[2] * t;
       if (x < cam.zone.x0 || x >= cam.zone.x1) continue;
       if (!isStandingFloor(x, z)) continue;
       const i = row * S + col;
-      const th = Math.hypot(u, v) * THETA_MAX;
-      const c = Math.cos(th);
-      const w = Math.min(14, (th > 1e-4 ? Math.sin(th) / th : 1) / (c * c * c));
+      // Bobot luas lantai per piksel: sudut ruang piksel (∝ sinθ/θ) ÷ cos³ sudut sinar dari tegak.
+      const th = Math.hypot(u, v) * cam.thetaMax;
+      const c = -d[1];
+      const w = Math.min(cam.wCap, (th > 1e-4 ? Math.sin(th) / th : 1) / (c * c * c));
       floor[i] = 1;
       weight[i] = w;
       const gx = Math.min(GX - 1, Math.max(0, Math.floor((x + HALF_L) / CELL)));
@@ -94,15 +99,23 @@ function buildCalib(camIndex: number): CamCalib {
 /** Tabel kalibrasi lensa per kamera. Dihitung malas (di Web Worker visi;
  *  di utas utama hanya bila worker tidak tersedia). */
 let calibCache: CamCalib[] | null = null;
+let calibFor = "";
 export function getCalib(): CamCalib[] {
-  if (!calibCache) calibCache = CAMERAS.map((_, i) => buildCalib(i));
+  if (!calibCache || calibFor !== CAM_PRESET) {
+    calibCache = CAMERAS.map((_, i) => buildCalib(i));
+    calibFor = CAM_PRESET;
+  }
   return calibCache;
 }
 
 /** Indeks piksel sumber untuk citra lantai yang diluruskan (RX × RZ). */
 let rectCache: Int32Array | null = null;
+let rectFor = "";
 export function getRectSrc(): Int32Array {
-  if (!rectCache) rectCache = buildRectSrc();
+  if (!rectCache || rectFor !== CAM_PRESET) {
+    rectCache = buildRectSrc();
+    rectFor = CAM_PRESET;
+  }
   return rectCache;
 }
 
@@ -114,8 +127,9 @@ function buildRectSrc(): Int32Array {
       const x = -HALF_L + ((i + 0.5) / RX) * CABIN.length;
       const z = -HALF_W + ((j + 0.5) / RZ) * CABIN.width;
       if (!isStandingFloor(x, z)) continue;
-      const ci = Math.min(3, Math.max(0, Math.floor((x + HALF_L) / (CABIN.length / 4))));
-      const [u, v] = floorToLens(CAMERAS[ci].position[0], x, z);
+      const n = CAMERAS.length;
+      const ci = Math.min(n - 1, Math.max(0, Math.floor((x + HALF_L) / (CABIN.length / n))));
+      const [u, v] = floorToLens(CAMERAS[ci], x, z);
       const col = Math.min(S - 1, Math.max(0, Math.floor(((u + 1) / 2) * S)));
       const row = Math.min(S - 1, Math.max(0, Math.floor(((v + 1) / 2) * S)));
       out[j * RX + i] = ci * S * S + row * S + col;

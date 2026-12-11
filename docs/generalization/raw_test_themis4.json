@@ -1,0 +1,8166 @@
+{
+ "note": "Uji generalisasi Lab Kamera THEMIS · data simulasi · seed uji mulai 10000 (kalibrasi 0–999)",
+ "generatedAt": "2026-12-11T13:58:14.643Z",
+ "summary": {
+  "n": 200,
+  "scored": 147,
+  "unsure": 41,
+  "maeAll": 24.2,
+  "mae": 16.9,
+  "p90": 39.2,
+  "max": 61.7,
+  "within10": 0.6534653465346535,
+  "satAcc": 0.17647058823529413,
+  "satN": 68,
+  "meanConf": 0.78,
+  "corrConfErr": -0.51
+ },
+ "byFactor": [
+  {
+   "factor": "Jumlah penumpang",
+   "value": "161–240 org",
+   "n": 46,
+   "mae": 33
+  },
+  {
+   "factor": "Palet pakaian",
+   "value": "terang semua",
+   "n": 47,
+   "mae": 24
+  },
+  {
+   "factor": "Sebaran",
+   "value": "merata",
+   "n": 38,
+   "mae": 20.9
+  },
+  {
+   "factor": "Tata letak",
+   "value": "standar",
+   "n": 43,
+   "mae": 20.2
+  },
+  {
+   "factor": "Kemiringan kamera",
+   "value": "−2° s.d. +2°",
+   "n": 58,
+   "mae": 19
+  },
+  {
+   "factor": "Barang bawaan",
+   "value": "0–13%",
+   "n": 42,
+   "mae": 19
+  },
+  {
+   "factor": "Cahaya",
+   "value": "silau",
+   "n": 19,
+   "mae": 17.6
+  },
+  {
+   "factor": "Tinggi kamera",
+   "value": "2,10–2,23 m",
+   "n": 51,
+   "mae": 17.3
+  },
+  {
+   "factor": "Cahaya",
+   "value": "siang",
+   "n": 74,
+   "mae": 17.1
+  },
+  {
+   "factor": "Barang bawaan",
+   "value": "27–40%",
+   "n": 50,
+   "mae": 17
+  },
+  {
+   "factor": "Tinggi kamera",
+   "value": "2,23–2,37 m",
+   "n": 57,
+   "mae": 16.9
+  },
+  {
+   "factor": "Kemiringan kamera",
+   "value": "+2° s.d. +5°",
+   "n": 40,
+   "mae": 16.9
+  },
+  {
+   "factor": "Tinggi kamera",
+   "value": "2,37–2,50 m",
+   "n": 39,
+   "mae": 16.5
+  },
+  {
+   "factor": "Cahaya",
+   "value": "malam",
+   "n": 54,
+   "mae": 16.5
+  },
+  {
+   "factor": "Sebaran",
+   "value": "menumpuk dekat pintu",
+   "n": 53,
+   "mae": 16.1
+  },
+  {
+   "factor": "Tata letak",
+   "value": "lebih banyak berdiri",
+   "n": 43,
+   "mae": 15.7
+  },
+  {
+   "factor": "Tata letak",
+   "value": "area kursi roda/bagasi",
+   "n": 61,
+   "mae": 15.5
+  },
+  {
+   "factor": "Barang bawaan",
+   "value": "14–26%",
+   "n": 55,
+   "mae": 15.3
+  },
+  {
+   "factor": "Jumlah penumpang",
+   "value": "81–160 org",
+   "n": 44,
+   "mae": 15.3
+  },
+  {
+   "factor": "Sebaran",
+   "value": "menumpuk satu sisi",
+   "n": 56,
+   "mae": 15.1
+  },
+  {
+   "factor": "Kemiringan kamera",
+   "value": "−5° s.d. −2°",
+   "n": 49,
+   "mae": 14.4
+  },
+  {
+   "factor": "Palet pakaian",
+   "value": "beragam",
+   "n": 51,
+   "mae": 14.3
+  },
+  {
+   "factor": "Palet pakaian",
+   "value": "gelap semua",
+   "n": 49,
+   "mae": 12.9
+  },
+  {
+   "factor": "Jumlah penumpang",
+   "value": "0–80 org",
+   "n": 57,
+   "mae": 5.3
+  }
+ ],
+ "rows": [
+  {
+   "seed": 10000,
+   "layout": "lebih-berdiri",
+   "camHeight": 2.24,
+   "tilt": -1.1,
+   "light": "day",
+   "palette": "beragam",
+   "luggage": 0.09,
+   "spread": "dekat-pintu",
+   "passengers": 143,
+   "truth": 71.5,
+   "measured": 62.5,
+   "err": -9,
+   "abs": 9,
+   "confidence": 0.97,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.7763981180910772,
+    "camCoverage": [
+     0.8255867262541048,
+     0.643023226142824,
+     0.850467076120199,
+     0.7865071391749751
+    ],
+    "camReadable": [
+     0.9999999999669777,
+     0.9993885920974304,
+     0.9990517099939794,
+     0.9997029448814773
+    ],
+    "camConfidence": [
+     0.9699999999487494,
+     0.9690512689998203,
+     0.9685286726562449,
+     0.9695390115430359
+    ]
+   }
+  },
+  {
+   "seed": 10001,
+   "layout": "kursi-roda",
+   "camHeight": 2.27,
+   "tilt": -0.1,
+   "light": "glare",
+   "palette": "gelap",
+   "luggage": 0.01,
+   "spread": "satu-sisi",
+   "passengers": 205,
+   "truth": 102.5,
+   "measured": 74,
+   "err": -28.5,
+   "abs": 28.5,
+   "confidence": 0.69,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.8434699864008848,
+    "camCoverage": [
+     0.8763273429794175,
+     0.8009111358858191,
+     0.8966764200871403,
+     0.8062831398234913
+    ],
+    "camReadable": [
+     0.8842410133806746,
+     0.8224646588043181,
+     0.690113097250932,
+     0.8274196762259998
+    ],
+    "camConfidence": [
+     0.7966815907210293,
+     0.7095113169285744,
+     0.5358511483906949,
+     0.7163628987447411
+    ]
+   }
+  },
+  {
+   "seed": 10002,
+   "layout": "standar",
+   "camHeight": 2.48,
+   "tilt": -0.6,
+   "light": "night",
+   "palette": "beragam",
+   "luggage": 0.11,
+   "spread": "dekat-pintu",
+   "passengers": 228,
+   "truth": 114,
+   "measured": 76.1,
+   "err": -37.9,
+   "abs": 37.9,
+   "confidence": 0.83,
+   "saturated": true,
+   "usable": true,
+   "satOk": true,
+   "raw": {
+    "coverage": 0.8703023972318673,
+    "camCoverage": [
+     0.8745218527412597,
+     0.8529780453912631,
+     0.8934323642107576,
+     0.8600931497052456
+    ],
+    "camReadable": [
+     0.9560387057030851,
+     0.9498069383180346,
+     0.9619477909957104,
+     0.9627539952792469
+    ],
+    "camConfidence": [
+     0.8361103185930453,
+     0.8820884866284211,
+     0.7793489590885314,
+     0.8028397686505033
+    ]
+   }
+  },
+  {
+   "seed": 10003,
+   "layout": "kursi-roda",
+   "camHeight": 2.44,
+   "tilt": -0.7,
+   "light": "night",
+   "palette": "terang",
+   "luggage": 0.24,
+   "spread": "dekat-pintu",
+   "passengers": 134,
+   "truth": 67,
+   "measured": 45.8,
+   "err": -21.2,
+   "abs": 21.2,
+   "confidence": 0.94,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.5589981493684667,
+    "camCoverage": [
+     0.5733679387780325,
+     0.5783051748502412,
+     0.540429716439164,
+     0.5438043244647164
+    ],
+    "camReadable": [
+     0.985261364955632,
+     0.9755248853809442,
+     0.9696666191999807,
+     0.9864068238571589
+    ],
+    "camConfidence": [
+     0.9472269792614396,
+     0.9322944491213714,
+     0.9233527494033643,
+     0.9489895782757524
+    ]
+   }
+  },
+  {
+   "seed": 10004,
+   "layout": "standar",
+   "camHeight": 2.17,
+   "tilt": -1.8,
+   "light": "glare",
+   "palette": "terang",
+   "luggage": 0.19,
+   "spread": "satu-sisi",
+   "passengers": 131,
+   "truth": 65.5,
+   "measured": 0,
+   "err": -65.5,
+   "abs": 65.5,
+   "confidence": 0.41,
+   "saturated": false,
+   "usable": false,
+   "satOk": false,
+   "raw": {
+    "coverage": 0,
+    "camCoverage": [
+     0.6027940759850284,
+     0.7349138071626501,
+     0.3505783583534647,
+     0.2974400768474147
+    ],
+    "camReadable": [
+     0.5981987421641831,
+     0.5259417196383367,
+     0.5760570086026952,
+     0.6445312308928807
+    ],
+    "camConfidence": [
+     0.4263090252684747,
+     0.3469540245296255,
+     0.4013437257667709,
+     0.48035473929257855
+    ]
+   }
+  },
+  {
+   "seed": 10005,
+   "layout": "lebih-berdiri",
+   "camHeight": 2.31,
+   "tilt": 1.5,
+   "light": "glare",
+   "palette": "gelap",
+   "luggage": 0.24,
+   "spread": "satu-sisi",
+   "passengers": 71,
+   "truth": 35.5,
+   "measured": 57.7,
+   "err": 22.2,
+   "abs": 22.2,
+   "confidence": 0.58,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.7231195722285603,
+    "camCoverage": [
+     0.740187487944384,
+     0.704604393378374,
+     0.37391067396563726,
+     0.4364003756596037
+    ],
+    "camReadable": [
+     0.8310902622402423,
+     0.7661270065460715,
+     0.6556167026710157,
+     0.6233640602145205
+    ],
+    "camConfidence": [
+     0.7214543300312921,
+     0.6333634085512142,
+     0.4936415974664375,
+     0.4553638493147566
+    ]
+   }
+  },
+  {
+   "seed": 10006,
+   "layout": "standar",
+   "camHeight": 2.4,
+   "tilt": 2.3,
+   "light": "night",
+   "palette": "beragam",
+   "luggage": 0.32,
+   "spread": "dekat-pintu",
+   "passengers": 56,
+   "truth": 28,
+   "measured": 22.5,
+   "err": -5.5,
+   "abs": 5.5,
+   "confidence": 0.95,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.11181776395910925,
+    "camCoverage": [
+     0.10742732970911138,
+     0.11238894165191618,
+     0.12344414468182209,
+     0.10399592478043862
+    ],
+    "camReadable": [
+     0.9929203900083667,
+     0.9870262053501743,
+     0.99001199421502,
+     0.9862989830743459
+    ],
+    "camConfidence": [
+     0.9590358036566159,
+     0.9499431763777866,
+     0.9545451254727321,
+     0.9488235836051042
+    ]
+   }
+  },
+  {
+   "seed": 10007,
+   "layout": "lebih-berdiri",
+   "camHeight": 2.28,
+   "tilt": 0.1,
+   "light": "day",
+   "palette": "gelap",
+   "luggage": 0.12,
+   "spread": "satu-sisi",
+   "passengers": 180,
+   "truth": 90,
+   "measured": 78.4,
+   "err": -11.6,
+   "abs": 11.6,
+   "confidence": 0.84,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.7469260669404578,
+    "camCoverage": [
+     0.9550279130407292,
+     0.9017537391131935,
+     0.6518304987330797,
+     0.47844906422181066
+    ],
+    "camReadable": [
+     0.9985122010375389,
+     0.9982866723470014,
+     0.9991946546925055,
+     0.9957487899718115
+    ],
+    "camConfidence": [
+     0.6836604675429165,
+     0.7590511681545717,
+     0.9687504060945474,
+     0.9634105415025337
+    ]
+   }
+  },
+  {
+   "seed": 10008,
+   "layout": "lebih-berdiri",
+   "camHeight": 2.17,
+   "tilt": 0.4,
+   "light": "day",
+   "palette": "gelap",
+   "luggage": 0.14,
+   "spread": "merata",
+   "passengers": 202,
+   "truth": 101,
+   "measured": 73,
+   "err": -28,
+   "abs": 28,
+   "confidence": 0.83,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.8328497378290538,
+    "camCoverage": [
+     0.8978301376613388,
+     0.7742367997134778,
+     0.7903923656860911,
+     0.8687648046837874
+    ],
+    "camReadable": [
+     0.9980620370317144,
+     0.9932766612579434,
+     0.994889572152162,
+     0.9913608181279705
+    ],
+    "camConfidence": [
+     0.7526156903762766,
+     0.8967696814294452,
+     0.8745625345393732,
+     0.782466268757473
+    ]
+   }
+  },
+  {
+   "seed": 10009,
+   "layout": "lebih-berdiri",
+   "camHeight": 2.43,
+   "tilt": -3.7,
+   "light": "day",
+   "palette": "gelap",
+   "luggage": 0.18,
+   "spread": "satu-sisi",
+   "passengers": 20,
+   "truth": 10,
+   "measured": 12.2,
+   "err": 2.2,
+   "abs": 2.2,
+   "confidence": 0.97,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.0495232605432501,
+    "camCoverage": [
+     0.08198924034625536,
+     0.07756324104338568,
+     0.032473740213035944,
+     0.006177417717162472
+    ],
+    "camReadable": [
+     0.9981238978583281,
+     0.9982279711580876,
+     0.9999999999916523,
+     0.9999999999669777
+    ],
+    "camConfidence": [
+     0.9670899286862403,
+     0.967251273607142,
+     0.9699999999870444,
+     0.9699999999487494
+    ]
+   }
+  },
+  {
+   "seed": 10010,
+   "layout": "standar",
+   "camHeight": 2.25,
+   "tilt": 0.1,
+   "light": "glare",
+   "palette": "terang",
+   "luggage": 0.02,
+   "spread": "satu-sisi",
+   "passengers": 62,
+   "truth": 31,
+   "measured": 0,
+   "err": -31,
+   "abs": 31,
+   "confidence": 0.42,
+   "saturated": false,
+   "usable": false,
+   "satOk": false,
+   "raw": {
+    "coverage": 0,
+    "camCoverage": [
+     0.30270986432627844,
+     0.3328678758061841,
+     0.29276785444197223,
+     0.4367170208943267
+    ],
+    "camReadable": [
+     0.6119766100102781,
+     0.5771057814805219,
+     0.5740053644767752,
+     0.6209736265343488
+    ],
+    "camConfidence": [
+     0.44212742203440153,
+     0.402513466261738,
+     0.3990591343952727,
+     0.45257314831870565
+    ]
+   }
+  },
+  {
+   "seed": 10011,
+   "layout": "standar",
+   "camHeight": 2.23,
+   "tilt": -1.9,
+   "light": "day",
+   "palette": "beragam",
+   "luggage": 0.23,
+   "spread": "dekat-pintu",
+   "passengers": 112,
+   "truth": 56,
+   "measured": 43.9,
+   "err": -12.1,
+   "abs": 12.1,
+   "confidence": 0.97,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.528079507303744,
+    "camCoverage": [
+     0.5488969649185215,
+     0.4770007452067362,
+     0.5300666118493151,
+     0.556353707241614
+    ],
+    "camReadable": [
+     0.9999999999669777,
+     0.9999999999916523,
+     0.9999999999916523,
+     0.9999999999669777
+    ],
+    "camConfidence": [
+     0.9699999999487494,
+     0.9699999999870444,
+     0.9699999999870444,
+     0.9699999999487494
+    ]
+   }
+  },
+  {
+   "seed": 10012,
+   "layout": "standar",
+   "camHeight": 2.14,
+   "tilt": -4.8,
+   "light": "glare",
+   "palette": "gelap",
+   "luggage": 0.38,
+   "spread": "merata",
+   "passengers": 79,
+   "truth": 39.5,
+   "measured": 45.5,
+   "err": 6,
+   "abs": 6,
+   "confidence": 0.51,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.551902268082266,
+    "camCoverage": [
+     0.47151862214542173,
+     0.3839430364362978,
+     0.4311864104220209,
+     0.6415736652352876
+    ],
+    "camReadable": [
+     0.7622752126712294,
+     0.632008129500543,
+     0.5991911077481759,
+     0.6833222493147231
+    ],
+    "camConfidence": [
+     0.6282762035003608,
+     0.46550890972059733,
+     0.4274411303642165,
+     0.5274394782720989
+    ]
+   }
+  },
+  {
+   "seed": 10013,
+   "layout": "lebih-berdiri",
+   "camHeight": 2.19,
+   "tilt": -2.2,
+   "light": "glare",
+   "palette": "gelap",
+   "luggage": 0.2,
+   "spread": "satu-sisi",
+   "passengers": 49,
+   "truth": 24.5,
+   "measured": 43.2,
+   "err": 18.7,
+   "abs": 18.7,
+   "confidence": 0.47,
+   "saturated": false,
+   "usable": false,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.516385807431978,
+    "camCoverage": [
+     0.516385807431978,
+     0.44178909758404966,
+     0.2820904137230375,
+     0.33813875026618145
+    ],
+    "camReadable": [
+     0.6663300116199131,
+     0.6565936430981394,
+     0.5876850384356693,
+     0.6323790668455931
+    ],
+    "camConfidence": [
+     0.5066111376068899,
+     0.4948190512405234,
+     0.41438416314899523,
+     0.46594613204712754
+    ]
+   }
+  },
+  {
+   "seed": 10014,
+   "layout": "lebih-berdiri",
+   "camHeight": 2.4,
+   "tilt": -1.4,
+   "light": "glare",
+   "palette": "beragam",
+   "luggage": 0.36,
+   "spread": "dekat-pintu",
+   "passengers": 159,
+   "truth": 79.5,
+   "measured": 88.3,
+   "err": 8.8,
+   "abs": 8.8,
+   "confidence": 0.65,
+   "saturated": true,
+   "usable": true,
+   "satOk": true,
+   "raw": {
+    "coverage": 0.8868831497732853,
+    "camCoverage": [
+     0.8861509568747398,
+     0.8496203990797193,
+     0.8785629754063917,
+     0.9303667510839537
+    ],
+    "camReadable": [
+     0.8409716999136491,
+     0.7676831328171849,
+     0.7015127661627415,
+     0.8062452551015192
+    ],
+    "camConfidence": [
+     0.7352278413051211,
+     0.635423001986854,
+     0.550083553165618,
+     0.6872570586409879
+    ]
+   }
+  },
+  {
+   "seed": 10015,
+   "layout": "lebih-berdiri",
+   "camHeight": 2.36,
+   "tilt": -2.5,
+   "light": "glare",
+   "palette": "beragam",
+   "luggage": 0.38,
+   "spread": "satu-sisi",
+   "passengers": 233,
+   "truth": 116.5,
+   "measured": 100.2,
+   "err": -16.3,
+   "abs": 16.3,
+   "confidence": 0.72,
+   "saturated": true,
+   "usable": true,
+   "satOk": true,
+   "raw": {
+    "coverage": 0.8997647748895697,
+    "camCoverage": [
+     0.8978802981603629,
+     0.9298251891589223,
+     0.9253827866505202,
+     0.8480285581679665
+    ],
+    "camReadable": [
+     0.8366171661802998,
+     0.8417799545726777,
+     0.7878192839808333,
+     0.8487290923489379
+    ],
+    "camConfidence": [
+     0.7291461190465236,
+     0.7363587666784102,
+     0.6622993146828265,
+     0.7461089963938735
+    ]
+   }
+  },
+  {
+   "seed": 10016,
+   "layout": "kursi-roda",
+   "camHeight": 2.5,
+   "tilt": 2.3,
+   "light": "glare",
+   "palette": "beragam",
+   "luggage": 0.15,
+   "spread": "dekat-pintu",
+   "passengers": 238,
+   "truth": 119,
+   "measured": 87.1,
+   "err": -31.9,
+   "abs": 31.9,
+   "confidence": 0.66,
+   "saturated": true,
+   "usable": true,
+   "satOk": true,
+   "raw": {
+    "coverage": 0.8728170250073183,
+    "camCoverage": [
+     0.9023245266692266,
+     0.7907815741019658,
+     0.8953004578450242,
+     0.9017504430303827
+    ],
+    "camReadable": [
+     0.7955288536994821,
+     0.7819691843112365,
+     0.7838152058607057,
+     0.7967350798274699
+    ],
+    "camConfidence": [
+     0.6726996968315706,
+     0.6544480173571201,
+     0.6569217322133718,
+     0.6743324159410791
+    ]
+   }
+  },
+  {
+   "seed": 10017,
+   "layout": "kursi-roda",
+   "camHeight": 2.11,
+   "tilt": -1.2,
+   "light": "day",
+   "palette": "beragam",
+   "luggage": 0.39,
+   "spread": "satu-sisi",
+   "passengers": 105,
+   "truth": 52.5,
+   "measured": 35.5,
+   "err": -17,
+   "abs": 17,
+   "confidence": 0.97,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.357298172823317,
+    "camCoverage": [
+     0.6224898854395499,
+     0.5906018789638097,
+     0.11515292293640875,
+     0.10098312128571901
+    ],
+    "camReadable": [
+     0.9999999999669777,
+     0.9998494780278955,
+     0.9999999999916523,
+     0.9999999999669777
+    ],
+    "camConfidence": [
+     0.9699999999487494,
+     0.9697664004485415,
+     0.9699999999870444,
+     0.9699999999487494
+    ]
+   }
+  },
+  {
+   "seed": 10018,
+   "layout": "lebih-berdiri",
+   "camHeight": 2.43,
+   "tilt": -2.6,
+   "light": "glare",
+   "palette": "terang",
+   "luggage": 0.31,
+   "spread": "satu-sisi",
+   "passengers": 225,
+   "truth": 112.5,
+   "measured": 0,
+   "err": -112.5,
+   "abs": 112.5,
+   "confidence": 0.39,
+   "saturated": false,
+   "usable": false,
+   "satOk": false,
+   "raw": {
+    "coverage": 0,
+    "camCoverage": [
+     0.8757617078187163,
+     0.8240104269134982,
+     0.7614617041984808,
+     0.6631027776489928
+    ],
+    "camReadable": [
+     0.61042622658946,
+     0.5292721069408682,
+     0.5863261266382506,
+     0.5476904736191079
+    ],
+    "camConfidence": [
+     0.44033664541086304,
+     0.3504758884582658,
+     0.41285212950896516,
+     0.3701928559945579
+    ]
+   }
+  },
+  {
+   "seed": 10019,
+   "layout": "standar",
+   "camHeight": 2.19,
+   "tilt": 3.3,
+   "light": "glare",
+   "palette": "terang",
+   "luggage": 0.34,
+   "spread": "merata",
+   "passengers": 216,
+   "truth": 108,
+   "measured": 0,
+   "err": -108,
+   "abs": 108,
+   "confidence": 0.37,
+   "saturated": false,
+   "usable": false,
+   "satOk": false,
+   "raw": {
+    "coverage": 0,
+    "camCoverage": [
+     0.727728040126828,
+     0.7380727040262849,
+     0.7555760828888632,
+     0.5694534416413218
+    ],
+    "camReadable": [
+     0.590155579128009,
+     0.5041722105169152,
+     0.5178143334287642,
+     0.5761102485599529
+    ],
+    "camConfidence": [
+     0.4171748915406659,
+     0.32426343639369826,
+     0.33841549729092224,
+     0.40140307576838136
+    ]
+   }
+  },
+  {
+   "seed": 10020,
+   "layout": "lebih-berdiri",
+   "camHeight": 2.14,
+   "tilt": -4,
+   "light": "night",
+   "palette": "beragam",
+   "luggage": 0.23,
+   "spread": "merata",
+   "passengers": 240,
+   "truth": 120,
+   "measured": 91.8,
+   "err": -28.2,
+   "abs": 28.2,
+   "confidence": 0.77,
+   "saturated": true,
+   "usable": true,
+   "satOk": true,
+   "raw": {
+    "coverage": 0.8977856146402329,
+    "camCoverage": [
+     0.8656827368597482,
+     0.900735743309524,
+     0.9518315738959138,
+     0.8733545810680953
+    ],
+    "camReadable": [
+     0.984795543154564,
+     0.9300043158509254,
+     0.9632271828807306,
+     0.9490960931132887
+    ],
+    "camConfidence": [
+     0.9432167367867083,
+     0.7375599792364219,
+     0.6748292307378821,
+     0.7215000063047091
+    ]
+   }
+  },
+  {
+   "seed": 10021,
+   "layout": "kursi-roda",
+   "camHeight": 2.16,
+   "tilt": 2.9,
+   "light": "night",
+   "palette": "beragam",
+   "luggage": 0.31,
+   "spread": "merata",
+   "passengers": 151,
+   "truth": 75.5,
+   "measured": 43.2,
+   "err": -32.3,
+   "abs": 32.3,
+   "confidence": 0.92,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.5159684740178403,
+    "camCoverage": [
+     0.5585174832633443,
+     0.5705308034211586,
+     0.4857681299383394,
+     0.4495475888843182
+    ],
+    "camReadable": [
+     0.9469108826133253,
+     0.9756604512507746,
+     0.9804976150815812,
+     0.9622434472657659
+    ],
+    "camConfidence": [
+     0.8859063010458967,
+     0.9325017509812553,
+     0.9399098499728632,
+     0.912068955999027
+    ]
+   }
+  },
+  {
+   "seed": 10022,
+   "layout": "kursi-roda",
+   "camHeight": 2.31,
+   "tilt": -3.9,
+   "light": "day",
+   "palette": "gelap",
+   "luggage": 0.17,
+   "spread": "dekat-pintu",
+   "passengers": 98,
+   "truth": 49,
+   "measured": 43.8,
+   "err": -5.2,
+   "abs": 5.2,
+   "confidence": 0.96,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.5090966488341009,
+    "camCoverage": [
+     0.46989903543634237,
+     0.5301654132652425,
+     0.7045874226530291,
+     0.3325486720312802
+    ],
+    "camReadable": [
+     0.9924103837163608,
+     0.9999999999916523,
+     0.9927225945589111,
+     0.9982371776076366
+    ],
+    "camConfidence": [
+     0.9582477623596274,
+     0.9699999999870444,
+     0.9587301492125174,
+     0.9672655468592608
+    ]
+   }
+  },
+  {
+   "seed": 10023,
+   "layout": "lebih-berdiri",
+   "camHeight": 2.26,
+   "tilt": 3.5,
+   "light": "night",
+   "palette": "gelap",
+   "luggage": 0.29,
+   "spread": "satu-sisi",
+   "passengers": 128,
+   "truth": 64,
+   "measured": 31.4,
+   "err": -32.6,
+   "abs": 32.6,
+   "confidence": 0.66,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.24838766090456993,
+    "camCoverage": [
+     0.7834747963515677,
+     0.8642575374624508,
+     0.19278086714619513,
+     0.30454581046511947
+    ],
+    "camReadable": [
+     0.7606937825742637,
+     0.8007830798771107,
+     0.9288214096809936,
+     0.9197023222926244
+    ],
+    "camConfidence": [
+     0.4564483435071622,
+     0.4598813727720472,
+     0.8619127045946299,
+     0.8484131421329053
+    ]
+   }
+  },
+  {
+   "seed": 10024,
+   "layout": "kursi-roda",
+   "camHeight": 2.27,
+   "tilt": -0.3,
+   "light": "glare",
+   "palette": "beragam",
+   "luggage": 0.33,
+   "spread": "merata",
+   "passengers": 163,
+   "truth": 81.5,
+   "measured": 66.1,
+   "err": -15.4,
+   "abs": 15.4,
+   "confidence": 0.59,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.8194884620773383,
+    "camCoverage": [
+     0.8480139585429585,
+     0.7538616178068573,
+     0.8290282447305795,
+     0.8610890072818974
+    ],
+    "camReadable": [
+     0.7439533571605611,
+     0.7930484654993225,
+     0.6430551770917494,
+     0.7409429163111021
+    ],
+    "camConfidence": [
+     0.6042892478857639,
+     0.6693469686234312,
+     0.4785958370026161,
+     0.600381546067818
+    ]
+   }
+  },
+  {
+   "seed": 10025,
+   "layout": "lebih-berdiri",
+   "camHeight": 2.24,
+   "tilt": 3.1,
+   "light": "day",
+   "palette": "terang",
+   "luggage": 0.13,
+   "spread": "dekat-pintu",
+   "passengers": 112,
+   "truth": 56,
+   "measured": 40.3,
+   "err": -15.7,
+   "abs": 15.7,
+   "confidence": 0.95,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.4659272012855651,
+    "camCoverage": [
+     0.43996578789542334,
+     0.49045752851569796,
+     0.44065293755100476,
+     0.4929370493147202
+    ],
+    "camReadable": [
+     0.9863396147721827,
+     0.982425545834919,
+     0.9967464593335821,
+     0.9885129018300035
+    ],
+    "camConfidence": [
+     0.9488861249484821,
+     0.942868592086959,
+     0.9649554356475303,
+     0.9522335556334731
+    ]
+   }
+  },
+  {
+   "seed": 10026,
+   "layout": "standar",
+   "camHeight": 2.43,
+   "tilt": -2.1,
+   "light": "night",
+   "palette": "terang",
+   "luggage": 0.27,
+   "spread": "dekat-pintu",
+   "passengers": 228,
+   "truth": 114,
+   "measured": 70,
+   "err": -44,
+   "abs": 44,
+   "confidence": 0.93,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.8428929079357214,
+    "camCoverage": [
+     0.8194238204663645,
+     0.8226924820982341,
+     0.8773748855849639,
+     0.8523708630791746
+    ],
+    "camReadable": [
+     0.9768611204245197,
+     0.978034107411702,
+     0.9693893541418209,
+     0.9766117639226781
+    ],
+    "camConfidence": [
+     0.9343385201377006,
+     0.9361342499771093,
+     0.9229303502214186,
+     0.9339569460730518
+    ]
+   }
+  },
+  {
+   "seed": 10027,
+   "layout": "standar",
+   "camHeight": 2.2,
+   "tilt": 2.5,
+   "light": "night",
+   "palette": "beragam",
+   "luggage": 0.32,
+   "spread": "satu-sisi",
+   "passengers": 42,
+   "truth": 21,
+   "measured": 17.4,
+   "err": -3.6,
+   "abs": 3.6,
+   "confidence": 0.96,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.07228699576298789,
+    "camCoverage": [
+     0.08029203085536697,
+     0.09191968476569977,
+     0.06004977139007516,
+     0.05688449701333804
+    ],
+    "camReadable": [
+     0.9946866594684064,
+     0.9943216742750314,
+     0.9943433393618408,
+     0.9943651037484693
+    ],
+    "camConfidence": [
+     0.9617668494517682,
+     0.9612022623827724,
+     0.9612357721285487,
+     0.9612694359040792
+    ]
+   }
+  },
+  {
+   "seed": 10028,
+   "layout": "kursi-roda",
+   "camHeight": 2.5,
+   "tilt": -3.6,
+   "light": "day",
+   "palette": "gelap",
+   "luggage": 0.26,
+   "spread": "merata",
+   "passengers": 84,
+   "truth": 42,
+   "measured": 35.8,
+   "err": -6.2,
+   "abs": 6.2,
+   "confidence": 0.96,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.3553242831773021,
+    "camCoverage": [
+     0.33443470577834905,
+     0.3597592180851203,
+     0.33579611340774895,
+     0.39150517731262435
+    ],
+    "camReadable": [
+     0.9986943973958318,
+     0.9962712744022416,
+     0.9981955208276778,
+     0.9932545370304857
+    ],
+    "camConfidence": [
+     0.9679744985574582,
+     0.9642194945153524,
+     0.9672009647506974,
+     0.9595522459621069
+    ]
+   }
+  },
+  {
+   "seed": 10029,
+   "layout": "lebih-berdiri",
+   "camHeight": 2.12,
+   "tilt": 3,
+   "light": "night",
+   "palette": "beragam",
+   "luggage": 0.34,
+   "spread": "satu-sisi",
+   "passengers": 101,
+   "truth": 50.5,
+   "measured": 39.4,
+   "err": -11.1,
+   "abs": 11.1,
+   "confidence": 0.91,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.40796659597932555,
+    "camCoverage": [
+     0.7458125332641969,
+     0.6758057449533761,
+     0.14713862688772406,
+     0.0798465327791269
+    ],
+    "camReadable": [
+     0.94512924108926,
+     0.973919721990987,
+     0.9910793486919085,
+     0.9803139952891413
+    ],
+    "camConfidence": [
+     0.8167910338120804,
+     0.9103372211358054,
+     0.9561922449038632,
+     0.9396282356537587
+    ]
+   }
+  },
+  {
+   "seed": 10030,
+   "layout": "lebih-berdiri",
+   "camHeight": 2.49,
+   "tilt": 2.6,
+   "light": "glare",
+   "palette": "beragam",
+   "luggage": 0.06,
+   "spread": "merata",
+   "passengers": 213,
+   "truth": 106.5,
+   "measured": 77.5,
+   "err": -29,
+   "abs": 29,
+   "confidence": 0.67,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.8654563884606353,
+    "camCoverage": [
+     0.8808578828641475,
+     0.8840234911490983,
+     0.8093251600721095,
+     0.8852864808540134
+    ],
+    "camReadable": [
+     0.8167399649641569,
+     0.8122289450417217,
+     0.7711775402799493,
+     0.7880643268269424
+    ],
+    "camConfidence": [
+     0.701626244712161,
+     0.6954361683191972,
+     0.6400571164290391,
+     0.662628947339358
+    ]
+   }
+  },
+  {
+   "seed": 10031,
+   "layout": "kursi-roda",
+   "camHeight": 2.36,
+   "tilt": 0.7,
+   "light": "day",
+   "palette": "beragam",
+   "luggage": 0.06,
+   "spread": "satu-sisi",
+   "passengers": 187,
+   "truth": 93.5,
+   "measured": 60.6,
+   "err": -32.9,
+   "abs": 32.9,
+   "confidence": 0.97,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.6647647161936145,
+    "camCoverage": [
+     0.9018079156925078,
+     0.7604670642787674,
+     0.4394435655296012,
+     0.5577741371700687
+    ],
+    "camReadable": [
+     0.9982912412120092,
+     0.999699398685618,
+     0.9999999999916523,
+     0.9999999999669777
+    ],
+    "camConfidence": [
+     0.9673493661561922,
+     0.9695335088339171,
+     0.9699999999870444,
+     0.9699999999487494
+    ]
+   }
+  },
+  {
+   "seed": 10032,
+   "layout": "lebih-berdiri",
+   "camHeight": 2.31,
+   "tilt": -0.4,
+   "light": "day",
+   "palette": "gelap",
+   "luggage": 0.08,
+   "spread": "satu-sisi",
+   "passengers": 180,
+   "truth": 90,
+   "measured": 80.9,
+   "err": -9.1,
+   "abs": 9.1,
+   "confidence": 0.83,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.768604022817898,
+    "camCoverage": [
+     0.9081936655246103,
+     0.9423505561089041,
+     0.5995005970045832,
+     0.6238634570122317
+    ],
+    "camReadable": [
+     0.9946094244097791,
+     0.9979864174759138,
+     0.998291765117175,
+     0.9908714689153921
+    ],
+    "camConfidence": [
+     0.7223266921348067,
+     0.6870052379259418,
+     0.9673501784232164,
+     0.955871365616458
+    ]
+   }
+  },
+  {
+   "seed": 10033,
+   "layout": "lebih-berdiri",
+   "camHeight": 2.35,
+   "tilt": 1.9,
+   "light": "glare",
+   "palette": "terang",
+   "luggage": 0.05,
+   "spread": "dekat-pintu",
+   "passengers": 57,
+   "truth": 28.5,
+   "measured": 38.3,
+   "err": 9.8,
+   "abs": 9.8,
+   "confidence": 0.44,
+   "saturated": false,
+   "usable": false,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.4199736268044427,
+    "camCoverage": [
+     0.4199736268044427,
+     0.41295185707630305,
+     0.3583500630074493,
+     0.4103220655602214
+    ],
+    "camReadable": [
+     0.6639608718805754,
+     0.5908100144002607,
+     0.5393060574902457,
+     0.6403029718041212
+    ],
+    "camConfidence": [
+     0.5037321996151854,
+     0.41791531941465204,
+     0.3611671245834535,
+     0.4753227075045396
+    ]
+   }
+  },
+  {
+   "seed": 10034,
+   "layout": "standar",
+   "camHeight": 2.39,
+   "tilt": -2.8,
+   "light": "night",
+   "palette": "terang",
+   "luggage": 0.32,
+   "spread": "dekat-pintu",
+   "passengers": 155,
+   "truth": 77.5,
+   "measured": 54.6,
+   "err": -22.9,
+   "abs": 22.9,
+   "confidence": 0.91,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.6850106941629179,
+    "camCoverage": [
+     0.7028681844693971,
+     0.6758479902902148,
+     0.7153471900723856,
+     0.6468501362612422
+    ],
+    "camReadable": [
+     0.9652708445471748,
+     0.9561108224694757,
+     0.9491073508812307,
+     0.9766457235121064
+    ],
+    "camConfidence": [
+     0.9166645500375009,
+     0.9027861938122514,
+     0.8922288738201114,
+     0.9340089087898121
+    ]
+   }
+  },
+  {
+   "seed": 10035,
+   "layout": "standar",
+   "camHeight": 2.31,
+   "tilt": 4,
+   "light": "day",
+   "palette": "gelap",
+   "luggage": 0.03,
+   "spread": "satu-sisi",
+   "passengers": 224,
+   "truth": 112,
+   "measured": 87.9,
+   "err": -24.1,
+   "abs": 24.1,
+   "confidence": 0.83,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.8036784752360053,
+    "camCoverage": [
+     0.9613077732438965,
+     0.9259094738869642,
+     0.7212401030677229,
+     0.6050075182973186
+    ],
+    "camReadable": [
+     0.9993709056466279,
+     0.9970005098869792,
+     0.9925445284174125,
+     0.9944621503952142
+    ],
+    "camConfidence": [
+     0.6826730308659952,
+     0.7081408731657779,
+     0.9584550138341954,
+     0.9614195468946798
+    ]
+   }
+  },
+  {
+   "seed": 10036,
+   "layout": "lebih-berdiri",
+   "camHeight": 2.17,
+   "tilt": -3.6,
+   "light": "night",
+   "palette": "terang",
+   "luggage": 0.28,
+   "spread": "dekat-pintu",
+   "passengers": 199,
+   "truth": 99.5,
+   "measured": 67.8,
+   "err": -31.7,
+   "abs": 31.7,
+   "confidence": 0.94,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.8246492673395622,
+    "camCoverage": [
+     0.8378557399179716,
+     0.7706104576361726,
+     0.8730090261125794,
+     0.8168644632983437
+    ],
+    "camReadable": [
+     0.9723650246897934,
+     0.9821987093435786,
+     0.9880109597902477,
+     0.9691489381420499
+    ],
+    "camConfidence": [
+     0.9274674162657748,
+     0.9425202913917609,
+     0.9514600410134024,
+     0.9225641473743115
+    ]
+   }
+  },
+  {
+   "seed": 10037,
+   "layout": "kursi-roda",
+   "camHeight": 2.38,
+   "tilt": 4.5,
+   "light": "day",
+   "palette": "beragam",
+   "luggage": 0.04,
+   "spread": "dekat-pintu",
+   "passengers": 93,
+   "truth": 46.5,
+   "measured": 38.7,
+   "err": -7.8,
+   "abs": 7.8,
+   "confidence": 0.97,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.4229445995006751,
+    "camCoverage": [
+     0.48356570006999683,
+     0.5083311459862108,
+     0.3404164648013945,
+     0.35892706063829666
+    ],
+    "camReadable": [
+     0.9984292217693075,
+     0.9999999999916523,
+     0.9923268735831399,
+     0.9999999999669777
+    ],
+    "camConfidence": [
+     0.9675633012221808,
+     0.9699999999870444,
+     0.9581187489927026,
+     0.9699999999487494
+    ]
+   }
+  },
+  {
+   "seed": 10038,
+   "layout": "lebih-berdiri",
+   "camHeight": 2.39,
+   "tilt": -4.6,
+   "light": "glare",
+   "palette": "terang",
+   "luggage": 0.23,
+   "spread": "merata",
+   "passengers": 35,
+   "truth": 17.5,
+   "measured": 0,
+   "err": -17.5,
+   "abs": 17.5,
+   "confidence": 0.41,
+   "saturated": false,
+   "usable": false,
+   "satOk": false,
+   "raw": {
+    "coverage": 0,
+    "camCoverage": [
+     0.3134844008330676,
+     0.3240070897368439,
+     0.3755038242856488,
+     0.29647455311526566
+    ],
+    "camReadable": [
+     0.5858556530561849,
+     0.5611219900788019,
+     0.5612285806142909,
+     0.6241056808784528
+    ],
+    "camConfidence": [
+     0.4123222148437549,
+     0.38482510484060223,
+     0.3849420734919281,
+     0.45623095802254976
+    ]
+   }
+  },
+  {
+   "seed": 10039,
+   "layout": "lebih-berdiri",
+   "camHeight": 2.24,
+   "tilt": -1.9,
+   "light": "day",
+   "palette": "beragam",
+   "luggage": 0.34,
+   "spread": "merata",
+   "passengers": 234,
+   "truth": 117,
+   "measured": 87.6,
+   "err": -29.4,
+   "abs": 29.4,
+   "confidence": 0.93,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.8650395917186933,
+    "camCoverage": [
+     0.9028325468236422,
+     0.7589608316783276,
+     0.9425141753533618,
+     0.8558309059706465
+    ],
+    "camReadable": [
+     0.9999999999669777,
+     0.9999999999916523,
+     0.9997394064920816,
+     0.995645803996555
+    ],
+    "camConfidence": [
+     0.9046121372916707,
+     0.9699999999870444,
+     0.8636905415589364,
+     0.9632511202562971
+    ]
+   }
+  },
+  {
+   "seed": 10040,
+   "layout": "standar",
+   "camHeight": 2.2,
+   "tilt": -3.9,
+   "light": "day",
+   "palette": "terang",
+   "luggage": 0.28,
+   "spread": "satu-sisi",
+   "passengers": 61,
+   "truth": 30.5,
+   "measured": 15.4,
+   "err": -15.1,
+   "abs": 15.1,
+   "confidence": 0.97,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.06677338091606268,
+    "camCoverage": [
+     0.10812801859698952,
+     0.04235726956840235,
+     0.05225687906122813,
+     0.06437582815377661
+    ],
+    "camReadable": [
+     0.9991957737666127,
+     0.9999999999916523,
+     0.999669769443916,
+     0.9983345619214854
+    ],
+    "camConfidence": [
+     0.9687521420587744,
+     0.9699999999870444,
+     0.9694875329539071,
+     0.9674165318163521
+    ]
+   }
+  },
+  {
+   "seed": 10041,
+   "layout": "standar",
+   "camHeight": 2.36,
+   "tilt": -2.8,
+   "light": "day",
+   "palette": "terang",
+   "luggage": 0.39,
+   "spread": "merata",
+   "passengers": 101,
+   "truth": 50.5,
+   "measured": 31.4,
+   "err": -19.1,
+   "abs": 19.1,
+   "confidence": 0.97,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.25354588253416893,
+    "camCoverage": [
+     0.2792687235203625,
+     0.17612574287838736,
+     0.18889488857415793,
+     0.3701029733211977
+    ],
+    "camReadable": [
+     0.9950141236619559,
+     0.9999999999916523,
+     0.995854991097769,
+     0.9970098241385008
+    ],
+    "camConfidence": [
+     0.9622735019643476,
+     0.9699999999870444,
+     0.9635749501308425,
+     0.9653634117246632
+    ]
+   }
+  },
+  {
+   "seed": 10042,
+   "layout": "standar",
+   "camHeight": 2.17,
+   "tilt": 0.4,
+   "light": "day",
+   "palette": "gelap",
+   "luggage": 0.07,
+   "spread": "satu-sisi",
+   "passengers": 237,
+   "truth": 118.5,
+   "measured": 88.6,
+   "err": -29.9,
+   "abs": 29.9,
+   "confidence": 0.81,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.8156715881092538,
+    "camCoverage": [
+     0.9441202160043282,
+     0.9383758550893736,
+     0.6317925755990482,
+     0.7489789101227061
+    ],
+    "camReadable": [
+     0.9968422398387213,
+     0.9869166334821986,
+     0.9954235726612022,
+     0.9911792185053417
+    ],
+    "camConfidence": [
+     0.6663512225338868,
+     0.682605978694347,
+     0.96290714211069,
+     0.92491752938649
+    ]
+   }
+  },
+  {
+   "seed": 10043,
+   "layout": "lebih-berdiri",
+   "camHeight": 2.12,
+   "tilt": 1.2,
+   "light": "night",
+   "palette": "terang",
+   "luggage": 0.3,
+   "spread": "dekat-pintu",
+   "passengers": 175,
+   "truth": 87.5,
+   "measured": 58.8,
+   "err": -28.7,
+   "abs": 28.7,
+   "confidence": 0.93,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.7361073107571794,
+    "camCoverage": [
+     0.7249813359630857,
+     0.6940581880989697,
+     0.790842425658335,
+     0.734563712914078
+    ],
+    "camReadable": [
+     0.9670424223913693,
+     0.9850729846562408,
+     0.9806369550234088,
+     0.9682133469933545
+    ],
+    "camConfidence": [
+     0.9193578235910362,
+     0.9469372227799768,
+     0.9401235742129154,
+     0.9211395690746502
+    ]
+   }
+  },
+  {
+   "seed": 10044,
+   "layout": "kursi-roda",
+   "camHeight": 2.12,
+   "tilt": 2.5,
+   "light": "day",
+   "palette": "terang",
+   "luggage": 0.05,
+   "spread": "dekat-pintu",
+   "passengers": 21,
+   "truth": 10.5,
+   "measured": 8.8,
+   "err": -1.7,
+   "abs": 1.7,
+   "confidence": 0.97,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.05131265973906837,
+    "camCoverage": [
+     0.00595511377508531,
+     0.17134809143875812,
+     0.016279209044877837,
+     0.011668224695454804
+    ],
+    "camReadable": [
+     0.9999999999669777,
+     0.9999999999916523,
+     0.9999999999916523,
+     0.9999999999669777
+    ],
+    "camConfidence": [
+     0.9699999999487494,
+     0.9699999999870444,
+     0.9699999999870444,
+     0.9699999999487494
+    ]
+   }
+  },
+  {
+   "seed": 10045,
+   "layout": "kursi-roda",
+   "camHeight": 2.41,
+   "tilt": 2.5,
+   "light": "glare",
+   "palette": "beragam",
+   "luggage": 0.24,
+   "spread": "dekat-pintu",
+   "passengers": 3,
+   "truth": 1.5,
+   "measured": 0,
+   "err": -1.5,
+   "abs": 1.5,
+   "confidence": 0.44,
+   "saturated": false,
+   "usable": false,
+   "satOk": false,
+   "raw": {
+    "coverage": 0,
+    "camCoverage": [
+     0.241494179445334,
+     0.43834639188978025,
+     0.2705979262142362,
+     0.26649222003475187
+    ],
+    "camReadable": [
+     0.6186258697551036,
+     0.6170384687254609,
+     0.581876173240973,
+     0.6283947957697518
+    ],
+    "camConfidence": [
+     0.44983853707497623,
+     0.4479930939873998,
+     0.4078501746919502,
+     0.46125794702836603
+    ]
+   }
+  },
+  {
+   "seed": 10046,
+   "layout": "lebih-berdiri",
+   "camHeight": 2.22,
+   "tilt": 1.9,
+   "light": "glare",
+   "palette": "terang",
+   "luggage": 0.16,
+   "spread": "dekat-pintu",
+   "passengers": 199,
+   "truth": 99.5,
+   "measured": 0,
+   "err": -99.5,
+   "abs": 99.5,
+   "confidence": 0.41,
+   "saturated": false,
+   "usable": false,
+   "satOk": false,
+   "raw": {
+    "coverage": 0,
+    "camCoverage": [
+     0.810168957239616,
+     0.7102626868931737,
+     0.7232212690168527,
+     0.7406853437841657
+    ],
+    "camReadable": [
+     0.5852022642159571,
+     0.4852416804193366,
+     0.6015182889972139,
+     0.6403719589266113
+    ],
+    "camConfidence": [
+     0.4115866982902232,
+     0.3050034073762112,
+     0.4301004259269291,
+     0.47540464922816145
+    ]
+   }
+  },
+  {
+   "seed": 10047,
+   "layout": "kursi-roda",
+   "camHeight": 2.16,
+   "tilt": 4.3,
+   "light": "glare",
+   "palette": "gelap",
+   "luggage": 0.07,
+   "spread": "dekat-pintu",
+   "passengers": 104,
+   "truth": 52,
+   "measured": 59.2,
+   "err": 7.2,
+   "abs": 7.2,
+   "confidence": 0.61,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.7395583038941071,
+    "camCoverage": [
+     0.7848546053751516,
+     0.6678236617716496,
+     0.7041399319291951,
+     0.8066511817438985
+    ],
+    "camReadable": [
+     0.7160522983969634,
+     0.7460465884553203,
+     0.7978481278448469,
+     0.7354185360646261
+    ],
+    "camConfidence": [
+     0.5684382885420626,
+     0.6070119658437152,
+     0.6758403276837109,
+     0.5932353873400983
+    ]
+   }
+  },
+  {
+   "seed": 10048,
+   "layout": "lebih-berdiri",
+   "camHeight": 2.38,
+   "tilt": -4.4,
+   "light": "day",
+   "palette": "terang",
+   "luggage": 0.09,
+   "spread": "dekat-pintu",
+   "passengers": 221,
+   "truth": 110.5,
+   "measured": 55.1,
+   "err": -55.4,
+   "abs": 55.4,
+   "confidence": 0.93,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.690754151426755,
+    "camCoverage": [
+     0.6876703979142061,
+     0.6894983102713907,
+     0.6947975735203903,
+     0.6910559961992553
+    ],
+    "camReadable": [
+     0.972393240261263,
+     0.9775864434463816,
+     0.9729373100991868,
+     0.9684386482564976
+    ],
+    "camConfidence": [
+     0.9275104770510751,
+     0.9354487670992341,
+     0.9283409479386047,
+     0.9214825486817021
+    ]
+   }
+  },
+  {
+   "seed": 10049,
+   "layout": "lebih-berdiri",
+   "camHeight": 2.18,
+   "tilt": -4.1,
+   "light": "night",
+   "palette": "gelap",
+   "luggage": 0.19,
+   "spread": "satu-sisi",
+   "passengers": 30,
+   "truth": 15,
+   "measured": 8.8,
+   "err": -6.2,
+   "abs": 6.2,
+   "confidence": 0.93,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.04254354522185372,
+    "camCoverage": [
+     0.04524712886923927,
+     0.12508752218463026,
+     0.0030241643008104653,
+     0.0029533272874337183
+    ],
+    "camReadable": [
+     0.9733299654233213,
+     0.9253833855627734,
+     0.9988943190777858,
+     0.998747185672362
+    ],
+    "camConfidence": [
+     0.9289404721102206,
+     0.8568137963280675,
+     0.9682845525027799,
+     0.9680563630651953
+    ]
+   }
+  },
+  {
+   "seed": 10050,
+   "layout": "lebih-berdiri",
+   "camHeight": 2.35,
+   "tilt": -4.6,
+   "light": "glare",
+   "palette": "terang",
+   "luggage": 0.35,
+   "spread": "merata",
+   "passengers": 218,
+   "truth": 109,
+   "measured": 0,
+   "err": -109,
+   "abs": 109,
+   "confidence": 0.4,
+   "saturated": false,
+   "usable": false,
+   "satOk": false,
+   "raw": {
+    "coverage": 0,
+    "camCoverage": [
+     0.8378407743278196,
+     0.6722367630995999,
+     0.6687472037092811,
+     0.7420412287082601
+    ],
+    "camReadable": [
+     0.5761585707934679,
+     0.5115245997468649,
+     0.6245834319440666,
+     0.5929050308433031
+    ],
+    "camConfidence": [
+     0.40145694651630354,
+     0.33186249427661624,
+     0.4567898758683278,
+     0.420288929625744
+    ]
+   }
+  },
+  {
+   "seed": 10051,
+   "layout": "kursi-roda",
+   "camHeight": 2.26,
+   "tilt": -0.6,
+   "light": "night",
+   "palette": "terang",
+   "luggage": 0.07,
+   "spread": "dekat-pintu",
+   "passengers": 232,
+   "truth": 116,
+   "measured": 61.1,
+   "err": -54.9,
+   "abs": 54.9,
+   "confidence": 0.94,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.7629498625292878,
+    "camCoverage": [
+     0.7506328695308213,
+     0.7075330377120992,
+     0.8192247026734183,
+     0.7737644868954099
+    ],
+    "camReadable": [
+     0.9896758968307319,
+     0.9622863701720872,
+     0.9723251752754226,
+     0.9985776777325249
+    ],
+    "camConfidence": [
+     0.9540266873998866,
+     0.9121340524971866,
+     0.927406601936918,
+     0.9677934979286886
+    ]
+   }
+  },
+  {
+   "seed": 10052,
+   "layout": "standar",
+   "camHeight": 2.24,
+   "tilt": 1.9,
+   "light": "day",
+   "palette": "gelap",
+   "luggage": 0.09,
+   "spread": "satu-sisi",
+   "passengers": 198,
+   "truth": 99,
+   "measured": 77.1,
+   "err": -21.9,
+   "abs": 21.9,
+   "confidence": 0.84,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.6689596132512144,
+    "camCoverage": [
+     0.9140349562730824,
+     0.9486376519044957,
+     0.31459921826150594,
+     0.49814444716237427
+    ],
+    "camReadable": [
+     0.9992919534457922,
+     0.9953943318724002,
+     0.9977198582322637,
+     0.9937018680990237
+    ],
+    "camConfidence": [
+     0.734212484468348,
+     0.6909768111828983,
+     0.9664636413890341,
+     0.9602437835393989
+    ]
+   }
+  },
+  {
+   "seed": 10053,
+   "layout": "lebih-berdiri",
+   "camHeight": 2.17,
+   "tilt": 0,
+   "light": "glare",
+   "palette": "terang",
+   "luggage": 0.3,
+   "spread": "satu-sisi",
+   "passengers": 40,
+   "truth": 20,
+   "measured": 0,
+   "err": -20,
+   "abs": 20,
+   "confidence": 0.41,
+   "saturated": false,
+   "usable": false,
+   "satOk": false,
+   "raw": {
+    "coverage": 0,
+    "camCoverage": [
+     0.5287680508084137,
+     0.326185627438296,
+     0.2585056142070396,
+     0.26193095588525717
+    ],
+    "camReadable": [
+     0.5624589101269658,
+     0.5807584247661507,
+     0.5819189602247754,
+     0.6245645432588206
+    ],
+    "camConfidence": [
+     0.38629315785678897,
+     0.40659736895056886,
+     0.4078981603344667,
+     0.45676777324704837
+    ]
+   }
+  },
+  {
+   "seed": 10054,
+   "layout": "standar",
+   "camHeight": 2.18,
+   "tilt": 0.5,
+   "light": "day",
+   "palette": "terang",
+   "luggage": 0.12,
+   "spread": "dekat-pintu",
+   "passengers": 65,
+   "truth": 32.5,
+   "measured": 24.7,
+   "err": -7.8,
+   "abs": 7.8,
+   "confidence": 0.97,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.16282989837855244,
+    "camCoverage": [
+     0.2115028339044016,
+     0.17541741119974283,
+     0.22411910614952282,
+     0.0405515419847425
+    ],
+    "camReadable": [
+     0.9987237383566242,
+     0.9977315408457631,
+     0.9970528894819084,
+     0.9999999999669777
+    ],
+    "camConfidence": [
+     0.9680200004482573,
+     0.9664817480521463,
+     0.9654301300169907,
+     0.9699999999487494
+    ]
+   }
+  },
+  {
+   "seed": 10055,
+   "layout": "lebih-berdiri",
+   "camHeight": 2.24,
+   "tilt": 3.1,
+   "light": "night",
+   "palette": "terang",
+   "luggage": 0.28,
+   "spread": "dekat-pintu",
+   "passengers": 220,
+   "truth": 110,
+   "measured": 65.1,
+   "err": -44.9,
+   "abs": 44.9,
+   "confidence": 0.91,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.8082571769526619,
+    "camCoverage": [
+     0.808519213275189,
+     0.7869905886939593,
+     0.828441604608914,
+     0.8092887005183385
+    ],
+    "camReadable": [
+     0.9596913734773267,
+     0.9771843346166345,
+     0.9685770052148803,
+     0.9497896511632468
+    ],
+    "camConfidence": [
+     0.90820163599942,
+     0.9348332008054852,
+     0.921693195354444,
+     0.893255352925272
+    ]
+   }
+  },
+  {
+   "seed": 10056,
+   "layout": "kursi-roda",
+   "camHeight": 2.41,
+   "tilt": -0.6,
+   "light": "day",
+   "palette": "beragam",
+   "luggage": 0.19,
+   "spread": "merata",
+   "passengers": 178,
+   "truth": 89,
+   "measured": 55.8,
+   "err": -33.2,
+   "abs": 33.2,
+   "confidence": 0.97,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.6981256075523604,
+    "camCoverage": [
+     0.7149822757226857,
+     0.5977097725272285,
+     0.7213175455851133,
+     0.7584928363763193
+    ],
+    "camReadable": [
+     0.9999999999669777,
+     0.9999999999916523,
+     0.9999999999916523,
+     0.9999999999669777
+    ],
+    "camConfidence": [
+     0.9699999999487494,
+     0.9699999999870444,
+     0.9699999999870444,
+     0.9699999999487494
+    ]
+   }
+  },
+  {
+   "seed": 10057,
+   "layout": "standar",
+   "camHeight": 2.49,
+   "tilt": -1.9,
+   "light": "night",
+   "palette": "beragam",
+   "luggage": 0.01,
+   "spread": "satu-sisi",
+   "passengers": 129,
+   "truth": 64.5,
+   "measured": 41.3,
+   "err": -23.2,
+   "abs": 23.2,
+   "confidence": 0.92,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.43040462042649996,
+    "camCoverage": [
+     0.5590166253054668,
+     0.7430269802274105,
+     0.23731466023749787,
+     0.20147427161032985
+    ],
+    "camReadable": [
+     0.9519808541852801,
+     0.945926419863889,
+     0.9874634228209189,
+     0.9936849527151091
+    ],
+    "camConfidence": [
+     0.8886370306717465,
+     0.8874492018290917,
+     0.9506165314568237,
+     0.960217630328143
+    ]
+   }
+  },
+  {
+   "seed": 10058,
+   "layout": "standar",
+   "camHeight": 2.25,
+   "tilt": -3.2,
+   "light": "night",
+   "palette": "gelap",
+   "luggage": 0.09,
+   "spread": "dekat-pintu",
+   "passengers": 166,
+   "truth": 83,
+   "measured": 58.4,
+   "err": -24.6,
+   "abs": 24.6,
+   "confidence": 0.48,
+   "saturated": false,
+   "usable": false,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.7317538619235044,
+    "camCoverage": [
+     0.8289052041046299,
+     0.7317538619235044,
+     0.842106784476937,
+     0.7990761897620895
+    ],
+    "camReadable": [
+     0.8106285514938824,
+     0.8119232745443598,
+     0.7854561099610543,
+     0.7449304336792635
+    ],
+    "camConfidence": [
+     0.49570791150500043,
+     0.5365437032869134,
+     0.45597029326790506,
+     0.4367940162164896
+    ]
+   }
+  },
+  {
+   "seed": 10059,
+   "layout": "lebih-berdiri",
+   "camHeight": 2.22,
+   "tilt": 0.4,
+   "light": "night",
+   "palette": "terang",
+   "luggage": 0.15,
+   "spread": "dekat-pintu",
+   "passengers": 40,
+   "truth": 20,
+   "measured": 18.5,
+   "err": -1.5,
+   "abs": 1.5,
+   "confidence": 0.95,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.11643840875326257,
+    "camCoverage": [
+     0.2387271524752151,
+     0.028480324752530727,
+     0.16500318618332527,
+     0.03935225820900255
+    ],
+    "camReadable": [
+     0.9621640997245583,
+     0.9999999999916523,
+     0.9756535093827405,
+     0.9999999999669777
+    ],
+    "camConfidence": [
+     0.9119486228106884,
+     0.9699999999870444,
+     0.9324911353368127,
+     0.9699999999487494
+    ]
+   }
+  },
+  {
+   "seed": 10060,
+   "layout": "standar",
+   "camHeight": 2.1,
+   "tilt": 3.9,
+   "light": "night",
+   "palette": "gelap",
+   "luggage": 0.21,
+   "spread": "satu-sisi",
+   "passengers": 103,
+   "truth": 51.5,
+   "measured": 33.7,
+   "err": -17.8,
+   "abs": 17.8,
+   "confidence": 0.77,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.31478161136916644,
+    "camCoverage": [
+     0.5808632962953277,
+     0.42123259511829675,
+     0.13712300211427084,
+     0.1767081998453253
+    ],
+    "camReadable": [
+     0.8045094038526821,
+     0.8061527939699009,
+     0.9510850107943156,
+     0.9481371825361836
+    ],
+    "camConfidence": [
+     0.6175523570420592,
+     0.6871309582938094,
+     0.8952053598740065,
+     0.8907700770223893
+    ]
+   }
+  },
+  {
+   "seed": 10061,
+   "layout": "lebih-berdiri",
+   "camHeight": 2.29,
+   "tilt": 4.9,
+   "light": "glare",
+   "palette": "terang",
+   "luggage": 0.31,
+   "spread": "satu-sisi",
+   "passengers": 31,
+   "truth": 15.5,
+   "measured": 0,
+   "err": -15.5,
+   "abs": 15.5,
+   "confidence": 0.42,
+   "saturated": false,
+   "usable": false,
+   "satOk": false,
+   "raw": {
+    "coverage": 0,
+    "camCoverage": [
+     0.3377283974554591,
+     0.3349453523598793,
+     0.23057503858966383,
+     0.27162788786518227
+    ],
+    "camReadable": [
+     0.6058742338153675,
+     0.6081567743688504,
+     0.5622810407333272,
+     0.5977790327701971
+    ],
+    "camConfidence": [
+     0.43509461467700716,
+     0.4377202235300773,
+     0.38609772111370505,
+     0.42583055354994076
+    ]
+   }
+  },
+  {
+   "seed": 10062,
+   "layout": "lebih-berdiri",
+   "camHeight": 2.28,
+   "tilt": 1.2,
+   "light": "glare",
+   "palette": "gelap",
+   "luggage": 0.15,
+   "spread": "merata",
+   "passengers": 226,
+   "truth": 113,
+   "measured": 69.8,
+   "err": -43.2,
+   "abs": 43.2,
+   "confidence": 0.76,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.8417883636675928,
+    "camCoverage": [
+     0.8777993522855926,
+     0.7908647443761763,
+     0.8546505583209191,
+     0.8464405976632879
+    ],
+    "camReadable": [
+     0.8166483485880004,
+     0.8720177498969396,
+     0.8426465161100009,
+     0.894130006120463
+    ],
+    "camConfidence": [
+     0.7015003230361955,
+     0.7791341754492985,
+     0.7375720000799016,
+     0.810984970296654
+    ]
+   }
+  },
+  {
+   "seed": 10063,
+   "layout": "kursi-roda",
+   "camHeight": 2.3,
+   "tilt": -3.6,
+   "light": "night",
+   "palette": "gelap",
+   "luggage": 0.31,
+   "spread": "satu-sisi",
+   "passengers": 3,
+   "truth": 1.5,
+   "measured": 7.7,
+   "err": 6.2,
+   "abs": 6.2,
+   "confidence": 0.97,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.04418419870302634,
+    "camCoverage": [
+     0.01060186474589659,
+     0.1558978647567932,
+     0.010014709509636663,
+     0
+    ],
+    "camReadable": [
+     0.995890963297854,
+     0.9997592876278065,
+     0.996744007015182,
+     0.9999999999669777
+    ],
+    "camConfidence": [
+     0.9636306406268726,
+     0.9696264413772245,
+     0.9649516370868008,
+     0.9699999999487494
+    ]
+   }
+  },
+  {
+   "seed": 10064,
+   "layout": "kursi-roda",
+   "camHeight": 2.3,
+   "tilt": 2.4,
+   "light": "day",
+   "palette": "beragam",
+   "luggage": 0.2,
+   "spread": "dekat-pintu",
+   "passengers": 13,
+   "truth": 6.5,
+   "measured": 11.4,
+   "err": 4.9,
+   "abs": 4.9,
+   "confidence": 0.97,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.06266642894146954,
+    "camCoverage": [
+     0.008994136370461616,
+     0.17822361631014438,
+     0.03377171482218679,
+     0.02967624826094701
+    ],
+    "camReadable": [
+     0.9999999999669777,
+     0.9999999999916523,
+     0.9999999999916523,
+     0.9999999999669777
+    ],
+    "camConfidence": [
+     0.9699999999487494,
+     0.9699999999870444,
+     0.9699999999870444,
+     0.9699999999487494
+    ]
+   }
+  },
+  {
+   "seed": 10065,
+   "layout": "standar",
+   "camHeight": 2.48,
+   "tilt": -0.4,
+   "light": "day",
+   "palette": "terang",
+   "luggage": 0.03,
+   "spread": "satu-sisi",
+   "passengers": 66,
+   "truth": 33,
+   "measured": 19.7,
+   "err": -13.3,
+   "abs": 13.3,
+   "confidence": 0.97,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.08921711975725757,
+    "camCoverage": [
+     0.09448396471796022,
+     0.12367767255971787,
+     0.07779655073484361,
+     0.06096466954224371
+    ],
+    "camReadable": [
+     0.9982752539425,
+     0.9977155252433244,
+     0.9985989138577721,
+     0.9993831152272346
+    ],
+    "camConfidence": [
+     0.9673245794805827,
+     0.9664569258032465,
+     0.9678264284706215,
+     0.9690427720298455
+    ]
+   }
+  },
+  {
+   "seed": 10066,
+   "layout": "kursi-roda",
+   "camHeight": 2.44,
+   "tilt": 4.9,
+   "light": "glare",
+   "palette": "terang",
+   "luggage": 0.21,
+   "spread": "satu-sisi",
+   "passengers": 158,
+   "truth": 79,
+   "measured": 0,
+   "err": -79,
+   "abs": 79,
+   "confidence": 0.43,
+   "saturated": false,
+   "usable": false,
+   "satOk": false,
+   "raw": {
+    "coverage": 0,
+    "camCoverage": [
+     0.7051753579738951,
+     0.6792610144017959,
+     0.5662746473632045,
+     0.3596132933097478
+    ],
+    "camReadable": [
+     0.580325152532067,
+     0.607064418428065,
+     0.5599428376113972,
+     0.6483660021612722
+    ],
+    "camConfidence": [
+     0.4061121333405146,
+     0.4364629462103779,
+     0.383532034647643,
+     0.4849356458722107
+    ]
+   }
+  },
+  {
+   "seed": 10067,
+   "layout": "lebih-berdiri",
+   "camHeight": 2.27,
+   "tilt": 0.3,
+   "light": "day",
+   "palette": "beragam",
+   "luggage": 0.34,
+   "spread": "dekat-pintu",
+   "passengers": 181,
+   "truth": 90.5,
+   "measured": 92.9,
+   "err": 2.4,
+   "abs": 2.4,
+   "confidence": 0.95,
+   "saturated": true,
+   "usable": true,
+   "satOk": true,
+   "raw": {
+    "coverage": 0.8974595699463428,
+    "camCoverage": [
+     0.9052188267229965,
+     0.9693337999612279,
+     0.8764836267794911,
+     0.8388020263203994
+    ],
+    "camReadable": [
+     0.9999999999669777,
+     0.9999999999916523,
+     0.9999999999916523,
+     0.9999999999669777
+    ],
+    "camConfidence": [
+     0.9699999999487494,
+     0.8901102245569844,
+     0.9699999999870444,
+     0.9699999999487494
+    ]
+   }
+  },
+  {
+   "seed": 10068,
+   "layout": "kursi-roda",
+   "camHeight": 2.14,
+   "tilt": -4.5,
+   "light": "night",
+   "palette": "beragam",
+   "luggage": 0.26,
+   "spread": "satu-sisi",
+   "passengers": 79,
+   "truth": 39.5,
+   "measured": 33.4,
+   "err": -6.1,
+   "abs": 6.1,
+   "confidence": 0.95,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.3206944344987266,
+    "camCoverage": [
+     0.4910618577820048,
+     0.5492820508707263,
+     0.12487172972104639,
+     0.12166138375692132
+    ],
+    "camReadable": [
+     0.9840422736163661,
+     0.9831616779722042,
+     0.9929210585456403,
+     0.9945626768062096
+    ],
+    "camConfidence": [
+     0.94535242693096,
+     0.9237228704834846,
+     0.9590368368130581,
+     0.961575049625265
+    ]
+   }
+  },
+  {
+   "seed": 10069,
+   "layout": "lebih-berdiri",
+   "camHeight": 2.19,
+   "tilt": -4,
+   "light": "day",
+   "palette": "terang",
+   "luggage": 0.17,
+   "spread": "dekat-pintu",
+   "passengers": 164,
+   "truth": 82,
+   "measured": 47.7,
+   "err": -34.3,
+   "abs": 34.3,
+   "confidence": 0.96,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.5898102387041719,
+    "camCoverage": [
+     0.5735093045849561,
+     0.5847149898395776,
+     0.5806453061132778,
+     0.6202439611640219
+    ],
+    "camReadable": [
+     0.9952464499963045,
+     0.9920695284455974,
+     0.9925195766929193,
+     0.9980594062323458
+    ],
+    "camConfidence": [
+     0.9626330178817866,
+     0.9577212218889444,
+     0.9584164625359557,
+     0.9669899523315774
+    ]
+   }
+  },
+  {
+   "seed": 10070,
+   "layout": "lebih-berdiri",
+   "camHeight": 2.25,
+   "tilt": -3,
+   "light": "day",
+   "palette": "gelap",
+   "luggage": 0.04,
+   "spread": "dekat-pintu",
+   "passengers": 103,
+   "truth": 51.5,
+   "measured": 52,
+   "err": 0.5,
+   "abs": 0.5,
+   "confidence": 0.95,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.6463568322666738,
+    "camCoverage": [
+     0.7533580570427707,
+     0.5530672422762541,
+     0.6730392724290851,
+     0.6057345867582811
+    ],
+    "camReadable": [
+     0.9970051095913743,
+     0.9945736409605824,
+     0.993317596952983,
+     0.9945668313297314
+    ],
+    "camConfidence": [
+     0.9266610489682023,
+     0.9615920104743274,
+     0.9596497201792131,
+     0.961581476395561
+    ]
+   }
+  },
+  {
+   "seed": 10071,
+   "layout": "kursi-roda",
+   "camHeight": 2.24,
+   "tilt": -4.7,
+   "light": "night",
+   "palette": "gelap",
+   "luggage": 0.04,
+   "spread": "merata",
+   "passengers": 186,
+   "truth": 93,
+   "measured": 46.7,
+   "err": -46.3,
+   "abs": 46.3,
+   "confidence": 0.6,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.569289772190273,
+    "camCoverage": [
+     0.6752347739880512,
+     0.513217210073353,
+     0.8173328000186881,
+     0.5247101841713654
+    ],
+    "camReadable": [
+     0.8005887572076789,
+     0.854415991898526,
+     0.7454938067619398,
+     0.827936846939326
+    ],
+    "camConfidence": [
+     0.5583025132913659,
+     0.72383705085558,
+     0.4307490386852744,
+     0.674925442753286
+    ]
+   }
+  },
+  {
+   "seed": 10072,
+   "layout": "lebih-berdiri",
+   "camHeight": 2.12,
+   "tilt": 2.4,
+   "light": "glare",
+   "palette": "gelap",
+   "luggage": 0.32,
+   "spread": "satu-sisi",
+   "passengers": 24,
+   "truth": 12,
+   "measured": 0,
+   "err": -12,
+   "abs": 12,
+   "confidence": 0.43,
+   "saturated": false,
+   "usable": false,
+   "satOk": false,
+   "raw": {
+    "coverage": 0,
+    "camCoverage": [
+     0.30406932072007903,
+     0.335059736765024,
+     0.26696356235995794,
+     0.268693417919167
+    ],
+    "camReadable": [
+     0.619390179681648,
+     0.5894456875094897,
+     0.58099451493011,
+     0.6287613238106463
+    ],
+    "camConfidence": [
+     0.45072810471860303,
+     0.4163722772281238,
+     0.4068618654207983,
+     0.4616884879655779
+    ]
+   }
+  },
+  {
+   "seed": 10073,
+   "layout": "lebih-berdiri",
+   "camHeight": 2.29,
+   "tilt": -4.8,
+   "light": "night",
+   "palette": "gelap",
+   "luggage": 0.28,
+   "spread": "dekat-pintu",
+   "passengers": 25,
+   "truth": 12.5,
+   "measured": 8.5,
+   "err": -4,
+   "abs": 4,
+   "confidence": 0.95,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.034658230631455685,
+    "camCoverage": [
+     0.026938020816101808,
+     0.036025484662944335,
+     0.052295705712305074,
+     0.023618589528514956
+    ],
+    "camReadable": [
+     0.9881540994917064,
+     0.9805562203208167,
+     0.9776868014924749,
+     0.9924089889695186
+    ],
+    "camConfidence": [
+     0.951680601522867,
+     0.939999738418864,
+     0.9356024234063297,
+     0.9582456075857572
+    ]
+   }
+  },
+  {
+   "seed": 10074,
+   "layout": "kursi-roda",
+   "camHeight": 2.47,
+   "tilt": 3.9,
+   "light": "day",
+   "palette": "beragam",
+   "luggage": 0.01,
+   "spread": "satu-sisi",
+   "passengers": 33,
+   "truth": 16.5,
+   "measured": 19.8,
+   "err": 3.3,
+   "abs": 3.3,
+   "confidence": 0.97,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.10887227151270121,
+    "camCoverage": [
+     0.09049443077515203,
+     0.23366274023918107,
+     0.07973885775779826,
+     0.031593057276313175
+    ],
+    "camReadable": [
+     0.9999999999669777,
+     0.9999999999916523,
+     0.9999999999916523,
+     0.9999999999669777
+    ],
+    "camConfidence": [
+     0.9699999999487494,
+     0.9699999999870444,
+     0.9699999999870444,
+     0.9699999999487494
+    ]
+   }
+  },
+  {
+   "seed": 10075,
+   "layout": "lebih-berdiri",
+   "camHeight": 2.13,
+   "tilt": 4.1,
+   "light": "day",
+   "palette": "terang",
+   "luggage": 0.21,
+   "spread": "merata",
+   "passengers": 224,
+   "truth": 112,
+   "measured": 51.4,
+   "err": -60.6,
+   "abs": 60.6,
+   "confidence": 0.95,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.641754193079635,
+    "camCoverage": [
+     0.6585591431580502,
+     0.5887416872975438,
+     0.6474739128193662,
+     0.6725441063999219
+    ],
+    "camReadable": [
+     0.9897022960475984,
+     0.9910615648655111,
+     0.9800730446240026,
+     0.98412151425541
+    ],
+    "camConfidence": [
+     0.9540674049867921,
+     0.9561647925464007,
+     0.9392587420350224,
+     0.9454742300560193
+    ]
+   }
+  },
+  {
+   "seed": 10076,
+   "layout": "standar",
+   "camHeight": 2.48,
+   "tilt": -3.6,
+   "light": "night",
+   "palette": "terang",
+   "luggage": 0.39,
+   "spread": "dekat-pintu",
+   "passengers": 112,
+   "truth": 56,
+   "measured": 41,
+   "err": -15,
+   "abs": 15,
+   "confidence": 0.95,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.47341070028356774,
+    "camCoverage": [
+     0.501848689871507,
+     0.38327729635261876,
+     0.509543060440367,
+     0.4991176254911393
+    ],
+    "camReadable": [
+     0.9966804793891607,
+     0.9861179291987496,
+     0.982916481778756,
+     0.9734141292633508
+    ],
+    "camConfidence": [
+     0.9648532368328894,
+     0.9485449196635747,
+     0.9436225748775615,
+     0.9290689962131595
+    ]
+   }
+  },
+  {
+   "seed": 10077,
+   "layout": "standar",
+   "camHeight": 2.38,
+   "tilt": -2.1,
+   "light": "night",
+   "palette": "beragam",
+   "luggage": 0.37,
+   "spread": "satu-sisi",
+   "passengers": 233,
+   "truth": 116.5,
+   "measured": 81.2,
+   "err": -35.3,
+   "abs": 35.3,
+   "confidence": 0.75,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.8166630540831069,
+    "camCoverage": [
+     0.8941034730940809,
+     0.9287155902325899,
+     0.736181507741168,
+     0.7082120123472533
+    ],
+    "camReadable": [
+     0.9562384120009911,
+     0.9541890278176747,
+     0.9577601216692789,
+     0.9579325984638535
+    ],
+    "camConfidence": [
+     0.7225541021097367,
+     0.71045381764494,
+     0.7692573916640045,
+     0.8124426944725656
+    ]
+   }
+  },
+  {
+   "seed": 10078,
+   "layout": "lebih-berdiri",
+   "camHeight": 2.43,
+   "tilt": -3.6,
+   "light": "night",
+   "palette": "gelap",
+   "luggage": 0.01,
+   "spread": "dekat-pintu",
+   "passengers": 214,
+   "truth": 107,
+   "measured": 0,
+   "err": -107,
+   "abs": 107,
+   "confidence": 0.39,
+   "saturated": false,
+   "usable": false,
+   "satOk": false,
+   "raw": {
+    "coverage": 0,
+    "camCoverage": [
+     0.8776908493285722,
+     0.9056802565340555,
+     0.9057970722604318,
+     0.8186348335917042
+    ],
+    "camReadable": [
+     0.7375209314405882,
+     0.7329939825221484,
+     0.7412375980057124,
+     0.7394537936753514
+    ],
+    "camConfidence": [
+     0.3913182722935036,
+     0.3717067178344545,
+     0.38229555508749635,
+     0.4209695670905303
+    ]
+   }
+  },
+  {
+   "seed": 10079,
+   "layout": "kursi-roda",
+   "camHeight": 2.26,
+   "tilt": -2.8,
+   "light": "night",
+   "palette": "beragam",
+   "luggage": 0.24,
+   "spread": "dekat-pintu",
+   "passengers": 91,
+   "truth": 45.5,
+   "measured": 38.5,
+   "err": -7,
+   "abs": 7,
+   "confidence": 0.94,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.4155245291829022,
+    "camCoverage": [
+     0.2762360525524466,
+     0.5295593112028576,
+     0.426911042060643,
+     0.42696978265845864
+    ],
+    "camReadable": [
+     0.9716381010551252,
+     0.9901310986870847,
+     0.9791127073993159,
+     0.9855550595401701
+    ],
+    "camConfidence": [
+     0.9263582907873766,
+     0.9547288722509628,
+     0.9377866232757621,
+     0.9476787908453469
+    ]
+   }
+  },
+  {
+   "seed": 10080,
+   "layout": "kursi-roda",
+   "camHeight": 2.4,
+   "tilt": -1.5,
+   "light": "day",
+   "palette": "terang",
+   "luggage": 0.22,
+   "spread": "dekat-pintu",
+   "passengers": 71,
+   "truth": 35.5,
+   "measured": 26.3,
+   "err": -9.2,
+   "abs": 9.2,
+   "confidence": 0.97,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.1927516768830214,
+    "camCoverage": [
+     0.10344359723976923,
+     0.27356814934571155,
+     0.06497561682956574,
+     0.3301083977109896
+    ],
+    "camReadable": [
+     0.9999999999669777,
+     0.9989826971516448,
+     0.9991646138453951,
+     0.9918927802439108
+    ],
+    "camConfidence": [
+     0.9699999999487494,
+     0.9684216278965422,
+     0.9687038056525406,
+     0.957448230609806
+    ]
+   }
+  },
+  {
+   "seed": 10081,
+   "layout": "kursi-roda",
+   "camHeight": 2.34,
+   "tilt": -1.1,
+   "light": "day",
+   "palette": "terang",
+   "luggage": 0.16,
+   "spread": "dekat-pintu",
+   "passengers": 35,
+   "truth": 17.5,
+   "measured": 12.6,
+   "err": -4.9,
+   "abs": 4.9,
+   "confidence": 0.97,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.06935709769191144,
+    "camCoverage": [
+     0.025250082894493334,
+     0.18971728312170097,
+     0.02805621623189633,
+     0.034589502985671323
+    ],
+    "camReadable": [
+     0.9990140603904994,
+     0.9981041793867311,
+     0.9999999999916523,
+     0.9999999999669777
+    ],
+    "camConfidence": [
+     0.9684702743845847,
+     0.967059360261118,
+     0.9699999999870444,
+     0.9699999999487494
+    ]
+   }
+  },
+  {
+   "seed": 10082,
+   "layout": "standar",
+   "camHeight": 2.44,
+   "tilt": -4.6,
+   "light": "day",
+   "palette": "beragam",
+   "luggage": 0.1,
+   "spread": "satu-sisi",
+   "passengers": 195,
+   "truth": 97.5,
+   "measured": 58.6,
+   "err": -38.9,
+   "abs": 38.9,
+   "confidence": 0.97,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.665029394821559,
+    "camCoverage": [
+     0.8891678321129152,
+     0.8323443925939319,
+     0.5545390452813568,
+     0.38501512817533357
+    ],
+    "camReadable": [
+     0.9988557616785498,
+     0.9958619902134882,
+     0.9999999999916523,
+     0.9999999999669777
+    ],
+    "camConfidence": [
+     0.9682247518195407,
+     0.9635857857434331,
+     0.9699999999870444,
+     0.9699999999487494
+    ]
+   }
+  },
+  {
+   "seed": 10083,
+   "layout": "lebih-berdiri",
+   "camHeight": 2.26,
+   "tilt": -2.6,
+   "light": "day",
+   "palette": "terang",
+   "luggage": 0.24,
+   "spread": "satu-sisi",
+   "passengers": 63,
+   "truth": 31.5,
+   "measured": 22.7,
+   "err": -8.8,
+   "abs": 8.8,
+   "confidence": 0.96,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.15041586143015517,
+    "camCoverage": [
+     0.24127782035157763,
+     0.20960869768252804,
+     0.02262883099398392,
+     0.12930672181036265
+    ],
+    "camReadable": [
+     0.9910675962725864,
+     0.9939990687305107,
+     0.9999999999916523,
+     0.9996114136437613
+    ],
+    "camConfidence": [
+     0.9561741030148172,
+     0.9607033349171284,
+     0.9699999999870444,
+     0.9693969842840608
+    ]
+   }
+  },
+  {
+   "seed": 10084,
+   "layout": "standar",
+   "camHeight": 2.41,
+   "tilt": -1.1,
+   "light": "day",
+   "palette": "terang",
+   "luggage": 0.34,
+   "spread": "satu-sisi",
+   "passengers": 219,
+   "truth": 109.5,
+   "measured": 49,
+   "err": -60.5,
+   "abs": 60.5,
+   "confidence": 0.96,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.5860484434578679,
+    "camCoverage": [
+     0.7745619407045579,
+     0.7103415768313851,
+     0.4532799736871453,
+     0.4088398907530277
+    ],
+    "camReadable": [
+     0.9862553146244081,
+     0.9873922291189011,
+     0.9938803128724522,
+     0.9970881291650154
+    ],
+    "camConfidence": [
+     0.9487563697390858,
+     0.9505068744189271,
+     0.9605196968221059,
+     0.9654847258169699
+    ]
+   }
+  },
+  {
+   "seed": 10085,
+   "layout": "lebih-berdiri",
+   "camHeight": 2.19,
+   "tilt": -2.4,
+   "light": "glare",
+   "palette": "terang",
+   "luggage": 0.02,
+   "spread": "satu-sisi",
+   "passengers": 229,
+   "truth": 114.5,
+   "measured": 0,
+   "err": -114.5,
+   "abs": 114.5,
+   "confidence": 0.36,
+   "saturated": false,
+   "usable": false,
+   "satOk": false,
+   "raw": {
+    "coverage": 0,
+    "camCoverage": [
+     0.7521481182878086,
+     0.7709963323810267,
+     0.5583726519582094,
+     0.6351992346339799
+    ],
+    "camReadable": [
+     0.5335687217065423,
+     0.49811399295156866,
+     0.5345972048240717,
+     0.5969690729126992
+    ],
+    "camConfidence": [
+     0.35503920704343406,
+     0.3180517002187397,
+     0.3561348122886234,
+     0.424907763257469
+    ]
+   }
+  },
+  {
+   "seed": 10086,
+   "layout": "lebih-berdiri",
+   "camHeight": 2.26,
+   "tilt": -2.8,
+   "light": "glare",
+   "palette": "terang",
+   "luggage": 0.12,
+   "spread": "merata",
+   "passengers": 49,
+   "truth": 24.5,
+   "measured": 0,
+   "err": -24.5,
+   "abs": 24.5,
+   "confidence": 0.42,
+   "saturated": false,
+   "usable": false,
+   "satOk": false,
+   "raw": {
+    "coverage": 0,
+    "camCoverage": [
+     0.2655375695865603,
+     0.2951059940445011,
+     0.3890194090048691,
+     0.3914058769480813
+    ],
+    "camReadable": [
+     0.5955797467228378,
+     0.5800356869528868,
+     0.569621758399031,
+     0.627420335736907
+    ],
+    "camConfidence": [
+     0.4233266476756187,
+     0.40578807255151494,
+     0.3941942149583344,
+     0.4601140335757
+    ]
+   }
+  },
+  {
+   "seed": 10087,
+   "layout": "standar",
+   "camHeight": 2.19,
+   "tilt": -1.6,
+   "light": "day",
+   "palette": "beragam",
+   "luggage": 0.29,
+   "spread": "satu-sisi",
+   "passengers": 42,
+   "truth": 21,
+   "measured": 17.5,
+   "err": -3.5,
+   "abs": 3.5,
+   "confidence": 0.97,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.07366507417157941,
+    "camCoverage": [
+     0.08058540104804837,
+     0.09774123952147017,
+     0.04357488044801305,
+     0.07275877566893443
+    ],
+    "camReadable": [
+     0.9999999999669777,
+     0.9999999999916523,
+     0.9999999999916523,
+     0.9999999999669777
+    ],
+    "camConfidence": [
+     0.9699999999487494,
+     0.9699999999870444,
+     0.9699999999870444,
+     0.9699999999487494
+    ]
+   }
+  },
+  {
+   "seed": 10088,
+   "layout": "standar",
+   "camHeight": 2.49,
+   "tilt": 2.7,
+   "light": "glare",
+   "palette": "gelap",
+   "luggage": 0.02,
+   "spread": "dekat-pintu",
+   "passengers": 33,
+   "truth": 16.5,
+   "measured": 0,
+   "err": -16.5,
+   "abs": 16.5,
+   "confidence": 0.44,
+   "saturated": false,
+   "usable": false,
+   "satOk": false,
+   "raw": {
+    "coverage": 0,
+    "camCoverage": [
+     0.33863147726956183,
+     0.3781972488803372,
+     0.2868130409590054,
+     0.33915489004224997
+    ],
+    "camReadable": [
+     0.624110369900816,
+     0.5975956171326846,
+     0.5829816920280689,
+     0.6351692191671999
+    ],
+    "camConfidence": [
+     0.4562364424321358,
+     0.4256215216809239,
+     0.4090906941852373,
+     0.46923980335030896
+    ]
+   }
+  },
+  {
+   "seed": 10089,
+   "layout": "kursi-roda",
+   "camHeight": 2.15,
+   "tilt": 4.1,
+   "light": "glare",
+   "palette": "gelap",
+   "luggage": 0.3,
+   "spread": "satu-sisi",
+   "passengers": 229,
+   "truth": 114.5,
+   "measured": 72.9,
+   "err": -41.6,
+   "abs": 41.6,
+   "confidence": 0.72,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.8265879411901511,
+    "camCoverage": [
+     0.9015763384367893,
+     0.8102532711998864,
+     0.8055901582906785,
+     0.7820777231717705
+    ],
+    "camReadable": [
+     0.883204082190711,
+     0.8843502286486641,
+     0.6964970433440019,
+     0.8348553966365885
+    ],
+    "camConfidence": [
+     0.7951873133818855,
+     0.7968390374191406,
+     0.5438042253609001,
+     0.7266909446335043
+    ]
+   }
+  },
+  {
+   "seed": 10090,
+   "layout": "kursi-roda",
+   "camHeight": 2.14,
+   "tilt": 2.9,
+   "light": "day",
+   "palette": "beragam",
+   "luggage": 0.32,
+   "spread": "satu-sisi",
+   "passengers": 23,
+   "truth": 11.5,
+   "measured": 12.8,
+   "err": 1.3,
+   "abs": 1.3,
+   "confidence": 0.97,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.06772358035943431,
+    "camCoverage": [
+     0.05506989661364242,
+     0.17594272046584863,
+     0.030417043795325723,
+     0.009464660561170677
+    ],
+    "camReadable": [
+     0.9999999999669777,
+     0.9999999999916523,
+     0.9999999999916523,
+     0.9999999999669777
+    ],
+    "camConfidence": [
+     0.9699999999487494,
+     0.9699999999870444,
+     0.9699999999870444,
+     0.9699999999487494
+    ]
+   }
+  },
+  {
+   "seed": 10091,
+   "layout": "kursi-roda",
+   "camHeight": 2.16,
+   "tilt": -4.8,
+   "light": "night",
+   "palette": "gelap",
+   "luggage": 0.15,
+   "spread": "satu-sisi",
+   "passengers": 97,
+   "truth": 48.5,
+   "measured": 29.7,
+   "err": -18.8,
+   "abs": 18.8,
+   "confidence": 0.82,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.2579022934572397,
+    "camCoverage": [
+     0.43232980526343817,
+     0.4371825034544591,
+     0.09998424190317429,
+     0.09535003117524468
+    ],
+    "camReadable": [
+     0.8440190612130845,
+     0.8691867863069459,
+     0.9489138547595583,
+     0.9424507856941781
+    ],
+    "camConfidence": [
+     0.7394951702834109,
+     0.7750910442783441,
+     0.8919378512845713,
+     0.8822377231113551
+    ]
+   }
+  },
+  {
+   "seed": 10092,
+   "layout": "kursi-roda",
+   "camHeight": 2.31,
+   "tilt": 0,
+   "light": "night",
+   "palette": "terang",
+   "luggage": 0.17,
+   "spread": "satu-sisi",
+   "passengers": 156,
+   "truth": 78,
+   "measured": 41.3,
+   "err": -36.7,
+   "abs": 36.7,
+   "confidence": 0.95,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.43181202849514605,
+    "camCoverage": [
+     0.7114340070124822,
+     0.6998651785753776,
+     0.19219754170080122,
+     0.1377510260318706
+    ],
+    "camReadable": [
+     0.9701402121185375,
+     0.9789213953111743,
+     0.9999999999916523,
+     0.9999999999669777
+    ],
+    "camConfidence": [
+     0.9240744116883284,
+     0.9374934608664087,
+     0.9699999999870444,
+     0.9699999999487494
+    ]
+   }
+  },
+  {
+   "seed": 10093,
+   "layout": "lebih-berdiri",
+   "camHeight": 2.2,
+   "tilt": 1.6,
+   "light": "glare",
+   "palette": "gelap",
+   "luggage": 0.29,
+   "spread": "merata",
+   "passengers": 78,
+   "truth": 39,
+   "measured": 50.3,
+   "err": 11.3,
+   "abs": 11.3,
+   "confidence": 0.58,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.624921543536064,
+    "camCoverage": [
+     0.5845032275205068,
+     0.7256443127336012,
+     0.6121579878959028,
+     0.5837681208488567
+    ],
+    "camReadable": [
+     0.6656487304659858,
+     0.700498901570857,
+     0.6861868244312158,
+     0.8478907087452245
+    ],
+    "camConfidence": [
+     0.5057826262488071,
+     0.5488120874819554,
+     0.5309816760558278,
+     0.7449301228802567
+    ]
+   }
+  },
+  {
+   "seed": 10094,
+   "layout": "lebih-berdiri",
+   "camHeight": 2.43,
+   "tilt": -0.3,
+   "light": "glare",
+   "palette": "terang",
+   "luggage": 0.38,
+   "spread": "merata",
+   "passengers": 235,
+   "truth": 117.5,
+   "measured": 0,
+   "err": -117.5,
+   "abs": 117.5,
+   "confidence": 0.39,
+   "saturated": false,
+   "usable": false,
+   "satOk": false,
+   "raw": {
+    "coverage": 0,
+    "camCoverage": [
+     0.8281216198399954,
+     0.8147310285173274,
+     0.804258574980932,
+     0.8021290669727998
+    ],
+    "camReadable": [
+     0.5717951012250265,
+     0.5469224843655616,
+     0.5734081163012555,
+     0.5611662870476072
+    ],
+    "camConfidence": [
+     0.3966033906045223,
+     0.36936265126153905,
+     0.3983949930532978,
+     0.384873713135204
+    ]
+   }
+  },
+  {
+   "seed": 10095,
+   "layout": "standar",
+   "camHeight": 2.19,
+   "tilt": 1.3,
+   "light": "glare",
+   "palette": "beragam",
+   "luggage": 0.04,
+   "spread": "satu-sisi",
+   "passengers": 94,
+   "truth": 47,
+   "measured": 0,
+   "err": -47,
+   "abs": 47,
+   "confidence": 0.46,
+   "saturated": false,
+   "usable": false,
+   "satOk": false,
+   "raw": {
+    "coverage": 0,
+    "camCoverage": [
+     0.44535594245730076,
+     0.8939432353454886,
+     0.32724204859327044,
+     0.4027998568727136
+    ],
+    "camReadable": [
+     0.648291153362565,
+     0.6259135798588233,
+     0.5952131402924903,
+     0.6482167534092121
+    ],
+    "camConfidence": [
+     0.48484607771262933,
+     0.4583473585734436,
+     0.42290980177463255,
+     0.48475705281467785
+    ]
+   }
+  },
+  {
+   "seed": 10096,
+   "layout": "lebih-berdiri",
+   "camHeight": 2.41,
+   "tilt": 3.5,
+   "light": "night",
+   "palette": "terang",
+   "luggage": 0.16,
+   "spread": "merata",
+   "passengers": 40,
+   "truth": 20,
+   "measured": 24.6,
+   "err": 4.6,
+   "abs": 4.6,
+   "confidence": 0.97,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.13858247943378355,
+    "camCoverage": [
+     0.15069756784187538,
+     0.12877030346810295,
+     0.12041244896256101,
+     0.15457002858940014
+    ],
+    "camReadable": [
+     0.9962201880772139,
+     0.9998812948204148,
+     0.9984443011122864,
+     0.9934905455185371
+    ],
+    "camConfidence": [
+     0.9641403872697656,
+     0.9698157761221198,
+     0.9675866824048014,
+     0.9599170726748302
+    ]
+   }
+  },
+  {
+   "seed": 10097,
+   "layout": "standar",
+   "camHeight": 2.24,
+   "tilt": -2.9,
+   "light": "night",
+   "palette": "terang",
+   "luggage": 0.31,
+   "spread": "satu-sisi",
+   "passengers": 50,
+   "truth": 25,
+   "measured": 14.2,
+   "err": -10.8,
+   "abs": 10.8,
+   "confidence": 0.97,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.05740519634732619,
+    "camCoverage": [
+     0.05702499556457772,
+     0.05813093408814639,
+     0.06592695196118803,
+     0.04853790377516443
+    ],
+    "camReadable": [
+     0.9999999999669777,
+     0.9999999999916523,
+     0.9999999999916523,
+     0.9999999999669777
+    ],
+    "camConfidence": [
+     0.9699999999487494,
+     0.9699999999870444,
+     0.9699999999870444,
+     0.9699999999487494
+    ]
+   }
+  },
+  {
+   "seed": 10098,
+   "layout": "lebih-berdiri",
+   "camHeight": 2.3,
+   "tilt": -2.6,
+   "light": "night",
+   "palette": "beragam",
+   "luggage": 0.2,
+   "spread": "merata",
+   "passengers": 21,
+   "truth": 10.5,
+   "measured": 9.3,
+   "err": -1.2,
+   "abs": 1.2,
+   "confidence": 0.97,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.03741358800364267,
+    "camCoverage": [
+     0.0453999986962051,
+     0.02371191038631164,
+     0.033137738727407225,
+     0.04730309751971572
+    ],
+    "camReadable": [
+     0.9984672080548187,
+     0.9911743353087404,
+     0.9990426262524805,
+     0.998870337575984
+    ],
+    "camConfidence": [
+     0.9676222010292165,
+     0.9563388778900964,
+     0.9685145827507706,
+     0.968247358176934
+    ]
+   }
+  },
+  {
+   "seed": 10099,
+   "layout": "lebih-berdiri",
+   "camHeight": 2.14,
+   "tilt": -3.4,
+   "light": "day",
+   "palette": "gelap",
+   "luggage": 0.14,
+   "spread": "dekat-pintu",
+   "passengers": 157,
+   "truth": 78.5,
+   "measured": 98,
+   "err": 19.5,
+   "abs": 19.5,
+   "confidence": 0.76,
+   "saturated": true,
+   "usable": true,
+   "satOk": true,
+   "raw": {
+    "coverage": 0.8968649389691791,
+    "camCoverage": [
+     0.9636867999379192,
+     0.8833191359513478,
+     0.9244784764722012,
+     0.8160713204942547
+    ],
+    "camReadable": [
+     0.995779029857029,
+     0.997673569061519,
+     0.9974847908999279,
+     0.9972272990014004
+    ],
+    "camConfidence": [
+     0.6875611797717367,
+     0.7635397408979543,
+     0.7145903936869626,
+     0.8651655270103686
+    ]
+   }
+  },
+  {
+   "seed": 10100,
+   "layout": "standar",
+   "camHeight": 2.39,
+   "tilt": -3.1,
+   "light": "glare",
+   "palette": "gelap",
+   "luggage": 0.12,
+   "spread": "merata",
+   "passengers": 64,
+   "truth": 32,
+   "measured": 0,
+   "err": -32,
+   "abs": 32,
+   "confidence": 0.45,
+   "saturated": false,
+   "usable": false,
+   "satOk": false,
+   "raw": {
+    "coverage": 0,
+    "camCoverage": [
+     0.5061910703534215,
+     0.3915648383705786,
+     0.3705567940355386,
+     0.3792759379696571
+    ],
+    "camReadable": [
+     0.6416619775219015,
+     0.6048484268447933,
+     0.581751838114002,
+     0.6355630206391156
+    ],
+    "camConfidence": [
+     0.47693788656112585,
+     0.43391655808026836,
+     0.4077107447450885,
+     0.4697053717360929
+    ]
+   }
+  },
+  {
+   "seed": 10101,
+   "layout": "kursi-roda",
+   "camHeight": 2.22,
+   "tilt": 2.3,
+   "light": "day",
+   "palette": "beragam",
+   "luggage": 0.32,
+   "spread": "merata",
+   "passengers": 65,
+   "truth": 32.5,
+   "measured": 28.3,
+   "err": -4.2,
+   "abs": 4.2,
+   "confidence": 0.97,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.19740275737870863,
+    "camCoverage": [
+     0.16045019103118552,
+     0.2881556236589808,
+     0.22790943344912798,
+     0.11309578137254812
+    ],
+    "camReadable": [
+     0.9999999999669777,
+     0.9999999999916523,
+     0.9999999999916523,
+     0.9999999999669777
+    ],
+    "camConfidence": [
+     0.9699999999487494,
+     0.9699999999870444,
+     0.9699999999870444,
+     0.9699999999487494
+    ]
+   }
+  },
+  {
+   "seed": 10102,
+   "layout": "lebih-berdiri",
+   "camHeight": 2.36,
+   "tilt": -1,
+   "light": "glare",
+   "palette": "terang",
+   "luggage": 0.21,
+   "spread": "merata",
+   "passengers": 221,
+   "truth": 110.5,
+   "measured": 0,
+   "err": -110.5,
+   "abs": 110.5,
+   "confidence": 0.37,
+   "saturated": false,
+   "usable": false,
+   "satOk": false,
+   "raw": {
+    "coverage": 0,
+    "camCoverage": [
+     0.7323941663787301,
+     0.7656938434606101,
+     0.8123597060621031,
+     0.7744966618968575
+    ],
+    "camReadable": [
+     0.5953148931922337,
+     0.47272650875493893,
+     0.5573877035885298,
+     0.5600622032601299
+    ],
+    "camConfidence": [
+     0.4230254833754166,
+     0.29251467905181966,
+     0.38073565382245084,
+     0.3836628579381464
+    ]
+   }
+  },
+  {
+   "seed": 10103,
+   "layout": "kursi-roda",
+   "camHeight": 2.31,
+   "tilt": 1.4,
+   "light": "glare",
+   "palette": "gelap",
+   "luggage": 0.33,
+   "spread": "dekat-pintu",
+   "passengers": 202,
+   "truth": 101,
+   "measured": 76.4,
+   "err": -24.6,
+   "abs": 24.6,
+   "confidence": 0.76,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.8585678355995817,
+    "camCoverage": [
+     0.8558239982775584,
+     0.8037951253465592,
+     0.8751257011494387,
+     0.8991719006718558
+    ],
+    "camReadable": [
+     0.8883620386273995,
+     0.8512704856753059,
+     0.8321724008170409,
+     0.8689995394811237
+    ],
+    "camConfidence": [
+     0.8026306157543182,
+     0.749686786460767,
+     0.7229579327235139,
+     0.7748238999359532
+    ]
+   }
+  },
+  {
+   "seed": 10104,
+   "layout": "kursi-roda",
+   "camHeight": 2.43,
+   "tilt": -2.2,
+   "light": "glare",
+   "palette": "gelap",
+   "luggage": 0.33,
+   "spread": "dekat-pintu",
+   "passengers": 199,
+   "truth": 99.5,
+   "measured": 78,
+   "err": -21.5,
+   "abs": 21.5,
+   "confidence": 0.77,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.8588130537954807,
+    "camCoverage": [
+     0.8765237141129495,
+     0.7823017706387858,
+     0.8775279343680122,
+     0.8978090761739902
+    ],
+    "camReadable": [
+     0.871907350444338,
+     0.8579436385586429,
+     0.8527708263984513,
+     0.8780590298693038
+    ],
+    "camConfidence": [
+     0.7789763571581341,
+     0.7591118093428916,
+     0.7518019876160716,
+     0.7877885709209678
+    ]
+   }
+  },
+  {
+   "seed": 10105,
+   "layout": "standar",
+   "camHeight": 2.22,
+   "tilt": 3,
+   "light": "day",
+   "palette": "terang",
+   "luggage": 0.11,
+   "spread": "satu-sisi",
+   "passengers": 63,
+   "truth": 31.5,
+   "measured": 15.3,
+   "err": -16.2,
+   "abs": 16.2,
+   "confidence": 0.97,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.06319624901357365,
+    "camCoverage": [
+     0.05845458786745289,
+     0.08867266732079648,
+     0.052124972148136675,
+     0.0535296488594235
+    ],
+    "camReadable": [
+     0.9993420326358341,
+     0.9999999999916523,
+     0.9999999999916523,
+     0.9999999999669777
+    ],
+    "camConfidence": [
+     0.9689790362365438,
+     0.9699999999870444,
+     0.9699999999870444,
+     0.9699999999487494
+    ]
+   }
+  },
+  {
+   "seed": 10106,
+   "layout": "kursi-roda",
+   "camHeight": 2.24,
+   "tilt": -2.3,
+   "light": "day",
+   "palette": "terang",
+   "luggage": 0.08,
+   "spread": "dekat-pintu",
+   "passengers": 198,
+   "truth": 99,
+   "measured": 49,
+   "err": -50,
+   "abs": 50,
+   "confidence": 0.96,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.6106146455347123,
+    "camCoverage": [
+     0.6039648269231249,
+     0.6143979512560115,
+     0.6227729905879903,
+     0.6012994175077115
+    ],
+    "camReadable": [
+     0.9956414441370337,
+     0.9912868036206205,
+     0.9969865295735688,
+     0.9931278378914773
+    ],
+    "camConfidence": [
+     0.9632443714562171,
+     0.9565125086658943,
+     0.9653273237142808,
+     0.9593564133147607
+    ]
+   }
+  },
+  {
+   "seed": 10107,
+   "layout": "lebih-berdiri",
+   "camHeight": 2.3,
+   "tilt": 3.2,
+   "light": "night",
+   "palette": "beragam",
+   "luggage": 0.39,
+   "spread": "merata",
+   "passengers": 2,
+   "truth": 1,
+   "measured": 1.1,
+   "err": 0.1,
+   "abs": 0.1,
+   "confidence": 0.97,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.004627894446411439,
+    "camCoverage": [
+     0.013216365231070653,
+     0,
+     0.0052952125546728256,
+     0
+    ],
+    "camReadable": [
+     0.9999999999669777,
+     0.9999999999916523,
+     0.9999999999916523,
+     0.9999999999669777
+    ],
+    "camConfidence": [
+     0.9699999999487494,
+     0.9699999999870444,
+     0.9699999999870444,
+     0.9699999999487494
+    ]
+   }
+  },
+  {
+   "seed": 10108,
+   "layout": "standar",
+   "camHeight": 2.11,
+   "tilt": 1.8,
+   "light": "day",
+   "palette": "gelap",
+   "luggage": 0.39,
+   "spread": "satu-sisi",
+   "passengers": 200,
+   "truth": 100,
+   "measured": 85.9,
+   "err": -14.1,
+   "abs": 14.1,
+   "confidence": 0.81,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.763516359680163,
+    "camCoverage": [
+     0.9858781565238057,
+     0.9510839296174467,
+     0.49626598093748436,
+     0.6173958484531307
+    ],
+    "camReadable": [
+     0.9978546052587899,
+     0.9985133384335133,
+     0.9886657679195915,
+     0.9920042115260448
+    ],
+    "camConfidence": [
+     0.6537022382338861,
+     0.6837506385647519,
+     0.9524691757820647,
+     0.9576203351464362
+    ]
+   }
+  },
+  {
+   "seed": 10109,
+   "layout": "lebih-berdiri",
+   "camHeight": 2.25,
+   "tilt": 0.1,
+   "light": "day",
+   "palette": "beragam",
+   "luggage": 0.34,
+   "spread": "merata",
+   "passengers": 103,
+   "truth": 51.5,
+   "measured": 43.8,
+   "err": -7.7,
+   "abs": 7.7,
+   "confidence": 0.97,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.5147693073020496,
+    "camCoverage": [
+     0.5030579335222835,
+     0.45824296356347977,
+     0.7015217306616698,
+     0.39709899837753226
+    ],
+    "camReadable": [
+     0.9999999999669777,
+     0.9999999999916523,
+     0.9954785222792776,
+     0.9999999999669777
+    ],
+    "camConfidence": [
+     0.9699999999487494,
+     0.9699999999870444,
+     0.9629921909399858,
+     0.9699999999487494
+    ]
+   }
+  },
+  {
+   "seed": 10110,
+   "layout": "lebih-berdiri",
+   "camHeight": 2.31,
+   "tilt": 1.3,
+   "light": "day",
+   "palette": "terang",
+   "luggage": 0.23,
+   "spread": "dekat-pintu",
+   "passengers": 195,
+   "truth": 97.5,
+   "measured": 57.5,
+   "err": -40,
+   "abs": 40,
+   "confidence": 0.95,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.721102502863888,
+    "camCoverage": [
+     0.7240347946710849,
+     0.7025071460048333,
+     0.7471534909240655,
+     0.7107574145618394
+    ],
+    "camReadable": [
+     0.9892823888756258,
+     0.987263068464467,
+     0.9822189060639773,
+     0.9792210825681742
+    ],
+    "camConfidence": [
+     0.9534198264127798,
+     0.9503079451286919,
+     0.9425513008989699,
+     0.9379527102361944
+    ]
+   }
+  },
+  {
+   "seed": 10111,
+   "layout": "kursi-roda",
+   "camHeight": 2.26,
+   "tilt": -2.8,
+   "light": "night",
+   "palette": "gelap",
+   "luggage": 0.15,
+   "spread": "dekat-pintu",
+   "passengers": 21,
+   "truth": 10.5,
+   "measured": 10.9,
+   "err": 0.4,
+   "abs": 0.4,
+   "confidence": 0.95,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.05514486621234541,
+    "camCoverage": [
+     0.02650547046135437,
+     0.14579969808880794,
+     0.014608158630830476,
+     0.03319831038800252
+    ],
+    "camReadable": [
+     0.9866703546875891,
+     0.9923296843805282,
+     0.9881653343787313,
+     0.9862535566497654
+    ],
+    "camConfidence": [
+     0.94939526574523,
+     0.9581230912392545,
+     0.9516979139003863,
+     0.9487536639265468
+    ]
+   }
+  },
+  {
+   "seed": 10112,
+   "layout": "kursi-roda",
+   "camHeight": 2.41,
+   "tilt": -2.7,
+   "light": "day",
+   "palette": "beragam",
+   "luggage": 0.06,
+   "spread": "dekat-pintu",
+   "passengers": 104,
+   "truth": 52,
+   "measured": 41.8,
+   "err": -10.2,
+   "abs": 10.2,
+   "confidence": 0.97,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.4788261714067967,
+    "camCoverage": [
+     0.5050714023073845,
+     0.5811197113583608,
+     0.3074435038616463,
+     0.5219987025846025
+    ],
+    "camReadable": [
+     0.9998595140661387,
+     0.9977690825607487,
+     0.9999999999916523,
+     0.9977592474745884
+    ],
+    "camConfidence": [
+     0.9697819750200395,
+     0.9665399341118753,
+     0.9699999999870444,
+     0.9665246905440639
+    ]
+   }
+  },
+  {
+   "seed": 10113,
+   "layout": "kursi-roda",
+   "camHeight": 2.21,
+   "tilt": 4.7,
+   "light": "day",
+   "palette": "gelap",
+   "luggage": 0.16,
+   "spread": "dekat-pintu",
+   "passengers": 155,
+   "truth": 77.5,
+   "measured": 75.8,
+   "err": -1.7,
+   "abs": 1.7,
+   "confidence": 0.82,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.8465012178045425,
+    "camCoverage": [
+     0.8989973956176754,
+     0.7481702516015796,
+     0.8588419818481248,
+     0.8800124624762229
+    ],
+    "camReadable": [
+     0.995586086699066,
+     0.9952639432823588,
+     0.9977174489976613,
+     0.9933443427774435
+    ],
+    "camConfidence": [
+     0.7593796682849902,
+     0.9626600900965822,
+     0.8110462438441947,
+     0.7600100334958692
+    ]
+   }
+  },
+  {
+   "seed": 10114,
+   "layout": "kursi-roda",
+   "camHeight": 2.36,
+   "tilt": -0.3,
+   "light": "glare",
+   "palette": "beragam",
+   "luggage": 0.39,
+   "spread": "merata",
+   "passengers": 92,
+   "truth": 46,
+   "measured": 47,
+   "err": 1,
+   "abs": 1,
+   "confidence": 0.54,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.5709652021438011,
+    "camCoverage": [
+     0.678314087773853,
+     0.7566760105648657,
+     0.6416311889759936,
+     0.46550054118634043
+    ],
+    "camReadable": [
+     0.7283023632063461,
+     0.6558209106943534,
+     0.651810743701437,
+     0.74131416516353
+    ],
+    "camConfidence": [
+     0.5840775112688102,
+     0.49388763145201536,
+     0.4890645203150033,
+     0.6008629315168766
+    ]
+   }
+  },
+  {
+   "seed": 10115,
+   "layout": "lebih-berdiri",
+   "camHeight": 2.48,
+   "tilt": -1,
+   "light": "night",
+   "palette": "gelap",
+   "luggage": 0.22,
+   "spread": "merata",
+   "passengers": 153,
+   "truth": 76.5,
+   "measured": 48.4,
+   "err": -28.1,
+   "abs": 28.1,
+   "confidence": 0.6,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.6007739540529039,
+    "camCoverage": [
+     0.6166298924199032,
+     0.5436983961805214,
+     0.6181810232276973,
+     0.6271123534882217
+    ],
+    "camReadable": [
+     0.7355517100610812,
+     0.8353167156868007,
+     0.8114907147187479,
+     0.831015947473241
+    ],
+    "camConfidence": [
+     0.5118702201220875,
+     0.6767154050983687,
+     0.6026426376303153,
+     0.6218420712253097
+    ]
+   }
+  },
+  {
+   "seed": 10116,
+   "layout": "kursi-roda",
+   "camHeight": 2.16,
+   "tilt": -3.2,
+   "light": "glare",
+   "palette": "beragam",
+   "luggage": 0.02,
+   "spread": "dekat-pintu",
+   "passengers": 186,
+   "truth": 93,
+   "measured": 80.6,
+   "err": -12.4,
+   "abs": 12.4,
+   "confidence": 0.63,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.8535296080699079,
+    "camCoverage": [
+     0.9135496125433596,
+     0.7980728018245695,
+     0.8847627395870585,
+     0.8464164879421061
+    ],
+    "camReadable": [
+     0.7986732320125024,
+     0.7578957879220012,
+     0.6478770992533961,
+     0.8302813655831559
+    ],
+    "camConfidence": [
+     0.6769589599333011,
+     0.6225108477597812,
+     0.4843507100589736,
+     0.7203311565791305
+    ]
+   }
+  },
+  {
+   "seed": 10117,
+   "layout": "standar",
+   "camHeight": 2.33,
+   "tilt": -2.7,
+   "light": "day",
+   "palette": "gelap",
+   "luggage": 0.15,
+   "spread": "merata",
+   "passengers": 4,
+   "truth": 2,
+   "measured": 1.6,
+   "err": -0.4,
+   "abs": 0.4,
+   "confidence": 0.97,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.006792746284159748,
+    "camCoverage": [
+     0,
+     0,
+     0.016532030191286174,
+     0.010649344938966758
+    ],
+    "camReadable": [
+     0.9999999999669777,
+     0.9999999999916523,
+     0.9989331870939709,
+     0.9999999999669777
+    ],
+    "camConfidence": [
+     0.9699999999487494,
+     0.9699999999870444,
+     0.9683448363398441,
+     0.9699999999487494
+    ]
+   }
+  },
+  {
+   "seed": 10118,
+   "layout": "standar",
+   "camHeight": 2.31,
+   "tilt": -0.6,
+   "light": "glare",
+   "palette": "terang",
+   "luggage": 0.09,
+   "spread": "satu-sisi",
+   "passengers": 105,
+   "truth": 52.5,
+   "measured": 0,
+   "err": -52.5,
+   "abs": 52.5,
+   "confidence": 0.42,
+   "saturated": false,
+   "usable": false,
+   "satOk": false,
+   "raw": {
+    "coverage": 0,
+    "camCoverage": [
+     0.47352367241398574,
+     0.477067804229693,
+     0.29434248731329404,
+     0.3485170885440379
+    ],
+    "camReadable": [
+     0.608318224820846,
+     0.5803278808904134,
+     0.5755641173081572,
+     0.6164427091774962
+    ],
+    "camConfidence": [
+     0.43790616441654023,
+     0.40611518823754683,
+     0.4007944244527135,
+     0.44730122439649694
+    ]
+   }
+  },
+  {
+   "seed": 10119,
+   "layout": "kursi-roda",
+   "camHeight": 2.33,
+   "tilt": 5,
+   "light": "day",
+   "palette": "beragam",
+   "luggage": 0.35,
+   "spread": "merata",
+   "passengers": 226,
+   "truth": 113,
+   "measured": 73.8,
+   "err": -39.2,
+   "abs": 39.2,
+   "confidence": 0.97,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.8624394846519741,
+    "camCoverage": [
+     0.8309318727217644,
+     0.8629173947693484,
+     0.8647085901255345,
+     0.8911799131470098
+    ],
+    "camReadable": [
+     0.9993599056235801,
+     0.9999999999916523,
+     0.9999999999916523,
+     0.9999999999669777
+    ],
+    "camConfidence": [
+     0.9690067643100906,
+     0.9699999999870444,
+     0.9699999999870444,
+     0.9699999999487494
+    ]
+   }
+  },
+  {
+   "seed": 10120,
+   "layout": "standar",
+   "camHeight": 2.33,
+   "tilt": -1.6,
+   "light": "day",
+   "palette": "beragam",
+   "luggage": 0.19,
+   "spread": "dekat-pintu",
+   "passengers": 180,
+   "truth": 90,
+   "measured": 67.6,
+   "err": -22.4,
+   "abs": 22.4,
+   "confidence": 0.97,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.8352821304493723,
+    "camCoverage": [
+     0.8420140461184216,
+     0.8358793269443183,
+     0.8041910203790464,
+     0.8590707101368145
+    ],
+    "camReadable": [
+     0.9968352939649507,
+     0.9995232671226979,
+     0.9999999999916523,
+     0.9997901285369514
+    ],
+    "camConfidence": [
+     0.965093041357067,
+     0.969260216400039,
+     0.9699999999870444,
+     0.9696742999977545
+    ]
+   }
+  },
+  {
+   "seed": 10121,
+   "layout": "kursi-roda",
+   "camHeight": 2.14,
+   "tilt": -0.2,
+   "light": "day",
+   "palette": "terang",
+   "luggage": 0.24,
+   "spread": "dekat-pintu",
+   "passengers": 153,
+   "truth": 76.5,
+   "measured": 49.4,
+   "err": -27.1,
+   "abs": 27.1,
+   "confidence": 0.96,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.61334768452745,
+    "camCoverage": [
+     0.5884525652926442,
+     0.5948271748687126,
+     0.5831425451308296,
+     0.6872533149354002
+    ],
+    "camReadable": [
+     0.9886821773759153,
+     0.994912354445192,
+     0.9949093475679687,
+     0.988977696124604
+    ],
+    "camConfidence": [
+     0.9524944697969608,
+     0.9621160339431267,
+     0.9621113815338523,
+     0.9529500341345941
+    ]
+   }
+  },
+  {
+   "seed": 10122,
+   "layout": "lebih-berdiri",
+   "camHeight": 2.3,
+   "tilt": 4.7,
+   "light": "night",
+   "palette": "gelap",
+   "luggage": 0.14,
+   "spread": "satu-sisi",
+   "passengers": 15,
+   "truth": 7.5,
+   "measured": 4.6,
+   "err": -2.9,
+   "abs": 2.9,
+   "confidence": 0.95,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.018897233025659467,
+    "camCoverage": [
+     0.03028664972232007,
+     0.023075602345569175,
+     0.010629570378076115,
+     0.011751154167805408
+    ],
+    "camReadable": [
+     0.985915732420789,
+     0.9826164633474767,
+     0.9952264862664719,
+     0.9944674391357222
+    ],
+    "camConfidence": [
+     0.9482337505057815,
+     0.9431617776562032,
+     0.9626021228127719,
+     0.961427727729497
+    ]
+   }
+  },
+  {
+   "seed": 10123,
+   "layout": "standar",
+   "camHeight": 2.37,
+   "tilt": 4.5,
+   "light": "night",
+   "palette": "gelap",
+   "luggage": 0.12,
+   "spread": "merata",
+   "passengers": 224,
+   "truth": 112,
+   "measured": 52.3,
+   "err": -59.7,
+   "abs": 59.7,
+   "confidence": 0.47,
+   "saturated": false,
+   "usable": false,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.6558047508660332,
+    "camCoverage": [
+     0.8237824243993074,
+     0.760254927784223,
+     0.759288582255588,
+     0.6558047508660332
+    ],
+    "camReadable": [
+     0.7492859215069388,
+     0.774841712235623,
+     0.7347258379288779,
+     0.7908787471495039
+    ],
+    "camConfidence": [
+     0.4255344746770371,
+     0.4799727178744814,
+     0.43656104903545706,
+     0.5531281676423337
+    ]
+   }
+  },
+  {
+   "seed": 10124,
+   "layout": "kursi-roda",
+   "camHeight": 2.26,
+   "tilt": 3.9,
+   "light": "night",
+   "palette": "terang",
+   "luggage": 0.2,
+   "spread": "dekat-pintu",
+   "passengers": 203,
+   "truth": 101.5,
+   "measured": 63.3,
+   "err": -38.2,
+   "abs": 38.2,
+   "confidence": 0.92,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.7856137667753578,
+    "camCoverage": [
+     0.8288536852005071,
+     0.6717553830487751,
+     0.814340513470831,
+     0.8252379276143438
+    ],
+    "camReadable": [
+     0.9882612673718121,
+     0.9537076553992561,
+     0.96436838978472,
+     0.9628496438852453
+    ],
+    "camConfidence": [
+     0.9518457464708759,
+     0.8991583138327587,
+     0.9152937161576792,
+     0.9129884698365138
+    ]
+   }
+  },
+  {
+   "seed": 10125,
+   "layout": "standar",
+   "camHeight": 2.33,
+   "tilt": 4.9,
+   "light": "night",
+   "palette": "beragam",
+   "luggage": 0.19,
+   "spread": "merata",
+   "passengers": 65,
+   "truth": 32.5,
+   "measured": 27.4,
+   "err": -5.1,
+   "abs": 5.1,
+   "confidence": 0.95,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.1751530918622169,
+    "camCoverage": [
+     0.15462820006111466,
+     0.13997568039192276,
+     0.2273972888318608,
+     0.17928511993498875
+    ],
+    "camReadable": [
+     0.990002027795592,
+     0.9928514965566033,
+     0.9803001679814325,
+     0.9754616837693697
+    ],
+    "camConfidence": [
+     0.9545297505182343,
+     0.9589293380632323,
+     0.9396070302459717,
+     0.9321978096735573
+    ]
+   }
+  },
+  {
+   "seed": 10126,
+   "layout": "lebih-berdiri",
+   "camHeight": 2.13,
+   "tilt": 4.1,
+   "light": "day",
+   "palette": "gelap",
+   "luggage": 0.02,
+   "spread": "satu-sisi",
+   "passengers": 21,
+   "truth": 10.5,
+   "measured": 6.2,
+   "err": -4.3,
+   "abs": 4.3,
+   "confidence": 0.97,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.025211217465306728,
+    "camCoverage": [
+     0.037018084656906404,
+     0.043505191901597254,
+     0.01564648932019181,
+     0.004688478821328241
+    ],
+    "camReadable": [
+     0.9994763006995774,
+     0.9996068874212671,
+     0.9999999999916523,
+     0.9999999999669777
+    ],
+    "camConfidence": [
+     0.969187346390564,
+     0.9693899612342383,
+     0.9699999999870444,
+     0.9699999999487494
+    ]
+   }
+  },
+  {
+   "seed": 10127,
+   "layout": "lebih-berdiri",
+   "camHeight": 2.41,
+   "tilt": -4.4,
+   "light": "glare",
+   "palette": "terang",
+   "luggage": 0.13,
+   "spread": "merata",
+   "passengers": 84,
+   "truth": 42,
+   "measured": 0,
+   "err": -42,
+   "abs": 42,
+   "confidence": 0.41,
+   "saturated": false,
+   "usable": false,
+   "satOk": false,
+   "raw": {
+    "coverage": 0,
+    "camCoverage": [
+     0.3993350399581683,
+     0.6044796890470848,
+     0.3989288809370424,
+     0.41154824947677204
+    ],
+    "camReadable": [
+     0.6407298842000293,
+     0.5618696466345973,
+     0.5018468336002743,
+     0.6080013621837578
+    ],
+    "camConfidence": [
+     0.47582987176798575,
+     0.3856458376041417,
+     0.32187380615647815,
+     0.4375412648302964
+    ]
+   }
+  },
+  {
+   "seed": 10128,
+   "layout": "standar",
+   "camHeight": 2.41,
+   "tilt": -4.8,
+   "light": "day",
+   "palette": "gelap",
+   "luggage": 0.2,
+   "spread": "satu-sisi",
+   "passengers": 50,
+   "truth": 25,
+   "measured": 22.3,
+   "err": -2.7,
+   "abs": 2.7,
+   "confidence": 0.97,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.10959700471467361,
+    "camCoverage": [
+     0.11501629421643311,
+     0.11949000511696113,
+     0.11078428379607687,
+     0.09308779822256562
+    ],
+    "camReadable": [
+     0.9985760707983624,
+     0.9983511113787839,
+     0.9997085211172673,
+     0.9979397729490659
+    ],
+    "camConfidence": [
+     0.9677910060970076,
+     0.967442191027305,
+     0.9695476643328839,
+     0.966804504415943
+    ]
+   }
+  },
+  {
+   "seed": 10129,
+   "layout": "lebih-berdiri",
+   "camHeight": 2.23,
+   "tilt": 2.3,
+   "light": "glare",
+   "palette": "terang",
+   "luggage": 0.07,
+   "spread": "satu-sisi",
+   "passengers": 105,
+   "truth": 52.5,
+   "measured": 0,
+   "err": -52.5,
+   "abs": 52.5,
+   "confidence": 0.4,
+   "saturated": false,
+   "usable": false,
+   "satOk": false,
+   "raw": {
+    "coverage": 0,
+    "camCoverage": [
+     0.4869467970967201,
+     0.7160779487907905,
+     0.25071535400988104,
+     0.397040403982558
+    ],
+    "camReadable": [
+     0.5689160820389395,
+     0.528168280039589,
+     0.5783812506556271,
+     0.6253500937290174
+    ],
+    "camConfidence": [
+     0.39341314890404255,
+     0.34930712073207426,
+     0.4039377703179923,
+     0.45768732466386897
+    ]
+   }
+  },
+  {
+   "seed": 10130,
+   "layout": "lebih-berdiri",
+   "camHeight": 2.17,
+   "tilt": 2.5,
+   "light": "night",
+   "palette": "terang",
+   "luggage": 0.35,
+   "spread": "dekat-pintu",
+   "passengers": 175,
+   "truth": 87.5,
+   "measured": 67.6,
+   "err": -19.9,
+   "abs": 19.9,
+   "confidence": 0.91,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.8168889688496367,
+    "camCoverage": [
+     0.8191078096375835,
+     0.8095375564685396,
+     0.8767039395465727,
+     0.7598307536649027
+    ],
+    "camReadable": [
+     0.9828664595309965,
+     0.9391509393724996,
+     0.9769307201949088,
+     0.9413512247725581
+    ],
+    "camConfidence": [
+     0.9435457400254553,
+     0.8773004858006429,
+     0.9344450345808674,
+     0.8805914034536466
+    ]
+   }
+  },
+  {
+   "seed": 10131,
+   "layout": "standar",
+   "camHeight": 2.44,
+   "tilt": -3.4,
+   "light": "day",
+   "palette": "gelap",
+   "luggage": 0.26,
+   "spread": "dekat-pintu",
+   "passengers": 73,
+   "truth": 36.5,
+   "measured": 34.2,
+   "err": -2.3,
+   "abs": 2.3,
+   "confidence": 0.97,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.3142955025650272,
+    "camCoverage": [
+     0.3098546728347477,
+     0.38042533096229797,
+     0.28395160620247556,
+     0.28296216384035344
+    ],
+    "camReadable": [
+     0.9957683147866399,
+     0.997523703657891,
+     0.9968227653225681,
+     0.9988258002300495
+    ],
+    "camConfidence": [
+     0.9634407668336888,
+     0.9661596441000225,
+     0.9650736339222562,
+     0.9681782840012993
+    ]
+   }
+  },
+  {
+   "seed": 10132,
+   "layout": "kursi-roda",
+   "camHeight": 2.39,
+   "tilt": 2.7,
+   "light": "day",
+   "palette": "gelap",
+   "luggage": 0.19,
+   "spread": "dekat-pintu",
+   "passengers": 212,
+   "truth": 106,
+   "measured": 109,
+   "err": 3,
+   "abs": 3,
+   "confidence": 0.75,
+   "saturated": true,
+   "usable": true,
+   "satOk": true,
+   "raw": {
+    "coverage": 0.9199394411364404,
+    "camCoverage": [
+     0.9258340878983041,
+     0.8507981441074464,
+     0.9470243874616846,
+     0.9561037879878463
+    ],
+    "camReadable": [
+     0.9971193237913623,
+     0.9975406174355332,
+     0.9969016089093462,
+     0.9980149652600595
+    ],
+    "camConfidence": [
+     0.7305891011041624,
+     0.8627700599769252,
+     0.7032569570784629,
+     0.6920677686861821
+    ]
+   }
+  },
+  {
+   "seed": 10133,
+   "layout": "lebih-berdiri",
+   "camHeight": 2.47,
+   "tilt": -1.5,
+   "light": "glare",
+   "palette": "beragam",
+   "luggage": 0.1,
+   "spread": "satu-sisi",
+   "passengers": 229,
+   "truth": 114.5,
+   "measured": 96.1,
+   "err": -18.4,
+   "abs": 18.4,
+   "confidence": 0.65,
+   "saturated": true,
+   "usable": true,
+   "satOk": true,
+   "raw": {
+    "coverage": 0.8825482893806216,
+    "camCoverage": [
+     0.9339989231912331,
+     0.935610646597645,
+     0.7788074363379814,
+     0.8779997907624683
+    ],
+    "camReadable": [
+     0.7881556494706884,
+     0.7755696104409642,
+     0.7525000689202155,
+     0.8001893951583243
+    ],
+    "camConfidence": [
+     0.6627518106720404,
+     0.6458995588822937,
+     0.6154350193340831,
+     0.6790163011670144
+    ]
+   }
+  },
+  {
+   "seed": 10134,
+   "layout": "kursi-roda",
+   "camHeight": 2.21,
+   "tilt": -1.5,
+   "light": "day",
+   "palette": "gelap",
+   "luggage": 0.2,
+   "spread": "dekat-pintu",
+   "passengers": 70,
+   "truth": 35,
+   "measured": 36.1,
+   "err": 1.1,
+   "abs": 1.1,
+   "confidence": 0.97,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.35245246488732473,
+    "camCoverage": [
+     0.2624891972698227,
+     0.3640584325161956,
+     0.543915217778541,
+     0.23954515081177874
+    ],
+    "camReadable": [
+     0.998123114160661,
+     0.9983374391062377,
+     0.9979280602468192,
+     0.999565968713428
+    ],
+    "camConfidence": [
+     0.9670887137574018,
+     0.9674209927473582,
+     0.9667863488458763,
+     0.9693264711595151
+    ]
+   }
+  },
+  {
+   "seed": 10135,
+   "layout": "lebih-berdiri",
+   "camHeight": 2.48,
+   "tilt": -2.3,
+   "light": "night",
+   "palette": "beragam",
+   "luggage": 0.4,
+   "spread": "satu-sisi",
+   "passengers": 26,
+   "truth": 13,
+   "measured": 14,
+   "err": 1,
+   "abs": 1,
+   "confidence": 0.96,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.062059149163067165,
+    "camCoverage": [
+     0.07611932089215852,
+     0.11387707305667626,
+     0.04846079783084606,
+     0.010292087345908838
+    ],
+    "camReadable": [
+     0.9944223599724901,
+     0.9912795787709076,
+     0.9987046793586664,
+     0.9999999999669777
+    ],
+    "camConfidence": [
+     0.9613579983183486,
+     0.9565013544465694,
+     0.9679904437091842,
+     0.9699999999487494
+    ]
+   }
+  },
+  {
+   "seed": 10136,
+   "layout": "kursi-roda",
+   "camHeight": 2.43,
+   "tilt": -1.8,
+   "light": "glare",
+   "palette": "gelap",
+   "luggage": 0.24,
+   "spread": "merata",
+   "passengers": 33,
+   "truth": 16.5,
+   "measured": 0,
+   "err": -16.5,
+   "abs": 16.5,
+   "confidence": 0.44,
+   "saturated": false,
+   "usable": false,
+   "satOk": false,
+   "raw": {
+    "coverage": 0,
+    "camCoverage": [
+     0.31855492806529684,
+     0.47903169585908706,
+     0.2945615040722732,
+     0.3437527183621022
+    ],
+    "camReadable": [
+     0.620897546390404,
+     0.6130395196852715,
+     0.5833241756292087,
+     0.6380977756900976
+    ],
+    "camConfidence": [
+     0.4524844345615292,
+     0.4433567143048212,
+     0.40947528683133855,
+     0.47270620535491886
+    ]
+   }
+  },
+  {
+   "seed": 10137,
+   "layout": "standar",
+   "camHeight": 2.28,
+   "tilt": -5,
+   "light": "day",
+   "palette": "beragam",
+   "luggage": 0.22,
+   "spread": "satu-sisi",
+   "passengers": 216,
+   "truth": 108,
+   "measured": 85,
+   "err": -23,
+   "abs": 23,
+   "confidence": 0.95,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.7673885259006744,
+    "camCoverage": [
+     0.9242235706554182,
+     0.942104122124585,
+     0.4770873960561171,
+     0.7263059012989551
+    ],
+    "camReadable": [
+     0.9991068926125772,
+     0.9998465162832597,
+     0.9999999999916523,
+     0.9999999999669777
+    ],
+    "camConfidence": [
+     0.9686142687605171,
+     0.9063550620353923,
+     0.9699999999870444,
+     0.9699999999487494
+    ]
+   }
+  },
+  {
+   "seed": 10138,
+   "layout": "lebih-berdiri",
+   "camHeight": 2.29,
+   "tilt": 4.3,
+   "light": "glare",
+   "palette": "terang",
+   "luggage": 0.01,
+   "spread": "dekat-pintu",
+   "passengers": 84,
+   "truth": 42,
+   "measured": 0,
+   "err": -42,
+   "abs": 42,
+   "confidence": 0.42,
+   "saturated": false,
+   "usable": false,
+   "satOk": false,
+   "raw": {
+    "coverage": 0,
+    "camCoverage": [
+     0.5513893500730641,
+     0.4087336128365671,
+     0.4174992109861512,
+     0.6401367984362859
+    ],
+    "camReadable": [
+     0.6179497778897329,
+     0.580612297503722,
+     0.5735379945413297,
+     0.5997068929299411
+    ],
+    "camConfidence": [
+     0.44905219441250505,
+     0.4064336920126859,
+     0.398539382656266,
+     0.42802999018006516
+    ]
+   }
+  },
+  {
+   "seed": 10139,
+   "layout": "kursi-roda",
+   "camHeight": 2.1,
+   "tilt": 4.8,
+   "light": "night",
+   "palette": "gelap",
+   "luggage": 0.25,
+   "spread": "satu-sisi",
+   "passengers": 35,
+   "truth": 17.5,
+   "measured": 11.5,
+   "err": -6,
+   "abs": 6,
+   "confidence": 0.95,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.06453714699279386,
+    "camCoverage": [
+     0.03930037193229159,
+     0.18864809508754626,
+     0.0038813126444528063,
+     0.027775469140747803
+    ],
+    "camReadable": [
+     0.9800979549874025,
+     0.9783342866433679,
+     0.9985692171244364,
+     0.9825023593250822
+    ],
+    "camConfidence": [
+     0.9392969391145137,
+     0.9365940031589508,
+     0.9677803783072644,
+     0.9429865478570374
+    ]
+   }
+  },
+  {
+   "seed": 10140,
+   "layout": "standar",
+   "camHeight": 2.31,
+   "tilt": 1.8,
+   "light": "night",
+   "palette": "beragam",
+   "luggage": 0.3,
+   "spread": "satu-sisi",
+   "passengers": 100,
+   "truth": 50,
+   "measured": 37.2,
+   "err": -12.8,
+   "abs": 12.8,
+   "confidence": 0.93,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.38356617300853457,
+    "camCoverage": [
+     0.3725733956154215,
+     0.42529788715596434,
+     0.21585833365519894,
+     0.5238114560978162
+    ],
+    "camReadable": [
+     0.9762268764023528,
+     0.9769810613388047,
+     0.983588797621593,
+     0.9619995728027092
+    ],
+    "camConfidence": [
+     0.9333680924325282,
+     0.9345220787489781,
+     0.9446554888038301,
+     0.9116991312276992
+    ]
+   }
+  },
+  {
+   "seed": 10141,
+   "layout": "kursi-roda",
+   "camHeight": 2.39,
+   "tilt": -3,
+   "light": "night",
+   "palette": "gelap",
+   "luggage": 0.02,
+   "spread": "dekat-pintu",
+   "passengers": 38,
+   "truth": 19,
+   "measured": 18,
+   "err": -1,
+   "abs": 1,
+   "confidence": 0.92,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.08942705102784883,
+    "camCoverage": [
+     0.063132106376215,
+     0.18090030621667835,
+     0.060138115118803424,
+     0.0528005608454488
+    ],
+    "camReadable": [
+     0.9635683641652724,
+     0.9770383739101518,
+     0.9676899310882596,
+     0.9745213137525821
+    ],
+    "camConfidence": [
+     0.9140791161460824,
+     0.9346097951775059,
+     0.9203429497694682,
+     0.9307603655105321
+    ]
+   }
+  },
+  {
+   "seed": 10142,
+   "layout": "lebih-berdiri",
+   "camHeight": 2.41,
+   "tilt": 2.3,
+   "light": "glare",
+   "palette": "beragam",
+   "luggage": 0.34,
+   "spread": "merata",
+   "passengers": 212,
+   "truth": 106,
+   "measured": 94,
+   "err": -12,
+   "abs": 12,
+   "confidence": 0.65,
+   "saturated": true,
+   "usable": true,
+   "satOk": true,
+   "raw": {
+    "coverage": 0.8811442002002884,
+    "camCoverage": [
+     0.7992641177372558,
+     0.925817045922148,
+     0.9439227139716537,
+     0.858459106673803
+    ],
+    "camReadable": [
+     0.796961708462142,
+     0.8093150753280968,
+     0.738165849207332,
+     0.7599735924224228
+    ],
+    "camConfidence": [
+     0.6746393406976072,
+     0.6914486651729501,
+     0.5967852114065999,
+     0.6252437179890123
+    ]
+   }
+  },
+  {
+   "seed": 10143,
+   "layout": "kursi-roda",
+   "camHeight": 2.35,
+   "tilt": 2.2,
+   "light": "glare",
+   "palette": "terang",
+   "luggage": 0.36,
+   "spread": "merata",
+   "passengers": 16,
+   "truth": 8,
+   "measured": 0,
+   "err": -8,
+   "abs": 8,
+   "confidence": 0.44,
+   "saturated": false,
+   "usable": false,
+   "satOk": false,
+   "raw": {
+    "coverage": 0,
+    "camCoverage": [
+     0.26573609767166434,
+     0.4616874960292674,
+     0.24921469128915769,
+     0.25299672605844103
+    ],
+    "camReadable": [
+     0.617015300212416,
+     0.6173106672687466,
+     0.5678833320854773,
+     0.6284805280471869
+    ],
+    "camConfidence": [
+     0.4479661803540993,
+     0.44830933801016387,
+     0.39227111448265256,
+     0.4613586386650313
+    ]
+   }
+  },
+  {
+   "seed": 10144,
+   "layout": "lebih-berdiri",
+   "camHeight": 2.22,
+   "tilt": -2.9,
+   "light": "night",
+   "palette": "gelap",
+   "luggage": 0.28,
+   "spread": "dekat-pintu",
+   "passengers": 75,
+   "truth": 37.5,
+   "measured": 37.1,
+   "err": -0.4,
+   "abs": 0.4,
+   "confidence": 0.76,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.3901081851220839,
+    "camCoverage": [
+     0.42809320487221214,
+     0.390969551101562,
+     0.3781780151967341,
+     0.36491417610934695
+    ],
+    "camReadable": [
+     0.8229900415725265,
+     0.8570783742368108,
+     0.8982820491128964,
+     0.8447601030482136
+    ],
+    "camConfidence": [
+     0.7102366226454079,
+     0.7578872373266212,
+     0.8170188713174534,
+     0.7405342770190417
+    ]
+   }
+  },
+  {
+   "seed": 10145,
+   "layout": "kursi-roda",
+   "camHeight": 2.46,
+   "tilt": 3.8,
+   "light": "day",
+   "palette": "terang",
+   "luggage": 0.12,
+   "spread": "satu-sisi",
+   "passengers": 55,
+   "truth": 27.5,
+   "measured": 20.9,
+   "err": -6.6,
+   "abs": 6.6,
+   "confidence": 0.97,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.11072839589156276,
+    "camCoverage": [
+     0.07215406003667842,
+     0.22954644466391103,
+     0.07378931345883645,
+     0.06743509406994776
+    ],
+    "camReadable": [
+     0.9999999999669777,
+     0.9998332892612757,
+     0.9999999999916523,
+     0.9998041364455217
+    ],
+    "camConfidence": [
+     0.9699999999487494,
+     0.9697412778739617,
+     0.9699999999870444,
+     0.9696960376255109
+    ]
+   }
+  },
+  {
+   "seed": 10146,
+   "layout": "standar",
+   "camHeight": 2.22,
+   "tilt": 3,
+   "light": "day",
+   "palette": "terang",
+   "luggage": 0.22,
+   "spread": "merata",
+   "passengers": 212,
+   "truth": 106,
+   "measured": 44.3,
+   "err": -61.7,
+   "abs": 61.7,
+   "confidence": 0.95,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.5310953286407266,
+    "camCoverage": [
+     0.6272514221733956,
+     0.502978223029297,
+     0.5586269019718129,
+     0.43548606499867604
+    ],
+    "camReadable": [
+     0.9904781049218666,
+     0.9862656259525339,
+     0.9924656311831347,
+     0.9918883089785603
+    ],
+    "camConfidence": [
+     0.9552642869287009,
+     0.9487722406297634,
+     0.9583331167999881,
+     0.9574413250258247
+    ]
+   }
+  },
+  {
+   "seed": 10147,
+   "layout": "kursi-roda",
+   "camHeight": 2.25,
+   "tilt": -3,
+   "light": "glare",
+   "palette": "beragam",
+   "luggage": 0.21,
+   "spread": "satu-sisi",
+   "passengers": 102,
+   "truth": 51,
+   "measured": 57.2,
+   "err": 6.2,
+   "abs": 6.2,
+   "confidence": 0.51,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.7158095059469007,
+    "camCoverage": [
+     0.6677867895306296,
+     0.762211835851317,
+     0.4826976196396928,
+     0.3745269405971502
+    ],
+    "camReadable": [
+     0.7051261603634379,
+     0.7297494265175793,
+     0.5828840426951591,
+     0.6584988527149287
+    ],
+    "camConfidence": [
+     0.554623999292729,
+     0.585935422692977,
+     0.40898106350137403,
+     0.4971183225904549
+    ]
+   }
+  },
+  {
+   "seed": 10148,
+   "layout": "kursi-roda",
+   "camHeight": 2.29,
+   "tilt": -4.1,
+   "light": "day",
+   "palette": "terang",
+   "luggage": 0.11,
+   "spread": "satu-sisi",
+   "passengers": 5,
+   "truth": 2.5,
+   "measured": 7.6,
+   "err": 5.1,
+   "abs": 5.1,
+   "confidence": 0.97,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.0449877809084434,
+    "camCoverage": [
+     0.014725374532049064,
+     0.16522574909986776,
+     0,
+     0
+    ],
+    "camReadable": [
+     0.9999999999669777,
+     0.9999999999916523,
+     0.9999999999916523,
+     0.9999999999669777
+    ],
+    "camConfidence": [
+     0.9699999999487494,
+     0.9699999999870444,
+     0.9699999999870444,
+     0.9699999999487494
+    ]
+   }
+  },
+  {
+   "seed": 10149,
+   "layout": "kursi-roda",
+   "camHeight": 2.12,
+   "tilt": 0.4,
+   "light": "day",
+   "palette": "terang",
+   "luggage": 0.12,
+   "spread": "dekat-pintu",
+   "passengers": 126,
+   "truth": 63,
+   "measured": 40.8,
+   "err": -22.2,
+   "abs": 22.2,
+   "confidence": 0.97,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.4692550729141749,
+    "camCoverage": [
+     0.5117637113831413,
+     0.5230920958460491,
+     0.4266300273029421,
+     0.41551806965326993
+    ],
+    "camReadable": [
+     0.9966309257744743,
+     0.997587953573355,
+     0.9990815918407959,
+     0.9953418980694149
+    ],
+    "camConfidence": [
+     0.9647764840466283,
+     0.9662592136636489,
+     0.9685750233063045,
+     0.9627807346370479
+    ]
+   }
+  },
+  {
+   "seed": 10150,
+   "layout": "standar",
+   "camHeight": 2.39,
+   "tilt": -4.8,
+   "light": "day",
+   "palette": "gelap",
+   "luggage": 0.17,
+   "spread": "merata",
+   "passengers": 226,
+   "truth": 113,
+   "measured": 90.6,
+   "err": -22.4,
+   "abs": 22.4,
+   "confidence": 0.78,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.8662095732090096,
+    "camCoverage": [
+     0.9160841381755838,
+     0.821736088082044,
+     0.7962563811779637,
+     0.930608092989764
+    ],
+    "camReadable": [
+     0.9929137090603172,
+     0.9934716768473425,
+     0.9943671988800851,
+     0.9972460296738909
+    ],
+    "camConfidence": [
+     0.7200976560456669,
+     0.8386777389119762,
+     0.8626474553810213,
+     0.7157165047039474
+    ]
+   }
+  },
+  {
+   "seed": 10151,
+   "layout": "kursi-roda",
+   "camHeight": 2.43,
+   "tilt": 2.5,
+   "light": "night",
+   "palette": "terang",
+   "luggage": 0.15,
+   "spread": "satu-sisi",
+   "passengers": 9,
+   "truth": 4.5,
+   "measured": 8.9,
+   "err": 4.4,
+   "abs": 4.4,
+   "confidence": 0.97,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.048295335819687465,
+    "camCoverage": [
+     0.02439002833211124,
+     0.15285277427282012,
+     0.01600255939247753,
+     0
+    ],
+    "camReadable": [
+     0.9999999999669777,
+     0.9992323700927517,
+     0.999709926575175,
+     0.9998576379900579
+    ],
+    "camConfidence": [
+     0.9699999999487494,
+     0.9688089127694808,
+     0.9695498452229776,
+     0.969779063597037
+    ]
+   }
+  },
+  {
+   "seed": 10152,
+   "layout": "kursi-roda",
+   "camHeight": 2.14,
+   "tilt": -3.3,
+   "light": "night",
+   "palette": "beragam",
+   "luggage": 0.26,
+   "spread": "merata",
+   "passengers": 225,
+   "truth": 112.5,
+   "measured": 79.6,
+   "err": -32.9,
+   "abs": 32.9,
+   "confidence": 0.75,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.8438785340502574,
+    "camCoverage": [
+     0.9436702422668432,
+     0.8424095755555443,
+     0.7809529373208733,
+     0.8071612219555003
+    ],
+    "camReadable": [
+     0.9462042808703925,
+     0.9786978913125105,
+     0.9231511985809614,
+     0.9503918695489575
+    ],
+    "camConfidence": [
+     0.6951295907568794,
+     0.8225011661425234,
+     0.730250204573538,
+     0.7714222086401321
+    ]
+   }
+  },
+  {
+   "seed": 10153,
+   "layout": "standar",
+   "camHeight": 2.18,
+   "tilt": -2.2,
+   "light": "glare",
+   "palette": "terang",
+   "luggage": 0.13,
+   "spread": "satu-sisi",
+   "passengers": 86,
+   "truth": 43,
+   "measured": 0,
+   "err": -43,
+   "abs": 43,
+   "confidence": 0.4,
+   "saturated": false,
+   "usable": false,
+   "satOk": false,
+   "raw": {
+    "coverage": 0,
+    "camCoverage": [
+     0.3715747588294197,
+     0.5233767966832823,
+     0.3082596646256318,
+     0.2853225503133507
+    ],
+    "camReadable": [
+     0.5715469493818099,
+     0.5434686078138323,
+     0.5785361469157138,
+     0.6195128652642569
+    ],
+    "camConfidence": [
+     0.3963280330918196,
+     0.3656376216182285,
+     0.40411086991723644,
+     0.4508709578093633
+    ]
+   }
+  },
+  {
+   "seed": 10154,
+   "layout": "kursi-roda",
+   "camHeight": 2.33,
+   "tilt": 5,
+   "light": "glare",
+   "palette": "gelap",
+   "luggage": 0.24,
+   "spread": "dekat-pintu",
+   "passengers": 68,
+   "truth": 34,
+   "measured": 39.7,
+   "err": 5.7,
+   "abs": 5.7,
+   "confidence": 0.5,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.45213286349879406,
+    "camCoverage": [
+     0.4856488119789354,
+     0.5319835908237696,
+     0.6448013798230188,
+     0.4198496978906754
+    ],
+    "camReadable": [
+     0.6914689169543657,
+     0.629976534653218,
+     0.6028910049002841,
+     0.7178737326315191
+    ],
+    "camConfidence": [
+     0.5375365431776933,
+     0.46311700859291005,
+     0.4316719419770474,
+     0.5707535670260084
+    ]
+   }
+  },
+  {
+   "seed": 10155,
+   "layout": "lebih-berdiri",
+   "camHeight": 2.42,
+   "tilt": -0.2,
+   "light": "day",
+   "palette": "gelap",
+   "luggage": 0.32,
+   "spread": "satu-sisi",
+   "passengers": 33,
+   "truth": 16.5,
+   "measured": 15.6,
+   "err": -0.9,
+   "abs": 0.9,
+   "confidence": 0.97,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.085508704583867,
+    "camCoverage": [
+     0.19800711519448036,
+     0.09665223717236732,
+     0.028186204088143135,
+     0.019714670868030512
+    ],
+    "camReadable": [
+     0.9954603928356663,
+     0.9986799159688725,
+     0.9999999999916523,
+     0.9999999999669777
+    ],
+    "camConfidence": [
+     0.9629641305981944,
+     0.9679520410912984,
+     0.9699999999870444,
+     0.9699999999487494
+    ]
+   }
+  },
+  {
+   "seed": 10156,
+   "layout": "standar",
+   "camHeight": 2.17,
+   "tilt": 0.9,
+   "light": "glare",
+   "palette": "terang",
+   "luggage": 0.14,
+   "spread": "merata",
+   "passengers": 106,
+   "truth": 53,
+   "measured": 0,
+   "err": -53,
+   "abs": 53,
+   "confidence": 0.4,
+   "saturated": false,
+   "usable": false,
+   "satOk": false,
+   "raw": {
+    "coverage": 0,
+    "camCoverage": [
+     0.3689971963534167,
+     0.34990301141756486,
+     0.5499246572556482,
+     0.3242713070804727
+    ],
+    "camReadable": [
+     0.5796714707379879,
+     0.5568565803026673,
+     0.5545347990119915,
+     0.5980061943465921
+    ],
+    "camConfidence": [
+     0.40538046521049736,
+     0.38015534749372587,
+     0.3776224642832222,
+     0.426089494360415
+    ]
+   }
+  },
+  {
+   "seed": 10157,
+   "layout": "kursi-roda",
+   "camHeight": 2.49,
+   "tilt": -1.7,
+   "light": "day",
+   "palette": "gelap",
+   "luggage": 0.25,
+   "spread": "satu-sisi",
+   "passengers": 20,
+   "truth": 10,
+   "measured": 13.9,
+   "err": 3.9,
+   "abs": 3.9,
+   "confidence": 0.97,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.07913552017121472,
+    "camCoverage": [
+     0.06702498563625352,
+     0.21368302386995064,
+     0.015322913738869175,
+     0.020485113026120244
+    ],
+    "camReadable": [
+     0.9978494415548856,
+     0.9999999999916523,
+     0.9999999999916523,
+     0.9999999999669777
+    ],
+    "camConfidence": [
+     0.9666644872652999,
+     0.9699999999870444,
+     0.9699999999870444,
+     0.9699999999487494
+    ]
+   }
+  },
+  {
+   "seed": 10158,
+   "layout": "lebih-berdiri",
+   "camHeight": 2.23,
+   "tilt": -1.9,
+   "light": "glare",
+   "palette": "terang",
+   "luggage": 0.08,
+   "spread": "merata",
+   "passengers": 207,
+   "truth": 103.5,
+   "measured": 0,
+   "err": -103.5,
+   "abs": 103.5,
+   "confidence": 0.37,
+   "saturated": false,
+   "usable": false,
+   "satOk": false,
+   "raw": {
+    "coverage": 0,
+    "camCoverage": [
+     0.7810875480826278,
+     0.5753100257591327,
+     0.6502791334859825,
+     0.6194376018684891
+    ],
+    "camReadable": [
+     0.5221304306657825,
+     0.5843335125616018,
+     0.47978036127860274,
+     0.6122313491468644
+    ],
+    "camConfidence": [
+     0.3429399994959761,
+     0.41060951178331223,
+     0.29952955527573083,
+     0.4424219201434006
+    ]
+   }
+  },
+  {
+   "seed": 10159,
+   "layout": "standar",
+   "camHeight": 2.24,
+   "tilt": 0.9,
+   "light": "day",
+   "palette": "terang",
+   "luggage": 0.27,
+   "spread": "satu-sisi",
+   "passengers": 108,
+   "truth": 54,
+   "measured": 33.2,
+   "err": -20.8,
+   "abs": 20.8,
+   "confidence": 0.97,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.31958547016364003,
+    "camCoverage": [
+     0.5349394500317469,
+     0.5146575789872362,
+     0.14167915806850645,
+     0.08753419883557376
+    ],
+    "camReadable": [
+     0.9987898912122881,
+     0.9975608194022548,
+     0.9984940805798875,
+     0.9999999999669777
+    ],
+    "camConfidence": [
+     0.9681225930790681,
+     0.9662171627486698,
+     0.9676638691566679,
+     0.9699999999487494
+    ]
+   }
+  },
+  {
+   "seed": 10160,
+   "layout": "kursi-roda",
+   "camHeight": 2.21,
+   "tilt": 0.7,
+   "light": "day",
+   "palette": "beragam",
+   "luggage": 0.04,
+   "spread": "merata",
+   "passengers": 163,
+   "truth": 81.5,
+   "measured": 48.5,
+   "err": -33,
+   "abs": 33,
+   "confidence": 0.97,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.597612276903617,
+    "camCoverage": [
+     0.65293843117662,
+     0.5899863364882207,
+     0.4826599862694878,
+     0.6648950735267203
+    ],
+    "camReadable": [
+     0.9994447500321303,
+     0.9999999999916523,
+     0.9999999999916523,
+     0.9999999999669777
+    ],
+    "camConfidence": [
+     0.9691383956061519,
+     0.9699999999870444,
+     0.9699999999870444,
+     0.9699999999487494
+    ]
+   }
+  },
+  {
+   "seed": 10161,
+   "layout": "lebih-berdiri",
+   "camHeight": 2.32,
+   "tilt": 0.6,
+   "light": "night",
+   "palette": "beragam",
+   "luggage": 0.09,
+   "spread": "merata",
+   "passengers": 66,
+   "truth": 33,
+   "measured": 31.3,
+   "err": -1.7,
+   "abs": 1.7,
+   "confidence": 0.94,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.2606412607822129,
+    "camCoverage": [
+     0.12550909558180975,
+     0.3006375467138929,
+     0.35017732928806955,
+     0.2688288834691994
+    ],
+    "camReadable": [
+     0.9912136491709832,
+     0.9603892055255792,
+     0.9762605482980118,
+     0.9920234843871457
+    ],
+    "camConfidence": [
+     0.9563995700544334,
+     0.9092584931762,
+     0.933419602750851,
+     0.9576501030705035
+    ]
+   }
+  },
+  {
+   "seed": 10162,
+   "layout": "kursi-roda",
+   "camHeight": 2.39,
+   "tilt": -3.3,
+   "light": "night",
+   "palette": "gelap",
+   "luggage": 0.06,
+   "spread": "merata",
+   "passengers": 121,
+   "truth": 60.5,
+   "measured": 37.9,
+   "err": -22.6,
+   "abs": 22.6,
+   "confidence": 0.73,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.40388691234241975,
+    "camCoverage": [
+     0.5159244591590847,
+     0.32702253304522405,
+     0.4466244609335674,
+     0.3425841737382074
+    ],
+    "camReadable": [
+     0.7785820518438298,
+     0.9108150543430952,
+     0.8256016877396402,
+     0.8564932451572901
+    ],
+    "camConfidence": [
+     0.611689322709793,
+     0.8353338000746207,
+     0.70886524270457,
+     0.7570595491413973
+    ]
+   }
+  },
+  {
+   "seed": 10163,
+   "layout": "lebih-berdiri",
+   "camHeight": 2.38,
+   "tilt": 4.2,
+   "light": "day",
+   "palette": "terang",
+   "luggage": 0.3,
+   "spread": "merata",
+   "passengers": 30,
+   "truth": 15,
+   "measured": 11.3,
+   "err": -3.7,
+   "abs": 3.7,
+   "confidence": 0.97,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.0454312281302119,
+    "camCoverage": [
+     0.053711067029858714,
+     0.04883679615499577,
+     0.045678302630005684,
+     0.03349874670589729
+    ],
+    "camReadable": [
+     0.9999999999669777,
+     0.9999999999916523,
+     0.9999999999916523,
+     0.9999999999669777
+    ],
+    "camConfidence": [
+     0.9699999999487494,
+     0.9699999999870444,
+     0.9699999999870444,
+     0.9699999999487494
+    ]
+   }
+  },
+  {
+   "seed": 10164,
+   "layout": "lebih-berdiri",
+   "camHeight": 2.43,
+   "tilt": -3.6,
+   "light": "night",
+   "palette": "gelap",
+   "luggage": 0.11,
+   "spread": "merata",
+   "passengers": 234,
+   "truth": 117,
+   "measured": 0,
+   "err": -117,
+   "abs": 117,
+   "confidence": 0.44,
+   "saturated": false,
+   "usable": false,
+   "satOk": false,
+   "raw": {
+    "coverage": 0,
+    "camCoverage": [
+     0.8432082965003591,
+     0.8712476878420483,
+     0.8333054459827183,
+     0.8592192377454968
+    ],
+    "camReadable": [
+     0.7760232811408889,
+     0.791485188430994,
+     0.7535945229993185,
+     0.7690722822949341
+    ],
+    "camConfidence": [
+     0.4479425430623966,
+     0.4442074346110975,
+     0.4255734346590387,
+     0.43077805387593915
+    ]
+   }
+  },
+  {
+   "seed": 10165,
+   "layout": "kursi-roda",
+   "camHeight": 2.13,
+   "tilt": -1.3,
+   "light": "glare",
+   "palette": "gelap",
+   "luggage": 0.28,
+   "spread": "satu-sisi",
+   "passengers": 170,
+   "truth": 85,
+   "measured": 65.5,
+   "err": -19.5,
+   "abs": 19.5,
+   "confidence": 0.66,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.7115694680393349,
+    "camCoverage": [
+     0.8993939961646501,
+     0.7219085791893521,
+     0.44549282801533,
+     0.48426011797557394
+    ],
+    "camReadable": [
+     0.8798817919065903,
+     0.8678902659358574,
+     0.6270999799376396,
+     0.7665175068582412
+    ],
+    "camConfidence": [
+     0.790406791466395,
+     0.7732420119494549,
+     0.45973820229159235,
+     0.6338800151683647
+    ]
+   }
+  },
+  {
+   "seed": 10166,
+   "layout": "kursi-roda",
+   "camHeight": 2.28,
+   "tilt": 0.5,
+   "light": "glare",
+   "palette": "gelap",
+   "luggage": 0.26,
+   "spread": "dekat-pintu",
+   "passengers": 60,
+   "truth": 30,
+   "measured": 0,
+   "err": -30,
+   "abs": 30,
+   "confidence": 0.45,
+   "saturated": false,
+   "usable": false,
+   "satOk": false,
+   "raw": {
+    "coverage": 0,
+    "camCoverage": [
+     0.3668792130026289,
+     0.5209343197140389,
+     0.33933646798119665,
+     0.3511941074885819
+    ],
+    "camReadable": [
+     0.6250303967771917,
+     0.6227380856188452,
+     0.5794719618564448,
+     0.6334229133418962
+    ],
+    "camConfidence": [
+     0.4573130094086332,
+     0.4546324364248102,
+     0.4051572528396541,
+     0.4671773354523585
+    ]
+   }
+  },
+  {
+   "seed": 10167,
+   "layout": "standar",
+   "camHeight": 2.13,
+   "tilt": 1.4,
+   "light": "glare",
+   "palette": "terang",
+   "luggage": 0.26,
+   "spread": "merata",
+   "passengers": 42,
+   "truth": 21,
+   "measured": 0,
+   "err": -21,
+   "abs": 21,
+   "confidence": 0.43,
+   "saturated": false,
+   "usable": false,
+   "satOk": false,
+   "raw": {
+    "coverage": 0,
+    "camCoverage": [
+     0.27483155580524843,
+     0.30252597686739424,
+     0.2695032183887601,
+     0.2677479197787306
+    ],
+    "camReadable": [
+     0.6105092069356964,
+     0.5786008283205047,
+     0.5765131757322463,
+     0.6222714442443779
+    ],
+    "camConfidence": [
+     0.4404324231499062,
+     0.4041831608828597,
+     0.40185235127045194,
+     0.45408748152078054
+    ]
+   }
+  },
+  {
+   "seed": 10168,
+   "layout": "kursi-roda",
+   "camHeight": 2.17,
+   "tilt": -4.7,
+   "light": "night",
+   "palette": "beragam",
+   "luggage": 0.22,
+   "spread": "merata",
+   "passengers": 32,
+   "truth": 16,
+   "measured": 14.9,
+   "err": -1.1,
+   "abs": 1.1,
+   "confidence": 0.96,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.07454400506806297,
+    "camCoverage": [
+     0.0514675997374804,
+     0.16538680364646016,
+     0.05746717139614474,
+     0.02443516991357909
+    ],
+    "camReadable": [
+     0.9999999999669777,
+     0.9921642736842088,
+     0.9949851603907671,
+     0.9990928285758793
+    ],
+    "camConfidence": [
+     0.9699999999487494,
+     0.9578675698983365,
+     0.9622286859652964,
+     0.9685924531662988
+    ]
+   }
+  },
+  {
+   "seed": 10169,
+   "layout": "lebih-berdiri",
+   "camHeight": 2.32,
+   "tilt": -1.9,
+   "light": "glare",
+   "palette": "beragam",
+   "luggage": 0.08,
+   "spread": "dekat-pintu",
+   "passengers": 154,
+   "truth": 77,
+   "measured": 79.2,
+   "err": 2.2,
+   "abs": 2.2,
+   "confidence": 0.66,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.8673607485027062,
+    "camCoverage": [
+     0.8896252843770744,
+     0.8266966968254055,
+     0.8511151952755824,
+     0.9003795312674269
+    ],
+    "camReadable": [
+     0.7540926650480938,
+     0.7838655124475589,
+     0.77910499800895,
+     0.840207115598895
+    ],
+    "camConfidence": [
+     0.6175203593484776,
+     0.6569891932704943,
+     0.6506168683001864,
+     0.7341586203896789
+    ]
+   }
+  },
+  {
+   "seed": 10170,
+   "layout": "lebih-berdiri",
+   "camHeight": 2.47,
+   "tilt": -1.1,
+   "light": "glare",
+   "palette": "beragam",
+   "luggage": 0.3,
+   "spread": "merata",
+   "passengers": 59,
+   "truth": 29.5,
+   "measured": 45.3,
+   "err": 15.8,
+   "abs": 15.8,
+   "confidence": 0.49,
+   "saturated": false,
+   "usable": false,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.5504570268222994,
+    "camCoverage": [
+     0.5718778256298135,
+     0.4924695077970247,
+     0.5283537383763197,
+     0.5662916026084274
+    ],
+    "camReadable": [
+     0.6858214406329497,
+     0.6280046571945097,
+     0.664645133396424,
+     0.6316162622332717
+    ],
+    "camConfidence": [
+     0.5305293651691183,
+     0.4607998375740965,
+     0.5045630705305,
+     0.4650471845967427
+    ]
+   }
+  },
+  {
+   "seed": 10171,
+   "layout": "kursi-roda",
+   "camHeight": 2.21,
+   "tilt": 0.7,
+   "light": "day",
+   "palette": "terang",
+   "luggage": 0.36,
+   "spread": "dekat-pintu",
+   "passengers": 107,
+   "truth": 53.5,
+   "measured": 39,
+   "err": -14.5,
+   "abs": 14.5,
+   "confidence": 0.96,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.427721849515771,
+    "camCoverage": [
+     0.4799775824085637,
+     0.5221071903090279,
+     0.32088998370068056,
+     0.388024545669829
+    ],
+    "camReadable": [
+     0.9893132362286463,
+     0.9989458050687995,
+     0.9961672302281539,
+     0.9965594829685412
+    ],
+    "camConfidence": [
+     0.9534673934224198,
+     0.9683644069733631,
+     0.9640583845359284,
+     0.9646658314789979
+    ]
+   }
+  },
+  {
+   "seed": 10172,
+   "layout": "kursi-roda",
+   "camHeight": 2.35,
+   "tilt": -2.6,
+   "light": "day",
+   "palette": "gelap",
+   "luggage": 0.2,
+   "spread": "dekat-pintu",
+   "passengers": 85,
+   "truth": 42.5,
+   "measured": 38.7,
+   "err": -3.8,
+   "abs": 3.8,
+   "confidence": 0.97,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.43056883123135853,
+    "camCoverage": [
+     0.4680388198039209,
+     0.4157641863279071,
+     0.45634937953044813,
+     0.3820654724202041
+    ],
+    "camReadable": [
+     0.9964875792076643,
+     0.9970685171643692,
+     0.9990415388188458,
+     0.9964871030288941
+    ],
+    "camConfidence": [
+     0.9645544697774029,
+     0.9654543413808813,
+     0.9685128960239601,
+     0.9645537323066227
+    ]
+   }
+  },
+  {
+   "seed": 10173,
+   "layout": "standar",
+   "camHeight": 2.34,
+   "tilt": 3.3,
+   "light": "glare",
+   "palette": "terang",
+   "luggage": 0.13,
+   "spread": "dekat-pintu",
+   "passengers": 118,
+   "truth": 59,
+   "measured": 0,
+   "err": -59,
+   "abs": 59,
+   "confidence": 0.39,
+   "saturated": false,
+   "usable": false,
+   "satOk": false,
+   "raw": {
+    "coverage": 0,
+    "camCoverage": [
+     0.44754866320218517,
+     0.5130445808156461,
+     0.5419944116280543,
+     0.7174066893164601
+    ],
+    "camReadable": [
+     0.5156170714915372,
+     0.4931914822016925,
+     0.5834133625960416,
+     0.6571797944013582
+    ],
+    "camConfidence": [
+     0.33612080494689933,
+     0.313037698628978,
+     0.4095754617540897,
+     0.4955260126976001
+    ]
+   }
+  },
+  {
+   "seed": 10174,
+   "layout": "standar",
+   "camHeight": 2.17,
+   "tilt": -1,
+   "light": "day",
+   "palette": "beragam",
+   "luggage": 0.04,
+   "spread": "dekat-pintu",
+   "passengers": 186,
+   "truth": 93,
+   "measured": 78.8,
+   "err": -14.2,
+   "abs": 14.2,
+   "confidence": 0.95,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.8366929371421453,
+    "camCoverage": [
+     0.8310898750003745,
+     0.9272085440935166,
+     0.830387661523974,
+     0.7582177543987579
+    ],
+    "camReadable": [
+     0.9999999999669777,
+     0.9985407328601219,
+     0.9999999999916523,
+     0.9999999999669777
+    ],
+    "camConfidence": [
+     0.9332059809800737,
+     0.9094961261217057,
+     0.9699999999870444,
+     0.9699999999487494
+    ]
+   }
+  },
+  {
+   "seed": 10175,
+   "layout": "kursi-roda",
+   "camHeight": 2.17,
+   "tilt": 0.9,
+   "light": "night",
+   "palette": "terang",
+   "luggage": 0.4,
+   "spread": "merata",
+   "passengers": 3,
+   "truth": 1.5,
+   "measured": 6.6,
+   "err": 5.1,
+   "abs": 5.1,
+   "confidence": 0.97,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.0371754236288615,
+    "camCoverage": [
+     0.005873279551798793,
+     0.14290306159244887,
+     0,
+     0
+    ],
+    "camReadable": [
+     0.9999999999669777,
+     0.9992939723915996,
+     0.9999999999916523,
+     0.9999999999669777
+    ],
+    "camConfidence": [
+     0.9699999999487494,
+     0.9689044772635687,
+     0.9699999999870444,
+     0.9699999999487494
+    ]
+   }
+  },
+  {
+   "seed": 10176,
+   "layout": "kursi-roda",
+   "camHeight": 2.19,
+   "tilt": -3.6,
+   "light": "night",
+   "palette": "beragam",
+   "luggage": 0.02,
+   "spread": "satu-sisi",
+   "passengers": 58,
+   "truth": 29,
+   "measured": 22.9,
+   "err": -6.1,
+   "abs": 6.1,
+   "confidence": 0.96,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.11992150881756289,
+    "camCoverage": [
+     0.09519553605299269,
+     0.21707631135290126,
+     0.08846940145000398,
+     0.07854128084400015
+    ],
+    "camReadable": [
+     0.9975801960521887,
+     0.9980149395184895,
+     0.9933275867450911,
+     0.9921056436648746
+    ],
+    "camConfidence": [
+     0.9662471914514105,
+     0.9669210212991847,
+     0.9596651621367979,
+     0.9577770061882281
+    ]
+   }
+  },
+  {
+   "seed": 10177,
+   "layout": "lebih-berdiri",
+   "camHeight": 2.48,
+   "tilt": -1.4,
+   "light": "night",
+   "palette": "beragam",
+   "luggage": 0.24,
+   "spread": "dekat-pintu",
+   "passengers": 152,
+   "truth": 76,
+   "measured": 60.4,
+   "err": -15.6,
+   "abs": 15.6,
+   "confidence": 0.82,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.7539816251729028,
+    "camCoverage": [
+     0.6860905467627714,
+     0.8204788243553688,
+     0.7739500067244566,
+     0.7343692030935802
+    ],
+    "camReadable": [
+     0.9448143496801619,
+     0.9648738366903484,
+     0.9553959235388632,
+     0.9735999390585157
+    ],
+    "camConfidence": [
+     0.8391760734347998,
+     0.8593562588163434,
+     0.7845690692481944,
+     0.8078621577328611
+    ]
+   }
+  },
+  {
+   "seed": 10178,
+   "layout": "standar",
+   "camHeight": 2.15,
+   "tilt": 0.6,
+   "light": "night",
+   "palette": "terang",
+   "luggage": 0.18,
+   "spread": "merata",
+   "passengers": 206,
+   "truth": 103,
+   "measured": 47.1,
+   "err": -55.9,
+   "abs": 55.9,
+   "confidence": 0.94,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.5752168125925684,
+    "camCoverage": [
+     0.5960683576571499,
+     0.690312336607279,
+     0.5108138012139624,
+     0.5024576808972502
+    ],
+    "camReadable": [
+     0.9668498362327334,
+     0.993762222492087,
+     0.9727191321366573,
+     0.9880801717165273
+    ],
+    "camConfidence": [
+     0.919064897433326,
+     0.9603371008428704,
+     0.9280078865450213,
+     0.951566685605508
+    ]
+   }
+  },
+  {
+   "seed": 10179,
+   "layout": "standar",
+   "camHeight": 2.28,
+   "tilt": -4,
+   "light": "night",
+   "palette": "terang",
+   "luggage": 0.3,
+   "spread": "merata",
+   "passengers": 97,
+   "truth": 48.5,
+   "measured": 33.3,
+   "err": -15.2,
+   "abs": 15.2,
+   "confidence": 0.97,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.29171225292113395,
+    "camCoverage": [
+     0.32357749908936434,
+     0.3271951003397935,
+     0.22130610556963404,
+     0.29483923900086223
+    ],
+    "camReadable": [
+     0.9998483865150978,
+     0.9982064072554365,
+     0.9999999999916523,
+     0.9998531055179783
+    ],
+    "camConfidence": [
+     0.9697647065742319,
+     0.9672178422423895,
+     0.9699999999870444,
+     0.9697720298108107
+    ]
+   }
+  },
+  {
+   "seed": 10180,
+   "layout": "kursi-roda",
+   "camHeight": 2.19,
+   "tilt": -4.3,
+   "light": "day",
+   "palette": "beragam",
+   "luggage": 0.14,
+   "spread": "merata",
+   "passengers": 66,
+   "truth": 33,
+   "measured": 25.3,
+   "err": -7.7,
+   "abs": 7.7,
+   "confidence": 0.97,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.15480540335359425,
+    "camCoverage": [
+     0.10542199348407866,
+     0.2690128328942444,
+     0.11818870006779193,
+     0.12659808696634745
+    ],
+    "camReadable": [
+     0.9999999999669777,
+     0.9999999999916523,
+     0.9999999999916523,
+     0.9999999999669777
+    ],
+    "camConfidence": [
+     0.9699999999487494,
+     0.9699999999870444,
+     0.9699999999870444,
+     0.9699999999487494
+    ]
+   }
+  },
+  {
+   "seed": 10181,
+   "layout": "kursi-roda",
+   "camHeight": 2.48,
+   "tilt": 4.3,
+   "light": "glare",
+   "palette": "beragam",
+   "luggage": 0.25,
+   "spread": "merata",
+   "passengers": 57,
+   "truth": 28.5,
+   "measured": 0,
+   "err": -28.5,
+   "abs": 28.5,
+   "confidence": 0.45,
+   "saturated": false,
+   "usable": false,
+   "satOk": false,
+   "raw": {
+    "coverage": 0,
+    "camCoverage": [
+     0.3581620061863733,
+     0.5156946340197635,
+     0.3961180377211192,
+     0.4564244899819101
+    ],
+    "camReadable": [
+     0.6253522389470166,
+     0.6277608121601203,
+     0.5862438845119732,
+     0.6359169192284285
+    ],
+    "camConfidence": [
+     0.45768983676736347,
+     0.460513595969958,
+     0.4127594782512566,
+     0.470123912976708
+    ]
+   }
+  },
+  {
+   "seed": 10182,
+   "layout": "lebih-berdiri",
+   "camHeight": 2.25,
+   "tilt": 0.7,
+   "light": "day",
+   "palette": "gelap",
+   "luggage": 0.34,
+   "spread": "dekat-pintu",
+   "passengers": 110,
+   "truth": 55,
+   "measured": 54.7,
+   "err": -0.3,
+   "abs": 0.3,
+   "confidence": 0.95,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.6798697107455033,
+    "camCoverage": [
+     0.6573004564012719,
+     0.5409043780475344,
+     0.7806235029708006,
+     0.7407985787440255
+    ],
+    "camReadable": [
+     0.9926109866030144,
+     0.998342676866773,
+     0.9964980184611901,
+     0.9968436924744328
+    ],
+    "camConfidence": [
+     0.9585576969221405,
+     0.9674291136528135,
+     0.9050780523941715,
+     0.9651060511107861
+    ]
+   }
+  },
+  {
+   "seed": 10183,
+   "layout": "lebih-berdiri",
+   "camHeight": 2.48,
+   "tilt": 3.9,
+   "light": "day",
+   "palette": "gelap",
+   "luggage": 0.21,
+   "spread": "satu-sisi",
+   "passengers": 116,
+   "truth": 58,
+   "measured": 52.8,
+   "err": -5.2,
+   "abs": 5.2,
+   "confidence": 0.89,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.4930885425286802,
+    "camCoverage": [
+     0.9054302917004694,
+     0.7841136814274715,
+     0.21315380816119156,
+     0.07270468183545482
+    ],
+    "camReadable": [
+     0.9938214185196514,
+     0.9948277815541429,
+     0.9988476540547898,
+     0.9983775351899457
+    ],
+    "camConfidence": [
+     0.7452278938022413,
+     0.8901869066711598,
+     0.9682121774588551,
+     0.9674831605218308
+    ]
+   }
+  },
+  {
+   "seed": 10184,
+   "layout": "kursi-roda",
+   "camHeight": 2.21,
+   "tilt": 1.7,
+   "light": "night",
+   "palette": "beragam",
+   "luggage": 0.07,
+   "spread": "merata",
+   "passengers": 103,
+   "truth": 51.5,
+   "measured": 39.2,
+   "err": -12.3,
+   "abs": 12.3,
+   "confidence": 0.94,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.4338009709002203,
+    "camCoverage": [
+     0.37770644273616655,
+     0.3608076091927432,
+     0.5422582657725417,
+     0.45761185860201803
+    ],
+    "camReadable": [
+     0.9925937943874124,
+     0.9848543627932188,
+     0.9631600991219548,
+     0.9703616554293157
+    ],
+    "camConfidence": [
+     0.9585311332105797,
+     0.9466009920249828,
+     0.913459520691898,
+     0.9244119201956559
+    ]
+   }
+  },
+  {
+   "seed": 10185,
+   "layout": "standar",
+   "camHeight": 2.47,
+   "tilt": 4.8,
+   "light": "day",
+   "palette": "terang",
+   "luggage": 0.11,
+   "spread": "merata",
+   "passengers": 155,
+   "truth": 77.5,
+   "measured": 37.7,
+   "err": -39.8,
+   "abs": 39.8,
+   "confidence": 0.94,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.4047844927730853,
+    "camCoverage": [
+     0.46642874169016063,
+     0.30786617354743,
+     0.40328760634656297,
+     0.44287598797442884
+    ],
+    "camReadable": [
+     0.9717250072680422,
+     0.9869195820340496,
+     0.9813975957899991,
+     0.977078201264609
+    ],
+    "camConfidence": [
+     0.9264908643469526,
+     0.949778993812297,
+     0.9412905915426575,
+     0.9346707524406535
+    ]
+   }
+  },
+  {
+   "seed": 10186,
+   "layout": "standar",
+   "camHeight": 2.13,
+   "tilt": 4.7,
+   "light": "glare",
+   "palette": "beragam",
+   "luggage": 0.35,
+   "spread": "satu-sisi",
+   "passengers": 204,
+   "truth": 102,
+   "measured": 71.8,
+   "err": -30.2,
+   "abs": 30.2,
+   "confidence": 0.65,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.7680453133475655,
+    "camCoverage": [
+     0.9063817253182546,
+     0.7783649258346571,
+     0.6584062400255432,
+     0.6053730746622108
+    ],
+    "camReadable": [
+     0.8776062259130458,
+     0.8017377940266814,
+     0.623576317439287,
+     0.7971767082973974
+    ],
+    "camConfidence": [
+     0.7871386672951897,
+     0.6811197996934699,
+     0.4556119589404502,
+     0.6749305648990431
+    ]
+   }
+  },
+  {
+   "seed": 10187,
+   "layout": "standar",
+   "camHeight": 2.13,
+   "tilt": 3.7,
+   "light": "day",
+   "palette": "beragam",
+   "luggage": 0.08,
+   "spread": "merata",
+   "passengers": 154,
+   "truth": 77,
+   "measured": 50.9,
+   "err": -26.1,
+   "abs": 26.1,
+   "confidence": 0.97,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.6304434869039065,
+    "camCoverage": [
+     0.6019276723259944,
+     0.717894097457005,
+     0.5052611086022587,
+     0.6965572961556881
+    ],
+    "camReadable": [
+     0.9953088109693332,
+     0.9999999999916523,
+     0.9999999999916523,
+     0.9999999999669777
+    ],
+    "camConfidence": [
+     0.9627295276218084,
+     0.9699999999870444,
+     0.9699999999870444,
+     0.9699999999487494
+    ]
+   }
+  },
+  {
+   "seed": 10188,
+   "layout": "kursi-roda",
+   "camHeight": 2.15,
+   "tilt": -1.3,
+   "light": "night",
+   "palette": "terang",
+   "luggage": 0.24,
+   "spread": "dekat-pintu",
+   "passengers": 51,
+   "truth": 25.5,
+   "measured": 16.1,
+   "err": -9.4,
+   "abs": 9.4,
+   "confidence": 0.97,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.08299842649837007,
+    "camCoverage": [
+     0.04485764380369765,
+     0.18859089242429183,
+     0.056297575539493404,
+     0.04238806658869673
+    ],
+    "camReadable": [
+     0.9999999999669777,
+     0.9986696743532691,
+     0.9999999999916523,
+     0.9999999999669777
+    ],
+    "camConfidence": [
+     0.9699999999487494,
+     0.9679361587457024,
+     0.9699999999870444,
+     0.9699999999487494
+    ]
+   }
+  },
+  {
+   "seed": 10189,
+   "layout": "lebih-berdiri",
+   "camHeight": 2.41,
+   "tilt": 3.7,
+   "light": "glare",
+   "palette": "terang",
+   "luggage": 0.23,
+   "spread": "merata",
+   "passengers": 12,
+   "truth": 6,
+   "measured": 0,
+   "err": -6,
+   "abs": 6,
+   "confidence": 0.43,
+   "saturated": false,
+   "usable": false,
+   "satOk": false,
+   "raw": {
+    "coverage": 0,
+    "camCoverage": [
+     0.28323230463466614,
+     0.3164350779536523,
+     0.3068435387419197,
+     0.2663863899555281
+    ],
+    "camReadable": [
+     0.6210862939408762,
+     0.5850630064425416,
+     0.5763407847382821,
+     0.6242201765335719
+    ],
+    "camConfidence": [
+     0.4527045368765171,
+     0.4114300001809072,
+     0.4016601072367428,
+     0.4563648823597264
+    ]
+   }
+  },
+  {
+   "seed": 10190,
+   "layout": "standar",
+   "camHeight": 2.15,
+   "tilt": -0.7,
+   "light": "night",
+   "palette": "beragam",
+   "luggage": 0.18,
+   "spread": "dekat-pintu",
+   "passengers": 235,
+   "truth": 117.5,
+   "measured": 107.2,
+   "err": -10.3,
+   "abs": 10.3,
+   "confidence": 0.7,
+   "saturated": true,
+   "usable": true,
+   "satOk": true,
+   "raw": {
+    "coverage": 0.9193226624777852,
+    "camCoverage": [
+     0.8886027114033193,
+     0.9042102217998982,
+     0.9524315444651659,
+     0.9307070835545176
+    ],
+    "camReadable": [
+     0.9345794200529111,
+     0.9511596581281436,
+     0.9770356506659568,
+     0.9430448715980885
+    ],
+    "camConfidence": [
+     0.7367729221819725,
+     0.690146226539196,
+     0.7234165098199108,
+     0.6673070730554085
+    ]
+   }
+  },
+  {
+   "seed": 10191,
+   "layout": "kursi-roda",
+   "camHeight": 2.25,
+   "tilt": -4.6,
+   "light": "day",
+   "palette": "gelap",
+   "luggage": 0.19,
+   "spread": "satu-sisi",
+   "passengers": 7,
+   "truth": 3.5,
+   "measured": 8.3,
+   "err": 4.8,
+   "abs": 4.8,
+   "confidence": 0.97,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.05254878996959922,
+    "camCoverage": [
+     0.003072127865832409,
+     0.1912980303073351,
+     0,
+     0.01582500170310239
+    ],
+    "camReadable": [
+     0.9999999999669777,
+     0.9999999999916523,
+     0.9999999999916523,
+     0.9999999999669777
+    ],
+    "camConfidence": [
+     0.9699999999487494,
+     0.9699999999870444,
+     0.9699999999870444,
+     0.9699999999487494
+    ]
+   }
+  },
+  {
+   "seed": 10192,
+   "layout": "lebih-berdiri",
+   "camHeight": 2.48,
+   "tilt": 0.8,
+   "light": "day",
+   "palette": "beragam",
+   "luggage": 0.16,
+   "spread": "dekat-pintu",
+   "passengers": 21,
+   "truth": 10.5,
+   "measured": 13.6,
+   "err": 3.1,
+   "abs": 3.1,
+   "confidence": 0.97,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.054910223595362,
+    "camCoverage": [
+     0.048975224680805986,
+     0.07546372838106638,
+     0.05448412144487179,
+     0.04071781987420718
+    ],
+    "camReadable": [
+     0.9999999999669777,
+     0.9999999999916523,
+     0.9999999999916523,
+     0.9999999999669777
+    ],
+    "camConfidence": [
+     0.9699999999487494,
+     0.9699999999870444,
+     0.9699999999870444,
+     0.9699999999487494
+    ]
+   }
+  },
+  {
+   "seed": 10193,
+   "layout": "standar",
+   "camHeight": 2.13,
+   "tilt": 2,
+   "light": "night",
+   "palette": "gelap",
+   "luggage": 0.04,
+   "spread": "dekat-pintu",
+   "passengers": 209,
+   "truth": 104.5,
+   "measured": 0,
+   "err": -104.5,
+   "abs": 104.5,
+   "confidence": 0.37,
+   "saturated": false,
+   "usable": false,
+   "satOk": false,
+   "raw": {
+    "coverage": 0,
+    "camCoverage": [
+     0.8906636132872983,
+     0.9188518212023487,
+     0.896538442080009,
+     0.873743604141933
+    ],
+    "camReadable": [
+     0.7128311513103955,
+     0.6897616642757395,
+     0.7070414599311784,
+     0.754665257352664
+    ],
+    "camConfidence": [
+     0.36169153216816563,
+     0.331007468958378,
+     0.35614691350012373,
+     0.4121882258651438
+    ]
+   }
+  },
+  {
+   "seed": 10194,
+   "layout": "standar",
+   "camHeight": 2.36,
+   "tilt": 3,
+   "light": "glare",
+   "palette": "beragam",
+   "luggage": 0.27,
+   "spread": "satu-sisi",
+   "passengers": 146,
+   "truth": 73,
+   "measured": 66.2,
+   "err": -6.8,
+   "abs": 6.8,
+   "confidence": 0.59,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.7088817269726887,
+    "camCoverage": [
+     0.9097952818085477,
+     0.7061521751705377,
+     0.5731932353916532,
+     0.5978334902628005
+    ],
+    "camReadable": [
+     0.8431501741159942,
+     0.7145832252969362,
+     0.6888294511310281,
+     0.666229197537291
+    ],
+    "camConfidence": [
+     0.7382774928668522,
+     0.5665734788807929,
+     0.5342573010570034,
+     0.5064885047542034
+    ]
+   }
+  },
+  {
+   "seed": 10195,
+   "layout": "standar",
+   "camHeight": 2.43,
+   "tilt": -3.3,
+   "light": "night",
+   "palette": "terang",
+   "luggage": 0.02,
+   "spread": "satu-sisi",
+   "passengers": 56,
+   "truth": 28,
+   "measured": 21.1,
+   "err": -6.9,
+   "abs": 6.9,
+   "confidence": 0.97,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.09597085979528816,
+    "camCoverage": [
+     0.09048859197659673,
+     0.11550350509541848,
+     0.0996598104607744,
+     0.07823206399972818
+    ],
+    "camReadable": [
+     0.9999999999669777,
+     0.9999999999916523,
+     0.9998556901359783,
+     0.9999999999669777
+    ],
+    "camConfidence": [
+     0.9699999999487494,
+     0.9699999999870444,
+     0.9697760407875017,
+     0.9699999999487494
+    ]
+   }
+  },
+  {
+   "seed": 10196,
+   "layout": "standar",
+   "camHeight": 2.25,
+   "tilt": 0,
+   "light": "day",
+   "palette": "beragam",
+   "luggage": 0.35,
+   "spread": "satu-sisi",
+   "passengers": 168,
+   "truth": 84,
+   "measured": 55.8,
+   "err": -28.2,
+   "abs": 28.2,
+   "confidence": 0.97,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.651994984402533,
+    "camCoverage": [
+     0.8725390920944159,
+     0.8460364371550961,
+     0.48338169253489605,
+     0.406719364401797
+    ],
+    "camReadable": [
+     0.9971565624923744,
+     0.9996415961811445,
+     0.9999999999916523,
+     0.9999999999669777
+    ],
+    "camConfidence": [
+     0.9655907508565025,
+     0.9694438170838499,
+     0.9699999999870444,
+     0.9699999999487494
+    ]
+   }
+  },
+  {
+   "seed": 10197,
+   "layout": "lebih-berdiri",
+   "camHeight": 2.22,
+   "tilt": -4.5,
+   "light": "glare",
+   "palette": "beragam",
+   "luggage": 0.02,
+   "spread": "dekat-pintu",
+   "passengers": 236,
+   "truth": 118,
+   "measured": 122.4,
+   "err": 4.4,
+   "abs": 4.4,
+   "confidence": 0.67,
+   "saturated": true,
+   "usable": true,
+   "satOk": true,
+   "raw": {
+    "coverage": 0.9430933230701718,
+    "camCoverage": [
+     0.9296482449653819,
+     0.9564532061413434,
+     0.9293959116472875,
+     0.9568707718696173
+    ],
+    "camReadable": [
+     0.8561439377314409,
+     0.7279431413276994,
+     0.7290263365967081,
+     0.8544006007918338
+    ],
+    "camConfidence": [
+     0.756565601679339,
+     0.5836166425232241,
+     0.5850067575460122,
+     0.7541021975447447
+    ]
+   }
+  },
+  {
+   "seed": 10198,
+   "layout": "kursi-roda",
+   "camHeight": 2.29,
+   "tilt": 1.1,
+   "light": "day",
+   "palette": "terang",
+   "luggage": 0.01,
+   "spread": "dekat-pintu",
+   "passengers": 147,
+   "truth": 73.5,
+   "measured": 42,
+   "err": -31.5,
+   "abs": 31.5,
+   "confidence": 0.96,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.497401977579636,
+    "camCoverage": [
+     0.5099421470294194,
+     0.457034550371357,
+     0.5477345917861759,
+     0.47506111924733857
+    ],
+    "camReadable": [
+     0.9873693492964982,
+     0.9951690689936802,
+     0.9923935834437126,
+     0.9918655337270815
+    ],
+    "camConfidence": [
+     0.9504716344781483,
+     0.9625132682128129,
+     0.9582218073842644,
+     0.9574061503932836
+    ]
+   }
+  },
+  {
+   "seed": 10199,
+   "layout": "standar",
+   "camHeight": 2.43,
+   "tilt": 1.4,
+   "light": "night",
+   "palette": "terang",
+   "luggage": 0.36,
+   "spread": "satu-sisi",
+   "passengers": 78,
+   "truth": 39,
+   "measured": 28.1,
+   "err": -10.9,
+   "abs": 10.9,
+   "confidence": 0.96,
+   "saturated": false,
+   "usable": true,
+   "satOk": false,
+   "raw": {
+    "coverage": 0.19776463184803542,
+    "camCoverage": [
+     0.33297390997943477,
+     0.13034252249595377,
+     0.18340379780394248,
+     0.14711538538946034
+    ],
+    "camReadable": [
+     0.9768582096552711,
+     0.9985092573391255,
+     0.9990621839991825,
+     0.9953026022593466
+    ],
+    "camConfidence": [
+     0.9343340656393583,
+     0.9676874023053448,
+     0.9685449191126172,
+     0.9627199188697415
+    ]
+   }
+  }
+ ]
+}

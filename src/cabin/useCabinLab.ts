@@ -1,3 +1,4 @@
+import { setCameraPreset, type CamPresetId } from "@/cabin/layout";
 import { create } from "zustand";
 import { FISH_SIZE, GX, GZ, type CamResult } from "@/cabin/vision";
 
@@ -61,6 +62,9 @@ interface CabinLabState {
   /** Sakelar "Fusi beban (simulasi)" — bawaan MATI. */
   fusion: boolean;
   toggleFusion: () => void;
+  /** Preset kamera (bawaan: desain THEMIS 4 fisheye). */
+  camPreset: CamPresetId;
+  setCamPreset: (id: CamPresetId) => void;
 
   openLab: (carId: number) => void;
   close: () => void;
@@ -91,6 +95,11 @@ export const useCabinLab = create<CabinLabState>((set, get) => ({
   resetNonce: 0,
   fusion: false,
   toggleFusion: () => set({ fusion: !get().fusion }),
+  camPreset: "themis4",
+  setCamPreset: (camPreset) => {
+    setCameraPreset(camPreset);
+    set({ camPreset, activeCam: 0, stats: null, history: [] });
+  },
 
   openLab: (carId) =>
     set({ open: true, carId, mode: "follow", lighting: "day", stats: null, history: [], activeCam: 0, transferReq: null }),

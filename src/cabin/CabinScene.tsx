@@ -581,6 +581,8 @@ const ringFrag = /* glsl */ `
 `;
 
 function CameraRigs() {
+  // Preset kamera berganti → posisi rig digambar ulang (CAMERAS adalah binding hidup).
+  useCabinLab((s) => s.camPreset);
   const activeCam = useCabinLab((s) => s.activeCam);
   const setActiveCam = useCabinLab((s) => s.setActiveCam);
   const stats = useCabinLab((s) => s.stats);

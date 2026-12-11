@@ -1,0 +1,88 @@
+{
+ "generatedAt": "2026-12-11T13:58:22.968Z",
+ "guard": {
+  "minFreeFloor": 0.47,
+  "maxDensity": 0.8
+ },
+ "presets": {
+  "themis4": {
+   "label": "Desain THEMIS · 4 fisheye",
+   "note": "4 kamera fisheye 180° di plafon, tepat di atas lorong, menghadap ke bawah",
+   "n": 200,
+   "seeds": [
+    10000,
+    10199
+   ],
+   "maeUsable": 14.8,
+   "biasGe100": -26.9,
+   "nGe100": 34,
+   "f1Macro": 0.631,
+   "f1": [
+    0.852,
+    0.176,
+    0.864
+   ],
+   "danger": {
+    "padatAsLega": 1,
+    "ge100AsLega": 0,
+    "trains": 1000,
+    "bestPadat": 3,
+    "bestGe100": 0,
+    "signPadat": 44,
+    "signGe100": 0,
+    "signTotal": 3374,
+    "total": 48
+   },
+   "ge100": 0,
+   "unsure": 41,
+   "locked": 91,
+   "floorVisible": 100,
+   "readable": 94.9,
+   "freeVisible": 52.4,
+   "coverageGe100": 81
+  },
+  "cli125_2": {
+   "label": "Armada CLI-125 · 2 CCTV",
+   "note": "2 kamera CCTV di ujung gerbong, sudut lebar ±110°, menghadap ke tengah gerbong",
+   "n": 200,
+   "seeds": [
+    10000,
+    10199
+   ],
+   "maeUsable": 17.1,
+   "biasGe100": -18,
+   "nGe100": 34,
+   "f1Macro": 0.544,
+   "f1": [
+    0.862,
+    0,
+    0.771
+   ],
+   "danger": {
+    "padatAsLega": 0,
+    "ge100AsLega": 0,
+    "trains": 1000,
+    "bestPadat": 0,
+    "bestGe100": 0,
+    "signPadat": 0,
+    "signGe100": 0,
+    "signTotal": 3411,
+    "total": 0
+   },
+   "ge100": 0,
+   "unsure": 41,
+   "locked": 110,
+   "floorVisible": 100,
+   "readable": 95.4,
+   "freeVisible": 42.3,
+   "coverageGe100": 86.5
+  }
+ },
+ "repro4": {
+  "within1": 194,
+  "n": 200,
+  "maxDiff": 38.3,
+  "mae": 14.8,
+  "total": 48
+ }
+}

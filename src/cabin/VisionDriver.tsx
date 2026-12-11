@@ -2,7 +2,7 @@ import { fusionTrips, loadReading } from "@/cabin/fusion";
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
-import { CAMERAS, CAPACITY } from "@/cabin/layout";
+import { CABIN, CAMERAS, CAM_PRESET, CAPACITY } from "@/cabin/layout";
 import { crowdGroupRef, crowdRef, genPropsRef, lightKey } from "@/cabin/shared";
 import { genBus } from "@/cabin/generalization";
 import { GX, GZ } from "@/cabin/vision";
@@ -44,6 +44,7 @@ const fishFrag = /* glsl */ `
   uniform samplerCube uEnv;
   uniform float uThetaMax, uExposure, uNoise, uSeed, uGlare, uObstruct;
   uniform vec2 uGlarePos;
+  uniform vec3 uF, uA, uB; // sumbu optik & sumbu bingkai (preset kamera)
   varying vec2 vUv;
 
   vec3 aces(vec3 x){ const float a=2.51,b=0.03,c=2.43,d=0.59,e=0.14; return clamp((x*(a*x+b))/(x*(c*x+d)+e),0.0,1.0); }
@@ -56,7 +57,7 @@ const fishFrag = /* glsl */ `
     // Lensa equidistant: r ∝ sudut θ dari sumbu optik (menghadap ke bawah)
     float th = r * uThetaMax;
     float ph = atan(p.y, p.x);
-    vec3 dir = vec3(sin(th)*cos(ph), -cos(th), sin(th)*sin(ph));
+    vec3 dir = sin(th)*cos(ph) * uA + cos(th) * uF + sin(th)*sin(ph) * uB;
     vec3 col = textureCube(uEnv, dir).rgb * uExposure;
     col *= mix(1.0, 0.6, smoothstep(0.55, 1.0, r));      // vinyet lensa
     col = aces(col);
@@ -180,6 +181,9 @@ export function VisionDriver() {
         uGlare: { value: 0 },
         uGlarePos: { value: new THREE.Vector2() },
         uObstruct: { value: 0 },
+        uF: { value: new THREE.Vector3(0, -1, 0) },
+        uA: { value: new THREE.Vector3(1, 0, 0) },
+        uB: { value: new THREE.Vector3(0, 0, 1) },
       },
       vertexShader: fishVert,
       fragmentShader: fishFrag,
@@ -291,14 +295,20 @@ export function VisionDriver() {
 
   /** Render satu kamera fisheye ke fishRT (tanpa membaca piksel). */
   const render = (cam: number, fx: CamFx, pose?: { height: number; tilt: number; dir: number }) => {
-    const [x, y, z] = CAMERAS[cam].position;
-    rig.cubeCam.position.set(x, pose ? pose.height : y, z);
+    const spec = CAMERAS[cam];
+    const [x, y, z] = spec.position;
+    // Variasi tinggi uji generalisasi: selisih terhadap tinggi nominal desain (2,30 m) dipakai di semua preset.
+    rig.cubeCam.position.set(x, pose ? y + (pose.height - CABIN.camHeight) : y, z);
     // Uji generalisasi: kamera terpasang sedikit miring (pipeline tetap memakai kalibrasi nominal).
     const t = pose ? (pose.tilt * Math.PI) / 180 : 0;
     rig.cubeCam.rotation.set(t * Math.cos(pose?.dir ?? 0), 0, t * Math.sin(pose?.dir ?? 0));
     rig.cubeCam.updateMatrixWorld(true);
     rig.cubeCam.update(gl, scene);
     const u = rig.mat.uniforms;
+    u.uThetaMax.value = spec.thetaMax;
+    (u.uF.value as THREE.Vector3).set(...spec.F);
+    (u.uA.value as THREE.Vector3).set(...spec.A);
+    (u.uB.value as THREE.Vector3).set(...spec.B);
     u.uExposure.value = fx.exposure;
     u.uNoise.value = fx.noise;
     u.uSeed.value = (performance.now() % 1000) * 0.137;
@@ -428,7 +438,7 @@ export function VisionDriver() {
     // animasi 3D tetap mulus.
     s.frameDt = s.frameDt * 0.95 + dtMs * 0.05;
     const slow = s.frameDt > 34;
-    const key = `${lab.carId}:${lightKey(lab.lighting)}`;
+    const key = `${lab.carId}:${lightKey(lab.lighting)}:${CAM_PRESET}`;
 
     // 1) Profil cahaya / gerbong berubah → rekam ulang bingkai acuan kosong.
     if (s.refKey !== key) {
@@ -438,6 +448,8 @@ export function VisionDriver() {
       s.refHoldUntil = now + 480;
       s.refsGot = 0;
       s.results = [null, null, null, null];
+      // Preset kamera berganti → worker menghitung ulang tabel lensa.
+      workerRef.current?.postMessage({ type: "preset", id: CAM_PRESET } satisfies ToWorker);
     }
 
     // 2) Paling banyak SATU tangkapan cube camera per bingkai.
@@ -526,9 +538,9 @@ export function VisionDriver() {
       s.fpsT = now;
     }
     // 3) Fusi 4 kamera + publikasi ke UI (4×/dtk).
-    if (now - s.lastPublish < 250 || s.results.some((r) => !r)) return;
+    if (now - s.lastPublish < 250 || s.results.slice(0, CAMERAS.length).some((r) => !r)) return;
     s.lastPublish = now;
-    const res = s.results as CamResult[];
+    const res = s.results.slice(0, CAMERAS.length) as CamResult[];
     const fz = fuse(res);
     const { coverage, confidence, guarded, usable } = fz;
     const crowd = crowdRef.current;

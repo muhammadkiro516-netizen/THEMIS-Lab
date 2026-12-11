@@ -380,3 +380,42 @@ dan skenario tidak pasti turun (41 → 28). Karena lebih banyak gerbong yang sta
 lebih sering memberi saran (3374 → 3887), dan saran papan ke gerbong Padat ikut naik
 (44 → 49); total berbahaya 48 → 53. MAE dan bias tidak berubah
 karena fusi tidak mengubah angka kamera yang terbaca, hanya status dan kunci.
+
+
+## Bagian 6 · Preset kamera: Desain THEMIS 4 fisheye vs Armada CLI-125 2 CCTV
+
+Pertanyaan: kalau THEMIS memakai CCTV yang sudah ada di armada (2 kamera di ujung gerbong, sudut lebar ±110°), seberapa
+baik hasilnya dibanding desain THEMIS (4 fisheye 180° di plafon, menghadap ke bawah)? Digital twin, bukan kamera nyata.
+
+- **Preset 2 CCTV (simulasi):** kamera di ketinggian 2,25 m, 25 cm dari dinding ujung, sumbu optik 30° di bawah
+  horizontal menghadap ke tengah gerbong, lensa sudut lebar 110° (model equidistant). Tiap kamera menghitung separuh gerbong.
+  Variasi uji (tinggi, kemiringan, cahaya, pakaian, barang, sebaran) sama persis dengan uji 4 fisheye.
+- **Sama untuk kedua preset:** seed uji 10000–10199, kurva kalibrasi lantai-tertutup → okupansi, pengaman kamera
+  (lantai bebas < 0,47 atau kepadatan ≥ 0,80), 1000 rangkaian acak. Tidak ada penyetelan ulang untuk 2 CCTV,
+  jadi ini perbandingan "pasang saja", bukan batas terbaik 2 CCTV.
+
+| Ukuran | Desain THEMIS · 4 fisheye | Armada CLI-125 · 2 CCTV |
+| --- | --- | --- |
+| MAE, semua skenario terbaca (poin) | 14,8 | 17,1 |
+| Bias di gerbong ≥100% (poin) | -26,9 (n=34) | -18,0 (n=34) |
+| F1 makro status | 0,631 | 0,544 |
+| F1 Lega / Sedang / Padat | 0,85 / 0,18 / 0,86 | 0,86 / 0,00 / 0,77 |
+| Rekomendasi berbahaya (total) | 48 | 0 |
+| · ke gerbong ≥100% | 0 | 0 |
+| · Lega padahal Padat | 1 | 0 |
+| · PALING LEGA ke Padat | 3 | 0 |
+| · saran papan ke Padat | 44 dari 3374 | 0 dari 3411 |
+| Lantai berdiri terlihat, gerbong kosong (%) | 100,0 | 100,0 |
+| Lantai terbaca rata-rata per kamera, skenario uji (%) | 94,9 | 95,4 |
+| Lantai bebas terlihat, rata-rata skenario terbaca (%) | 52,4 | 42,3 |
+| Lantai tertutup terukur di gerbong ≥100% (%) | 81,0 | 86,5 |
+| Skenario tidak pasti | 41 dari 200 | 41 dari 200 |
+| Gerbong dikunci pengaman | 91 | 110 |
+
+Data 4 fisheye = raw_test.json yang sama dengan Bagian 2–5. Setelah model lensa dibuat bisa diganti preset, run ulang 4 fisheye
+di seed yang sama memberi 194 dari 200 skenario selisih ≤ 1 poin (maks 38,3), MAE 14,8, total berbahaya 48:
+profil keterulangan sama seperti run ulang sebelumnya, jadi preset bawaan tidak berubah.
+
+"Lantai berdiri terlihat" dihitung dari geometri lensa (sel lantai 25 cm yang punya setidaknya satu piksel kamera).
+Pada CCTV ujung, sebagian besar lantai terlihat dengan sudut rendah, sehingga satu penumpang menutupi lantai di belakangnya:
+lantai yang "tertutup" di gambar lebih luas daripada lantai yang benar-benar diinjak.

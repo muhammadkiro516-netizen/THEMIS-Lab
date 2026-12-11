@@ -4,7 +4,7 @@ import { ArrowLeft, ArrowRight, EyeOff, Info, Moon, Play, PowerOff, RotateCcw, S
 import { CabinCanvas, CamLabels } from "@/cabin/CabinScene";
 import { FisheyeFeed } from "@/cabin/FisheyeFeed";
 import { FloorMap, type FloorView } from "@/cabin/FloorMap";
-import { CAPACITY, MAX_PASSENGERS } from "@/cabin/layout";
+import { CAMERAS, CAM_PRESET_LABEL, CAM_PRESET_NOTE, CAPACITY, MAX_PASSENGERS, type CamPresetId } from "@/cabin/layout";
 import { LIGHTING_META, useCabinLab, type FeedLayer, type Lighting } from "@/cabin/useCabinLab";
 import { crowdRef } from "@/cabin/shared";
 import { SAT_GUARD, calibrate } from "@/cabin/vision";
@@ -176,6 +176,8 @@ function Seg({ value, onChange, options }: { value: string; onChange: (v: string
 /* ------------------------------------------------------------------ */
 
 function LabHeader() {
+  const preset = useCabinLab((s) => s.camPreset);
+  const setPreset = useCabinLab((s) => s.setCamPreset);
   const close = useCabinLab((s) => s.close);
   const carId = useCabinLab((s) => s.carId);
   const setCar = useCabinLab((s) => s.setCar);
@@ -195,7 +197,23 @@ function LabHeader() {
           Lab Kamera &amp; AI
           <span className="num rounded-[6px] bg-white px-1.5 text-[16px] leading-snug text-cr-bg">G{String(carId).padStart(2, "0")}</span>
         </h1>
-        <p className="truncate text-[12.5px] text-white/65">4 kamera fisheye · okupansi dihitung dari piksel</p>
+        <p className="truncate text-[12.5px] text-white/65" title={CAM_PRESET_NOTE[preset]}>
+          {CAM_PRESET_LABEL[preset]} · okupansi dihitung dari piksel
+        </p>
+      </div>
+      <div className="flex rounded-[9px] bg-white/10 p-0.5" role="radiogroup" aria-label="Preset kamera">
+        {(Object.keys(CAM_PRESET_LABEL) as CamPresetId[]).map((id) => (
+          <button
+            key={id}
+            role="radio"
+            aria-checked={preset === id}
+            onClick={() => setPreset(id)}
+            title={CAM_PRESET_NOTE[id]}
+            className={cn("rounded-[7px] px-2 py-1 text-[12px] font-semibold", preset === id ? "bg-white text-cr-bg" : "text-white/75 hover:text-white")}
+          >
+            {CAM_PRESET_LABEL[id]}
+          </button>
+        ))}
       </div>
 
       <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Pilih gerbong">
@@ -546,12 +564,13 @@ function StepBtn({ children, onClick, label }: { children: ReactNode; onClick: (
 /* ------------------------------------------------------------------ */
 
 function FloorCard() {
+  useCabinLab((s) => s.camPreset);
   const [view, setView] = useState<FloorView>("occ");
   return (
     <div className="rounded-[12px] bg-cr-panel p-3" data-shot="denah">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-1.5">
-          <Eyebrow className="text-white/85">Denah lantai · gabungan 4 kamera</Eyebrow>
+          <Eyebrow className="text-white/85">Denah lantai · gabungan {CAMERAS.length} kamera</Eyebrow>
           <InfoTip text="Bingkai fisheye diluruskan ke bidang lantai lewat model lensa, lalu disambung per zona kamera." />
         </div>
         <Seg
@@ -581,6 +600,7 @@ function FloorCard() {
 /* ------------------------------------------------------------------ */
 
 function FeedCard() {
+  useCabinLab((s) => s.camPreset);
   const activeCam = useCabinLab((s) => s.activeCam);
   const setActiveCam = useCabinLab((s) => s.setActiveCam);
   const layer = useCabinLab((s) => s.layer);
@@ -667,7 +687,7 @@ function FeedCard() {
         )}
       </div>
       <div className="mt-2 grid grid-cols-4 gap-1.5">
-        {[0, 1, 2, 3].map((i) => {
+        {CAMERAS.map((_, i) => {
           const c = perCam?.[i];
           const unsure = c != null && c.confidence < 0.5;
           const active = i === activeCam;
@@ -881,7 +901,7 @@ function PipelineCard() {
     },
     {
       n: "04",
-      title: "Fusi 4 kamera",
+      title: `Fusi ${CAMERAS.length} kamera`,
       detail: "Tiap kamera hanya zonanya; piksel diberi bobot luas lantai",
       value: stats ? `${stats.perCam.filter((c) => c.confidence >= 0.5).length}/4 yakin` : "…",
     },

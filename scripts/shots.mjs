@@ -194,6 +194,12 @@ if (want("11")) {
   await shot(page, "11_uji_generalisasi.png", { fullPage: true });
 }
 
+// 21 Lab Kamera dengan preset Armada CLI-125 · 2 CCTV
+if (want("21")) {
+  await open(page, "#/dashboard?shot=1&scenario=peak_hour&lab=3&labn=120&cams=cli125_2", 9000);
+  await shot(page, "21_lab_2cctv.png");
+}
+
 // 22 Uji generalisasi: kolom fusi beban (simulasi)
 if (want("22")) {
   await open(page, "#/uji?bagian=generalisasi", 1200);

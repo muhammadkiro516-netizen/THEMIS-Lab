@@ -194,3 +194,36 @@ lebih lemah bisa berbeda (render adaptif tetap aktif). Skrip ukur ada di catatan
 - Hasil 21 seed (12 + 1–21): Jam Sibuk, tangga 3–4 → identik di 21/21 seed, juga pada 10% dan 50% memperhatikan.
   Diagnostik: tangga 6–7 dan skenario Tidak Merata menunjukkan penurunan; tangga di kedua ujung tidak.
 - Tab "Simulasi tanpa vs dengan" menampilkan kotak "Kenapa angkanya sama?" (dihitung dari hasil) bila ukuran ringkasan sama.
+
+## Putaran 6 · persetujuan petugas, privasi, integrasi, fusi beban, preset 2 CCTV (11 Des 2026)
+
+Ambang kunci kamera, data skenario, dan angka uji lama tidak diubah. Keputusan yang diambil tanpa bertanya:
+
+- **0 · "Kenapa angkanya sama?"**: di produksi paragraf itu hanya dirender sekali (dicek di 1440 px dan 390 px). Yang terasa
+  dobel adalah teks asumsi di bawahnya yang mengulang penjelasan yang sama ("bila semua gerbong dekatnya sama padat…").
+  Kalimat ulangan itu dihapus. Tinggal satu versi: yang menyebut jumlah yang tiba di zona diam dan yang bergeser.
+- **1 · Mode demo** `/#/dashboard?demo=1`: Jam Sibuk, 2D, 6× (kecepatan tersimpan pengguna tidak ditimpa), RUNNING (saran
+  aktif), tur mati, model 3D tidak di-prefetch. Tidak ada aset dari luar domain.
+- **2a · Persetujuan petugas**: status per gerbong selalu tampil. Sorotan "PALING LEGA" dan saran "geser ke gerbong X" di
+  /#/peron dan papan 3D baru tampil setelah "Setujui" di /#/kendali (peran Petugas peron & pengamanan). Sebelum itu layar
+  menulis "Menunggu konfirmasi petugas"; bila "Tahan", layar menulis "Saran pindah ditahan petugas". Persetujuan berlaku
+  untuk satu kedatangan dan kedaluwarsa sendiri saat zona diam (APPROACH/DWELL) atau saat kereta sudah berangkat; tercatat
+  di log. Kereta armada di Ruang Kendali juga punya Setujui/Tahan per kereta, hanya untuk kereta yang stasiun berikutnya
+  adalah peron yang dipilih. Pengumuman suara tidak dikunci persetujuan (mode "Petugas memutuskan" sudah keputusan petugas).
+- **2b · Akses penuh**: tombol per posisi gerbong di peran Petugas peron & pengamanan. Satu daftar bersama
+  (`src/engine/access.ts`) dibaca `rankTargets` (dasbor, saran, kartu operator) dan `recommendable` (layar peron, papan 3D,
+  bantuan, naskah pengumuman). Kartu operator yang tujuannya jadi akses penuh dihitung ulang tujuannya atau ditutup.
+  Tercatat di log, bisa dibuka lagi. Simulasi peron "tanpa vs dengan" tidak memakai daftar ini (asumsinya tidak diubah).
+- **2c · Bantuan**: permintaan disimpan di localStorage browser ini (kedaluwarsa 2 jam) dan disinkronkan antartab, jadi
+  muncul sebagai kartu di /#/kendali peran operator dan petugas peron (tanpa filter stasiun).
+- **3 · Privasi & UU PDP**: checklist Pasal 17 UU 27/2022 dan PP 33/2026 dengan contoh stiker; "kajian awal tim, bukan
+  pendapat hukum". Isi PP 33/2026 tidak dikutip pasal per pasal karena tim belum memverifikasi teksnya.
+- **4 · Integrasi**: `public/api/occupancy-sample.json` dibuat `scripts/api-sample.mjs` dari simulasi armada (rangkaian
+  dengan satu gerbong tidak pasti agar `occupancyPct: null` terlihat). Tanpa logo KAI atau C-Access.
+- **5 · Fusi beban (simulasi)**: rumus "kebenaran × (1 + derau normal σ = 10%)" dibaca sebagai ε ~ normal(0; 0,10), sehingga
+  σ = 10% kapasitas pada gerbong penuh. Ambang disapu 75–150% hanya di seed kalibrasi. Kriteria: 0 ke ≥100%, total bahaya
+  terkecil, lalu tertinggi → 93%. Seed uji dijalankan sekali; kasus 77,5% → 37,7% tidak tertangkap (beban terbaca 89,8%).
+  Detail: GENERALIZATION.md Bagian 5. Sakelar Lab "Fusi beban (simulasi)" bawaan MATI.
+- **6 · Preset 2 CCTV**: model lensa equidistant diberi sumbu optik yang bisa miring. Preset bawaan tetap 4 fisheye, dan
+  rumusnya identik dengan sebelumnya (dites). 2 CCTV di ujung gerbong (2,25 m, sumbu 30° di bawah horizontal, lensa 110°).
+  Kurva kalibrasi dan pengaman sama, tanpa penyetelan ulang. Seed uji yang sama. Detail: GENERALIZATION.md Bagian 6.

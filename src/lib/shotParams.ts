@@ -58,6 +58,8 @@ export function useShotParams() {
     const lab = param("lab");
     if (lab) {
       useCabinLab.getState().openLab(Math.min(10, Math.max(1, Number(lab) || 1)));
+      const cams = param("cams");
+      if (cams === "cli125_2" || cams === "themis4") useCabinLab.getState().setCamPreset(cams);
       const n = Number(param("labn"));
       if (n > 0) window.setTimeout(() => useCabinLab.getState().setManualCount(Math.min(260, n)), 300);
     }

@@ -1,4 +1,5 @@
 import { FISH_SIZE, GX, GZ, getCalib, processFrame, type CamResult } from "@/cabin/vision";
+import { setCameraPreset, type CamPresetId } from "@/cabin/layout";
 
 /**
  * Web Worker visi: segmentasi lantai (processFrame) di luar utas utama,
@@ -12,6 +13,7 @@ import { FISH_SIZE, GX, GZ, getCalib, processFrame, type CamResult } from "@/cab
  */
 
 export type ToWorker =
+  | { type: "preset"; id: CamPresetId }
   | { type: "ref"; cam: number; gen: number; ref: Uint8Array }
   | { type: "frame"; id: number; cam: number; gen: number; frame: Uint8Array; noise: number };
 
@@ -45,6 +47,13 @@ const ctx = self as unknown as {
 
 ctx.onmessage = (e: MessageEvent<ToWorker>) => {
   const msg = e.data;
+  if (msg.type === "preset") {
+    setCameraPreset(msg.id);
+    refs.fill(null);
+    refGen.fill(-1);
+    getCalib();
+    return;
+  }
   if (msg.type === "ref") {
     refs[msg.cam] = msg.ref;
     refGen[msg.cam] = msg.gen;

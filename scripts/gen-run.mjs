@@ -14,6 +14,8 @@ const GEN = resolve(ROOT, "docs/generalization");
 const PORT = 4176;
 const BASE = `http://localhost:${PORT}`;
 const N = Number(process.env.GEN_N ?? 200);
+// GEN_CAMS=cli125_2 → hanya seed uji dengan preset "Armada CLI-125 · 2 CCTV" → raw_test_cli125_2.json
+const CAMS = process.env.GEN_CAMS ?? "";
 mkdirSync(GEN, { recursive: true });
 
 if (!process.argv.includes("--no-build")) execSync("npm run build", { cwd: ROOT, stdio: "inherit" });
@@ -45,14 +47,17 @@ const page = await ctx.newPage();
 const errors = [];
 page.on("pageerror", (e) => errors.push(e.message));
 page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
-await page.goto(`${BASE}/#/dashboard?shot=1&scenario=peak_hour&lab=3`);
+await page.goto(`${BASE}/#/dashboard?shot=1&scenario=peak_hour&lab=3${CAMS ? `&cams=${CAMS}` : ""}`);
 await page.waitForFunction(() => typeof window.__themisGen === "function", null, { timeout: 60000 });
 await page.waitForTimeout(4000);
 
-for (const [name, seed0] of [
-  ["raw_calib.json", 0],
-  ["raw_test.json", 10000],
-]) {
+const RUNS = CAMS
+  ? [[`raw_test_${CAMS}.json`, 10000]]
+  : [
+      ["raw_calib.json", 0],
+      ["raw_test.json", 10000],
+    ];
+for (const [name, seed0] of RUNS) {
   const t0 = Date.now();
   await page.evaluate(([n, s]) => window.__themisGen(n, s), [N, seed0]);
   const res = await page.evaluate(() => window.__genResult);
