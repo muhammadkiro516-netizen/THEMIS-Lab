@@ -1,0 +1,83 @@
+# Perubahan final THEMIS (cabang `final/12des`)
+
+Dikerjakan dari `themis-final-pack/PROMPT_FINAL_CLAUDE_CODE.md` dan `specs/01–10`. Semua data di aplikasi adalah
+**data simulasi**.
+
+URL produksi: _diisi setelah deploy_
+
+## Status fase
+
+| Fase | Isi | Status |
+| --- | --- | --- |
+| A | Lab Kamera: teks, font Barlow / Barlow Semi Condensed / IBM Plex Mono, garis polos, animasi (spec 06) | Selesai |
+| B | Mesin fase perjalanan + zona diam, snapshot saat pintu tertutup (spec 02) | Selesai |
+| C | Isyarat Peron: papan + LED pintu di 3D, preset kamera Peron, halaman `/#/peron` (spec 01) | Selesai |
+| D | Aksesibilitas: StatusGlyph 4 penanda, simulasi buta warna, bantuan pindah gerbong, gerak dikurangi (spec 03) | Selesai |
+| E | 2D Petugas sebagai bawaan, tur baru, grafik 30 titik berlabel jam, panel waktu berhenti + uji pengaman, perbaikan bug (spec 04 §1, spec 07) | Selesai |
+| K | Ruang Kendali multi-kereta, 4 peran, aturan wewenang, log audit (spec 09) | Selesai |
+| L | Mode pengumuman Petugas/Otomatis, ID/EN, label "Otomatis"/"Disetujui petugas" (spec 10) | Selesai |
+| F | `/#/uji` 2D lawan 3D (spec 04 §2) | Selesai (belum ada data peserta — sengaja tidak ada data contoh) |
+| G | Uji generalisasi 50/200 skenario (spec 05) | Selesai, hasil di `docs/GENERALIZATION.md` |
+| H | Simulasi peron tanpa vs dengan Isyarat Peron (spec 01 §4) | Selesai |
+| I | Landing: baris hero, seksi Isyarat Peron + QR ke `/#/peron`, Kenapa kami yakin, README | Selesai |
+| J | Screenshot 01–18 + sebelum/sesudah, video demo, dokumen ini | Selesai |
+
+Uji otomatis: `npx tsc -b` hijau, `npm run build` hijau, `npx vitest run` 38 tes lulus (9 berkas).
+Konsol browser pada skrip screenshot: 0 galat (sisa peringatan `THREE.Clock` berasal dari pustaka three/drei).
+
+## Keputusan yang diambil sendiri
+
+1. **Port dev** tetap 3200 (dari `vite.config`), bukan 5173.
+2. **Kecepatan simulasi** 1× / 6× / 20×, bawaan 6× agar fase perjalanan terlihat dalam demo singkat; mode `?shot=1`
+   memakai 1× supaya screenshot stabil. Hitung mundur di layar adalah detik simulasi.
+3. **Gerbong wanita** = gerbong 1 dan 10 (`WOMEN_CARS`).
+4. **Skor saran**: "keyakinan" lama sebenarnya skor gabungan. Sekarang label "skor" (masih nyaman + ruang kosong −
+   jarak) dan "keyakinan kamera" ditampilkan terpisah; peringkat diuji menurun monoton.
+5. **Posisi tangga** per stasiun (`stairsAt`) adalah perkiraan demo, ditulis jelas di UI.
+6. **Snapshot ditandai "perkiraan"** bila umurnya lebih dari satu antarstasiun.
+7. **Pengaman waktu berhenti**: rata-rata 5 berhenti terakhir di satu stasiun > dasar + 5% → layar peron stasiun itu
+   "Info gerbong dinonaktifkan sementara". Sakelar "Uji pengaman" (+6 dtk) ada di tab Sistem untuk demo.
+8. **Ruang Kendali**: armada 24 rangkaian dimulai sudah berjalan 5 menit simulasi agar antrean tidak kosong; jam
+   simulasi mulai 06.30. Pembatas beban kerja dan kedaluwarsa kartu memakai detik simulasi.
+9. **Uji 2D/3D**: di mode uji semua petunjuk jawaban disembunyikan (panah saran, label "Tujuan pindah", papan
+   "PALING LEGA"), kamera 3D tetap membingkai 10 gerbong. Waktu dihitung dua bingkai setelah data dimuat.
+10. **Uji generalisasi**: variasi tata letak parametris sederhana (separuh kursi dipakai; kotak kursi roda dekat
+    pintu 2), bukan model 3D baru. Kamera miring/beda tinggi diterapkan saat render; pipeline tetap memakai kalibrasi
+    nominal. Fusi 4 kamera dipindah ke satu fungsi `fuse()` yang dipakai demo dan uji (logika tidak diubah).
+    Skenario berkeyakinan < 0,5 dilaporkan terpisah ("TIDAK PASTI") — MAE semua skenario apa adanya tetap dicantumkan.
+11. **QR** dibuat oleh encoder kecil sendiri (`src/lib/qr.ts`) agar tidak menambah dependensi; diverifikasi dengan
+    `BarcodeDetector` Chrome (versi 1, 4, 7 terbaca benar). QR mengikuti alamat situs yang sedang dibuka.
+12. **Parameter URL demo**: `phase`, `scenario`, `view`, `focus=peron`, `cvd`, `lab`, `labn`, `role`, `tab=sim`.
+13. **MP4**: `ffmpeg` sistem tidak ada; video dikonversi lewat MediaRecorder Chrome (H.264) bila didukung.
+
+## Checklist spec 06 (Lab Kamera)
+
+- [x] Barlow untuk UI, Barlow Semi Condensed untuk angka besar (`tabular-nums`), IBM Plex Mono untuk nilai teknis;
+      font lama (Inter, JetBrains Mono, Plus Jakarta Sans) dihapus.
+- [x] Judul panel huruf kalimat; kapital hanya untuk status dan label kamera.
+- [x] Teks: "Seret untuk memutar · klik kubah untuk memilih kamera", tab "Scan / Lantai / Asli",
+      "Mengikuti skenario dasbor", "Dihitung dari piksel kamera, bukan dari jumlah penumpang simulasi."
+- [x] Koma desimal (0,97) dan satuan selalu ada.
+- [x] Garis kuning putus-putus → garis polos tipis bergradasi; pemisah CAM di denah → garis polos + label CAM.
+- [x] Palet dipertahankan; area tertutup diberi arsir, area tak terbaca diberi titik.
+- [x] StatusGlyph di kartu hasil Lab.
+- [x] Angka bergulir 350 ms; chip gerbong berkilat sekali saat berubah dan terangkat dengan garis bawah oranye saat
+      dipilih; denyut kubah kamera aktif; transisi cahaya 400 ms dan monitor berkedip padam; tooltip denah
+      "CAM n · X% tertutup · keyakinan 0,94"; penghitung "±N org berpindah".
+- [x] Panel Sistem hanya angka terukur: fps, ms per tangkapan, ms segmentasi worker, kamera aktif/total.
+- [x] `prefers-reduced-motion` dihormati (denyut, kamera terbang dipotong langsung).
+- [x] `docs/shots/final/lab_sebelum_sesudah.png`.
+
+## fps sebelum / sesudah
+
+_diisi dari pengukuran_
+
+## Perlu diperhatikan saat demo
+
+- Buka `/#/dashboard`: tampilan bawaan 2D. Indikator perjalanan di header selalu terlihat; tombol 1×/6×/20×.
+- Menjelang stasiun panel berubah menjadi "Saran ditahan · kereta mendekati {stasiun}", saat berhenti
+  "… pintu terbuka". Ini disengaja (zona diam).
+- "Jalankan saran" di Lab hanya aktif saat kereta berjalan; demo otomatis 70 dtk melompat ke fase berjalan sendiri.
+- Uji generalisasi 200 skenario butuh ±1–2 menit dan menahan animasi Lab selama berjalan.
+- Hasil uji 2D/3D baru ada setelah orang sungguhan mengerjakannya; jangan mengutip angka sebelum ada data.
+- Suara pengumuman memakai suara browser; bila tidak ada suara Indonesia, panel memberi tahu.

@@ -22,6 +22,7 @@ import { SIMULATION_TICK_MS } from "@/lib/constants";
 import { useJourneyDriver } from "@/store/useJourney";
 import { useAutoAnnouncer } from "@/store/useVoice";
 import { isShotMode, markReady } from "@/lib/shot";
+import { useShotParams } from "@/lib/shotParams";
 import { prefetchVariants } from "@/three/models";
 import { CabinLab } from "@/cabin/CabinLab";
 import { useCabinLab } from "@/cabin/useCabinLab";
@@ -71,11 +72,8 @@ export function Dashboard() {
   useJourneyDriver(!isLive);
   useAutoAnnouncer();
 
-  // Tautan langsung ke Lab Kamera: #/dashboard?lab=3 (dipakai skrip screenshot).
-  useEffect(() => {
-    const m = window.location.hash.match(/[?&]lab=(\d+)/);
-    if (m) useCabinLab.getState().openLab(Math.min(10, Math.max(1, Number(m[1]))));
-  }, []);
+  // Parameter URL demo/screenshot: phase, scenario, view, focus, cvd, lab, labn.
+  useShotParams();
 
   // Penanda siap untuk skrip screenshot.
   useEffect(() => {

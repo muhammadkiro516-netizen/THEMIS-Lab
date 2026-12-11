@@ -542,7 +542,7 @@ function StepBtn({ children, onClick, label }: { children: ReactNode; onClick: (
 function FloorCard() {
   const [view, setView] = useState<FloorView>("occ");
   return (
-    <div className="rounded-[12px] bg-cr-panel p-3">
+    <div className="rounded-[12px] bg-cr-panel p-3" data-shot="denah">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-1.5">
           <Eyebrow className="text-white/85">Denah lantai · gabungan 4 kamera</Eyebrow>

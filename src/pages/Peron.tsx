@@ -11,6 +11,7 @@ import { A11yMenu } from "@/components/a11y/A11yMenu";
 import { AssistButton } from "@/components/assist/AssistModal";
 import { isShotMode, markReady } from "@/lib/shot";
 import { cn } from "@/lib/cn";
+import { useShotParams } from "@/lib/shotParams";
 
 const PlatformSimTab = lazy(() => import("@/components/peron/PlatformSimTab").then((m) => ({ default: m.PlatformSimTab })));
 
@@ -56,6 +57,7 @@ export function spokenSummary(dest: string, minutes: number, cues: CarCue[]): st
  */
 export function Peron() {
   useJourneyDriver(false);
+  useShotParams();
   const [tab, setTab] = useState<"layar" | "sim">(() =>
     window.location.hash.includes("tab=sim") ? "sim" : "layar",
   );
