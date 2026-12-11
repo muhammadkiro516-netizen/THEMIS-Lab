@@ -30,11 +30,11 @@ import { TOTAL_CARS } from "@/lib/constants";
 import { CUE } from "@/lib/theme";
 import { cn } from "@/lib/cn";
 
-const ROLES: { id: KendaliRole; label: string; icon: typeof Radio }[] = [
-  { id: "operator", label: "Operator THEMIS", icon: Radio },
-  { id: "peron", label: "Petugas peron", icon: Users },
-  { id: "pkd", label: "Petugas di kereta (PKD)", icon: TrainFront },
-  { id: "teknisi", label: "Teknisi kamera", icon: Wrench },
+const ROLES: { id: KendaliRole; label: string; short: string; icon: typeof Radio }[] = [
+  { id: "operator", label: "Operator THEMIS", short: "Operator", icon: Radio },
+  { id: "peron", label: "Petugas peron", short: "Peron", icon: Users },
+  { id: "pkd", label: "Petugas di kereta (PKD)", short: "PKD", icon: TrainFront },
+  { id: "teknisi", label: "Teknisi kamera", short: "Teknisi", icon: Wrench },
 ];
 
 const LAST = STATIONS.length - 1;
@@ -64,19 +64,21 @@ export function Kendali() {
             <ArrowLeft size={15} /> Dasbor
           </a>
           <h1 className="mr-2 text-[18px] font-bold">Ruang Kendali</h1>
-          <div className="order-3 flex w-full gap-1 overflow-x-auto rounded-[12px] bg-tint p-1 md:order-none md:w-auto" role="tablist" aria-label="Pilih peran">
+          <div className="order-3 grid w-full grid-cols-4 gap-1 rounded-[12px] bg-tint p-1 md:order-none md:flex md:w-auto" role="tablist" aria-label="Pilih peran">
             {ROLES.map((r) => (
               <button
                 key={r.id}
                 role="tab"
                 aria-selected={role === r.id}
+                aria-label={r.label}
                 onClick={() => setRole(r.id)}
                 className={cn(
-                  "inline-flex shrink-0 items-center gap-1.5 rounded-[9px] px-3 py-1.5 text-[14px] font-semibold transition-colors",
+                  "inline-flex shrink-0 items-center justify-center gap-1.5 rounded-[9px] px-2 py-1.5 text-[14px] font-semibold transition-colors md:px-3",
                   role === r.id ? "bg-primary text-white" : "text-muted hover:text-ink",
                 )}
               >
-                <r.icon size={14} aria-hidden /> {r.label}
+                <r.icon size={14} aria-hidden /> <span className="md:hidden">{r.short}</span>
+                <span className="hidden md:inline">{r.label}</span>
               </button>
             ))}
           </div>

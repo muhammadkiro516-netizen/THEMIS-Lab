@@ -5,3 +5,7 @@ dist
 *.tsbuildinfo
 .vercel
 themis-final-pack/
+
+# video demo (besar; ada di zip serah terima)
+docs/shots/final/*.webm
+docs/shots/final/*.mp4

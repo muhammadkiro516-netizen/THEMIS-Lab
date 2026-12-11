@@ -48,7 +48,12 @@ Konsol browser pada skrip screenshot: 0 galat (sisa peringatan `THREE.Clock` ber
 11. **QR** dibuat oleh encoder kecil sendiri (`src/lib/qr.ts`) agar tidak menambah dependensi; diverifikasi dengan
     `BarcodeDetector` Chrome (versi 1, 4, 7 terbaca benar). QR mengikuti alamat situs yang sedang dibuka.
 12. **Parameter URL demo**: `phase`, `scenario`, `view`, `focus=peron`, `cvd`, `lab`, `labn`, `role`, `tab=sim`.
-13. **MP4**: `ffmpeg` sistem tidak ada; video dikonversi lewat MediaRecorder Chrome (H.264) bila didukung.
+13. **MP4**: `ffmpeg` sistem tidak ada; video dikonversi lewat MediaRecorder Chrome (H.264, 1920 px, 1:45).
+    Video (`docs/shots/final/demo_final.webm` dan `.mp4`) tidak dimasukkan ke git karena mp4 > 100 MB; ada di
+    `~/Desktop/THEMIS_final_shots.zip`. Buat ulang dengan `node scripts/demo-video.mjs`.
+14. **Ruang Kendali di HP**: tab peran memakai label pendek (Operator / Peron / PKD / Teknisi) di bawah 768 px.
+15. **Screenshot** dibuat ulang dengan `node scripts/shots.mjs` (subset: `SHOTS=09,16 node scripts/shots.mjs --no-build`).
+    `lab_sebelum_sesudah.png` memakai ukuran dan jumlah penumpang yang sama dengan gambar acuan (1440×900, 200 org).
 
 ## Checklist spec 06 (Lab Kamera)
 
@@ -70,7 +75,17 @@ Konsol browser pada skrip screenshot: 0 galat (sisa peringatan `THREE.Clock` ber
 
 ## fps sebelum / sesudah
 
-_diisi dari pengukuran_
+Diukur 11 Des 2026 di Mac ini, Chrome headless (GPU Metal), 1920×1080, 6 detik `requestAnimationFrame` per halaman,
+build produksi. "Sebelum" = commit `099731b` (awal cabang), "sesudah" = cabang `final/12des`.
+
+| Halaman | Sebelum | Sesudah |
+| --- | --- | --- |
+| Dasbor 3D Twin | 60,0 fps · p95 16,8 ms · 0% bingkai > 20 ms | 60,0 fps · p95 16,8 ms · 0% bingkai > 20 ms |
+| Dasbor 2D | 60,0 fps · p95 16,7 ms · 0% | 60,0 fps · p95 16,7 ms · 0% |
+| Lab Kamera (gerbong 3) | 60,0 fps · p95 16,7 ms · 0% | 60,0 fps · p95 16,8 ms · 0% |
+
+Keduanya mentok di batas vsync 60 Hz, jadi tidak ada penurunan yang terukur. Angka ini dari satu mesin; laptop yang
+lebih lemah bisa berbeda (render adaptif tetap aktif). Skrip ukur ada di catatan sesi, bukan di repo.
 
 ## Perlu diperhatikan saat demo
 

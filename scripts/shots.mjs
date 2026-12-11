@@ -180,8 +180,11 @@ if (want("09") || want("10") || want("11") || want("lab")) {
   if (want("09")) await shot(page, "09_lab_120_penumpang.png");
   if (want("10")) await shot(page, "10_lab_denah_lantai.png", { clip: await page.locator('[data-shot="denah"]').boundingBox() });
   if (want("lab")) {
-    // berdampingan: design/lab_sebelum.png vs Lab sekarang
-    const after = readFileSync(resolve(OUT, "09_lab_120_penumpang.png")).toString("base64");
+    // berdampingan: design/lab_sebelum.png (1440×900, 200 penumpang) vs Lab sekarang pada kondisi yang sama
+    const lp = await newPage(1440, 900);
+    await open(lp, "#/dashboard?shot=1&scenario=peak_hour&lab=3&labn=200", 9000);
+    const after = (await lp.screenshot()).toString("base64");
+    await lp.context().close();
     const beforePath = resolve(ROOT, "themis-final-pack/design/lab_sebelum.png");
     if (existsSync(beforePath)) {
       const before = readFileSync(beforePath).toString("base64");
