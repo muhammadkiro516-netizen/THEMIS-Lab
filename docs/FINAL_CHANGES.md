@@ -3,7 +3,11 @@
 Dikerjakan dari `themis-final-pack/PROMPT_FINAL_CLAUDE_CODE.md` dan `specs/01–10`. Semua data di aplikasi adalah
 **data simulasi**.
 
-URL produksi: _diisi setelah deploy_
+URL produksi: **https://themis-ai4sdgs-kelompok37.vercel.app** (deploy 11 Des 2026; `/#/`, `/#/dashboard`, `/#/peron`,
+`/#/kendali`, `/#/uji` dicek: status 200, konsol 0 galat).
+
+Git: `final/12des` sudah di-merge ke `main` (lokal). `git push origin main` **ditolak** (403, akun ini tidak punya hak
+tulis ke `reynaldo0/THEMIS`); tidak dipaksa. Semua cabang disimpan di `../themis-final.bundle`.
 
 ## Status fase
 
@@ -52,7 +56,9 @@ Konsol browser pada skrip screenshot: 0 galat (sisa peringatan `THREE.Clock` ber
     Video (`docs/shots/final/demo_final.webm` dan `.mp4`) tidak dimasukkan ke git karena mp4 > 100 MB; ada di
     `~/Desktop/THEMIS_final_shots.zip`. Buat ulang dengan `node scripts/demo-video.mjs`.
 14. **Ruang Kendali di HP**: tab peran memakai label pendek (Operator / Peron / PKD / Teknisi) di bawah 768 px.
-15. **Screenshot** dibuat ulang dengan `node scripts/shots.mjs` (subset: `SHOTS=09,16 node scripts/shots.mjs --no-build`).
+15. **`.vercelignore`** mengecualikan `docs/shots`, `docs/generalization`, video, dan paket spesifikasi dari unggahan
+    Vercel (batas 100 MB per berkas); situs tidak membutuhkannya.
+16. **Screenshot** dibuat ulang dengan `node scripts/shots.mjs` (subset: `SHOTS=09,16 node scripts/shots.mjs --no-build`).
     `lab_sebelum_sesudah.png` memakai ukuran dan jumlah penumpang yang sama dengan gambar acuan (1440×900, 200 org).
 
 ## Checklist spec 06 (Lab Kamera)
