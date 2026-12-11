@@ -5,17 +5,17 @@ const STEPS = [
   {
     icon: SlidersHorizontal,
     title: "Pilih kondisi kereta",
-    text: "Di atas tampilan 3D, pilih kondisi seperti “Jam Sibuk” atau “Tidak Merata”.",
+    text: "Di atas tampilan 2D Petugas, pilih kondisi seperti “Jam Sibuk” atau “Tidak Merata”.",
   },
   {
     icon: Sparkles,
     title: "Lihat saran THEMIS",
-    text: "Gerbong merah dan panah oranye menunjukkan ke mana penumpang sebaiknya pindah.",
+    text: "Saat kereta berjalan, panah oranye menunjukkan ke mana penumpang sebaiknya pindah. Menjelang stasiun, saran ditahan (zona diam).",
   },
   {
     icon: MousePointerClick,
     title: "Klik gerbong mana pun",
-    text: "Kamera mendekat dan panel kanan menampilkan detail gerbong tersebut.",
+    text: "Panel kanan menampilkan detail gerbong. Coba juga Layar peron, Ruang Kendali, dan 3D Twin.",
   },
 ];
 
@@ -30,7 +30,7 @@ export function DemoGuide() {
         />
         <ol className="mt-12 grid gap-4 md:grid-cols-3">
           {STEPS.map((s, i) => (
-            <li key={s.title} className="card rounded-3xl p-6">
+            <li key={s.title} className="card rounded-[14px] p-6">
               <div className="flex items-center justify-between">
                 <span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary font-mono text-label font-medium text-white">
                   {i + 1}
@@ -43,14 +43,14 @@ export function DemoGuide() {
           ))}
         </ol>
 
-        <div className="mt-12 overflow-hidden rounded-3xl bg-primary px-6 py-12 text-center sm:px-12">
+        <div className="mt-12 overflow-hidden rounded-[14px] bg-primary px-6 py-12 text-center sm:px-12">
           <h2 className="font-display text-display font-bold text-white">Siap melihat kereta bekerja?</h2>
           <p className="mx-auto mt-3 max-w-xl text-body text-white/75">
             Digital twin 3D 10 gerbong dengan data simulasi yang diperbarui setiap 4 detik.
           </p>
           <a
             href="#/dashboard"
-            className="group mt-8 inline-flex items-center gap-2 rounded-full bg-accent py-2 pl-6 pr-2 text-body font-semibold text-white shadow-float transition hover:brightness-105"
+            className="btn-signal group mt-8 inline-flex items-center gap-2 rounded-full bg-accent py-2 pl-6 pr-2 text-body font-semibold text-on-accent shadow-float"
           >
             Coba Demo Langsung
             <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white/20 transition group-hover:translate-x-0.5">

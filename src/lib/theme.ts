@@ -5,9 +5,22 @@
  */
 export const BRAND = {
   primary: "#2D2A70",
-  accent: "#EC6C25",
-  ink: "#1F2937",
+  /** Oranye sinyal: hanya aksi utama, kamera aktif, sapuan scan. */
+  accent: "#FF6A13",
+  ink: "#121833",
   white: "#FFFFFF",
+} as const;
+
+/** Ruang kendali (Lab Kamera, latar gelap). */
+export const CONTROL = {
+  bg: "#070B1A",
+  panel: "#0E1430",
+  raise: "#151D42",
+  line: "#1E2752",
+  /** Garis kuning keselamatan KRL (motif tipis). */
+  safety: "#FFD400",
+  /** Kamera tidak aktif (kerucut, garis kebenaran simulasi). */
+  idle: "#7C83E8",
 } as const;
 
 /** Campur dua warna hex (t = 0 → a, t = 1 → b). */
@@ -39,4 +52,18 @@ export const SCENE = {
   city: tint(BRAND.primary, 0.16),
   hemiGround: tint(BRAND.primary, 0.22),
   fill: tint(BRAND.primary, 0.25),
+} as const;
+
+/**
+ * Token Isyarat Peron (layar peron, papan per gerbong, bar LED pintu).
+ * Dasbor dan Lab tetap memakai palet status `DENSITY_COLOR`.
+ */
+export const CUE = {
+  lega: "#2BB3A3",
+  sedang: "#F2B33D",
+  padat: "#E5484D",
+  off: "#2A3142",
+  pidBg: "#0D1220",
+  pidTile: "#151B2C",
+  uncertain: "#8A93A8",
 } as const;

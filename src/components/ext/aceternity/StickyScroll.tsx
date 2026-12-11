@@ -31,7 +31,7 @@ export function StickyScroll({ items }: { items: StickyItem[] }) {
         {items.map((it, i) => (
           <div key={it.title} className="flex min-h-[46vh] flex-col justify-center py-8 lg:min-h-[60vh]">
             <motion.div animate={{ opacity: active === i ? 1 : 0.3 }} transition={{ duration: 0.3 }}>
-              <div className="eyebrow text-accent">{it.eyebrow}</div>
+              <div className="eyebrow text-accent-ink">{it.eyebrow}</div>
               <h3 className="mt-3 font-display text-display font-bold text-ink">{it.title}</h3>
               <p className="mt-4 max-w-md text-body text-muted">{it.description}</p>
             </motion.div>

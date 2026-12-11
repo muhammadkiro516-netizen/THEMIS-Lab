@@ -5,6 +5,7 @@ import * as THREE from "three";
 import { carX } from "@/three/models";
 import { useCameraFlyTo, type CamKey } from "@/three/useCameraFlyTo";
 import { useThemisStore, type CameraFocus } from "@/store/useThemisStore";
+import { useViewPrefs } from "@/store/useViewPrefs";
 
 /**
  * Sutradara kamera dashboard. Menerjemahkan `cameraFocus` di store menjadi
@@ -33,6 +34,11 @@ export function CameraDirector({ cam, target }: Props) {
 
   useEffect(() => {
     // Saat kembali ke dashboard, jangan ulang intro sapuan.
+    // Mode uji: kamera bawaan tetap (tanpa sapuan / zoom ke gerbong).
+    if (useViewPrefs.getState().testMode && focus.kind !== "pair") {
+      pending.current = null;
+      return;
+    }
     pending.current = focus.kind === "sweep" && sweepPlayed ? { kind: "default" } : focus;
   }, [focus]);
 
@@ -75,6 +81,11 @@ function keysFor(f: CameraFocus, cam: Props["cam"], target: Props["target"]): Ca
       const span = Math.abs(x2 - x1) + 6;
       const dist = Math.max(12, span * 0.95);
       return [{ pos: v(mid + span * 0.12, 3.2 + dist * 0.38, dist), target: v(mid, 1.6, 0), dur: 1.6 }];
+    }
+    case "peron": {
+      // Setinggi mata orang di peron (±1,6 m): 3–4 papan + kereta yang masuk.
+      const a = carX(3);
+      return [{ pos: v(a - 4.2, 1.25, -5.6), target: v(carX(5) + 1.5, 1.2, -2.6), dur: 1.8 }];
     }
     default:
       return [def];

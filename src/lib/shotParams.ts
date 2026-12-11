@@ -1,0 +1,48 @@
+import { useEffect } from "react";
+import { useJourney } from "@/store/useJourney";
+import { useThemisStore } from "@/store/useThemisStore";
+import { useA11y, type CvdMode } from "@/store/useA11y";
+import { useCabinLab } from "@/cabin/useCabinLab";
+import type { JourneyPhase } from "@/engine/journey";
+import type { ScenarioName } from "@/types";
+import { SCENARIOS } from "@/engine/scenarios";
+import { isShotMode } from "@/lib/shot";
+
+function param(name: string): string | null {
+  const m = window.location.hash.match(new RegExp(`[?&]${name}=([^&]+)`));
+  return m ? decodeURIComponent(m[1]) : null;
+}
+
+/**
+ * Parameter URL untuk demo dan skrip screenshot (dibaca sekali saat halaman dibuka):
+ *   phase=RUNNING|APPROACH|DWELL   scenario=peak_hour   view=2d|3d   focus=peron
+ *   cvd=protan|deutan|gray         lab=3  labn=120
+ * Mode `?shot=1` juga menyetel kecepatan 1× agar fase tidak cepat berganti.
+ */
+export function useShotParams() {
+  useEffect(() => {
+    if (isShotMode()) {
+      useJourney.getState().setSpeed(1);
+      // Kendali kecil untuk skrip video demo (hanya mode shot).
+      (window as unknown as Record<string, unknown>).__themis = {
+        jumpTo: (p: JourneyPhase) => useJourney.getState().jumpTo(p),
+      };
+    }
+    const sc = param("scenario");
+    if (sc && sc in SCENARIOS) useThemisStore.getState().setScenario(sc as ScenarioName);
+    const view = param("view");
+    if (view === "2d" || view === "3d") useThemisStore.getState().setViewMode(view);
+    const ph = param("phase");
+    if (ph === "RUNNING" || ph === "APPROACH" || ph === "DWELL") useJourney.getState().jumpTo(ph as JourneyPhase);
+    const cvd = param("cvd");
+    if (cvd === "protan" || cvd === "deutan" || cvd === "gray") useA11y.getState().setCvd(cvd as CvdMode);
+    const focus = param("focus");
+    if (focus === "peron") window.setTimeout(() => useThemisStore.getState().focusCamera({ kind: "peron" }), 600);
+    const lab = param("lab");
+    if (lab) {
+      useCabinLab.getState().openLab(Math.min(10, Math.max(1, Number(lab) || 1)));
+      const n = Number(param("labn"));
+      if (n > 0) window.setTimeout(() => useCabinLab.getState().setManualCount(Math.min(260, n)), 300);
+    }
+  }, []);
+}

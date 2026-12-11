@@ -10,6 +10,7 @@ import { generateAnnouncement } from "@/engine/announcement";
 import { generateWarnings } from "@/engine/warning";
 import { computeCales } from "@/engine/cales";
 import { stationAt, DEFAULT_STATION_INDEX } from "@/engine/stations";
+import { isShotMode, seeded } from "@/lib/shot";
 import type {
   Announcement,
   CalesMetrics,
@@ -36,9 +37,10 @@ export type CameraFocus =
   | { kind: "default" }
   | { kind: "sweep" }
   | { kind: "car"; carId: number }
-  | { kind: "pair"; from: number; to: number };
+  | { kind: "pair"; from: number; to: number }
+  | { kind: "peron" };
 
-export type PanelTab = "status" | "reko" | "detail" | "sistem";
+export type PanelTab = "status" | "reko" | "detail" | "bantuan" | "sistem";
 
 interface ThemisState {
   scenario: ScenarioName;
@@ -62,6 +64,12 @@ interface ThemisState {
   cameraFocus: CameraFocus & { nonce: number };
   panelTab: PanelTab;
   tourStep: number | null;
+  /** Okupansi yang ditimpa hasil kamera di Lab Kamera (carId → rasio). */
+  overrides: Record<number, number>;
+  /** Keyakinan kamera per gerbong (dari Lab Kamera; bawaan simulasi 0,92). */
+  confidence: Record<number, number>;
+  /** Kamera jenuh per gerbong (lapor ≥75%). */
+  saturated: Record<number, boolean>;
 
   setScenario: (s: ScenarioName) => void;
   selectCar: (carId: number | null) => void;
@@ -74,9 +82,29 @@ interface ThemisState {
   focusRecommendation: () => void;
   setPanelTab: (t: PanelTab) => void;
   setTourStep: (n: number | null) => void;
+  setOverride: (carId: number, ratio: number | null) => void;
+  setCameraMeta: (carId: number, confidence: number | null, saturated?: boolean) => void;
+  clearOverrides: () => void;
+  /** Ganti isi 10 gerbong langsung (halaman uji). */
+  loadRatios: (ratios: number[]) => void;
 }
 
 const initialCars = buildCars(SCENARIOS[DEFAULT_SCENARIO].cars);
+
+const VIEW_KEY = "themis-view";
+/** Petugas memakai 2D (paling cepat dibaca) → bawaan "2d". 3D = alat rekayasa. */
+function loadView(): "2d" | "3d" {
+  try {
+    const v = localStorage.getItem(VIEW_KEY);
+    if (v === "3d" || v === "2d") return v;
+  } catch {
+    /* abaikan */
+  }
+  return "2d";
+}
+
+// Mode screenshot: jitter memakai seed tetap agar hasil sama tiap kali.
+const rng = isShotMode() ? seeded(37) : Math.random;
 
 function initialLog(): TimelineEvent[] {
   return [
@@ -100,7 +128,7 @@ export const useThemisStore = create<ThemisState>((set, get) => ({
   announcement: generateAnnouncement(analyzeFleet(initialCars)),
   cales: buildCales(initialCars, {}, {}),
   calesHistory: {},
-  history: [toHistoryPoint(initialCars, 0)],
+  history: seedHistory(SCENARIOS[DEFAULT_SCENARIO].cars),
   eventLog: initialLog(),
   selectedCarId: null,
   hoveredCarId: null,
@@ -108,10 +136,13 @@ export const useThemisStore = create<ThemisState>((set, get) => ({
   tick: 0,
   tickMs: SIMULATION_TICK_MS,
   stationIndex: DEFAULT_STATION_INDEX,
-  viewMode: "3d",
+  viewMode: loadView(),
   cameraFocus: { kind: "sweep", nonce: 0 },
   panelTab: "reko",
   tourStep: null,
+  overrides: {},
+  confidence: {},
+  saturated: {},
 
   setScenario: (scenario) => {
     const def = SCENARIOS[scenario];
@@ -126,6 +157,9 @@ export const useThemisStore = create<ThemisState>((set, get) => ({
     };
     set({
       scenario,
+      overrides: {},
+      confidence: {},
+      saturated: {},
       cars,
       warnings: generateWarnings(cars, TRAIN_ID),
       recommendation: buildRecommendation(cars),
@@ -134,7 +168,7 @@ export const useThemisStore = create<ThemisState>((set, get) => ({
       announcement: generateAnnouncement(redistribution),
       cales: buildCales(cars, get().calesHistory, {}),
       calesHistory: {},
-      history: [toHistoryPoint(cars, 0)],
+      history: seedHistory(def.cars),
       tick: 0,
       eventLog: [event, ...get().eventLog].slice(0, 40),
       selectedCarId: null,
@@ -168,9 +202,62 @@ export const useThemisStore = create<ThemisState>((set, get) => ({
   },
   setPanelTab: (panelTab) => set({ panelTab }),
   setTourStep: (tourStep) => set({ tourStep }),
+  setOverride: (carId, ratio) => {
+    const overrides = { ...get().overrides };
+    if (ratio == null) delete overrides[carId];
+    else overrides[carId] = ratio;
+    // Hitung ulang turunan (saran, peringatan, pengumuman) tanpa memajukan waktu.
+    const cars = buildCars(get().cars.map((c) => overrides[c.carId] ?? c.occupancyRatio));
+    const redistribution = analyzeFleet(cars);
+    set({
+      overrides,
+      cars,
+      warnings: generateWarnings(cars, TRAIN_ID),
+      recommendation: buildRecommendation(cars),
+      redistribution,
+      announcement: generateAnnouncement(redistribution),
+      doorStates: buildDoorStates(cars, redistribution),
+    });
+  },
+  setCameraMeta: (carId, conf, sat = false) => {
+    const confidence = { ...get().confidence };
+    const saturated = { ...get().saturated };
+    if (conf == null) {
+      delete confidence[carId];
+      delete saturated[carId];
+    } else {
+      if (Math.abs((confidence[carId] ?? -1) - conf) < 0.02 && (saturated[carId] ?? false) === sat) return;
+      confidence[carId] = conf;
+      saturated[carId] = sat;
+    }
+    set({ confidence, saturated });
+  },
+  clearOverrides: () => {
+    if (Object.keys(get().overrides).length === 0 && Object.keys(get().confidence).length === 0) return;
+    set({ overrides: {}, confidence: {}, saturated: {} });
+  },
+  loadRatios: (ratios) => {
+    // Tanpa saran: label "Tujuan pindah" akan membocorkan jawaban uji.
+    const cars = buildCars(ratios);
+    set({
+      overrides: {},
+      cars,
+      selectedCarId: null,
+      hoveredCarId: null,
+      redistribution: null,
+      doorStates: buildDoorStates(cars, null),
+    });
+  },
   hoverCar: (hoveredCarId) => set({ hoveredCarId }),
   toggleLive: () => set({ isLive: !get().isLive }),
-  setViewMode: (viewMode) => set({ viewMode }),
+  setViewMode: (viewMode) => {
+    try {
+      localStorage.setItem(VIEW_KEY, viewMode);
+    } catch {
+      /* abaikan */
+    }
+    set({ viewMode });
+  },
 
   nextStation: () =>
     set((s) => ({ stationIndex: Math.min(15, s.stationIndex + 1) })),
@@ -181,11 +268,13 @@ export const useThemisStore = create<ThemisState>((set, get) => ({
     const tick = state.tick + 1;
 
     const ratios = state.cars.map((_, i) => {
+      const ov = state.overrides[i + 1];
+      if (ov != null) return ov;
       // Dua gelombang berbeda fase + jitter → okupansi bergerak natural,
       // tidak monoton, sehingga grafik & indikator terlihat dinamis.
       const drift =
         Math.sin((tick + i * 3) / 5) * 0.02 + Math.sin((tick + i * 7) / 11) * 0.015;
-      return jitter(base[i] + drift, SIMULATION_JITTER);
+      return jitter(base[i] + drift, SIMULATION_JITTER, rng);
     });
 
     const cars = buildCars(ratios);
@@ -200,7 +289,7 @@ export const useThemisStore = create<ThemisState>((set, get) => ({
     }
     const cales = buildCales(cars, calesHistory, {});
     const doorStates = buildDoorStates(cars, redistribution);
-    const history = [...state.history, toHistoryPoint(cars, tick)].slice(-48);
+    const history = [...state.history, toHistoryPoint(cars, Date.now())].slice(-HISTORY_LEN);
 
     const events: TimelineEvent[] = [];
     const prevRed = countByDensity(state.cars).RED;
@@ -272,10 +361,27 @@ function buildCales(
   return map;
 }
 
-function toHistoryPoint(cars: CarOccupancy[], tick: number): HistoryPoint {
+const HISTORY_LEN = 30;
+
+function clockLabel(ms: number): string {
+  return new Date(ms).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+}
+
+/** Riwayat awal (12 titik, 4 dtk sekali) dari pola skenario, agar grafik tidak kosong saat dibuka. */
+function seedHistory(base: number[]): HistoryPoint[] {
+  const now = Date.now();
+  const n = 12;
+  const r = seeded(base.reduce((a, b) => a + Math.round(b * 100), 7));
+  return Array.from({ length: n }, (_, k) => {
+    const ratios = base.map((b, i) => Math.max(0, Math.min(1, b + Math.sin((k + i * 3) / 5) * 0.02 + (r() * 2 - 1) * 0.02)));
+    return toHistoryPoint(buildCars(ratios), now - (n - k) * SIMULATION_TICK_MS);
+  });
+}
+
+function toHistoryPoint(cars: CarOccupancy[], atMs: number): HistoryPoint {
   const counts = countByDensity(cars);
   return {
-    t: String(tick),
+    t: clockLabel(atMs),
     avg: averageOccupancy(cars),
     red: counts.RED,
     yellow: counts.YELLOW,

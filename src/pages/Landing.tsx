@@ -6,11 +6,15 @@ import { ProblemCompare } from "@/pages/landing/ProblemCompare";
 import { HowItWorks } from "@/pages/landing/HowItWorks";
 import { Features } from "@/pages/landing/Features";
 import { DemoGuide } from "@/pages/landing/DemoGuide";
+import { PlatformCueSection } from "@/pages/landing/PlatformCueSection";
+import { WhySure } from "@/pages/landing/WhySure";
 
 const SECTIONS = [
   { id: "masalah", label: "Masalah" },
   { id: "cara-kerja", label: "Cara Kerja" },
+  { id: "isyarat-peron", label: "Isyarat Peron" },
   { id: "fitur", label: "Fitur" },
+  { id: "kenapa-yakin", label: "Kenapa yakin" },
   { id: "coba", label: "Cara Mencoba" },
 ];
 
@@ -82,7 +86,7 @@ export function Landing() {
           <div className="flex items-center gap-2">
             <a
               href="#/dashboard"
-              className="hidden items-center gap-1.5 rounded-full bg-accent px-4 py-2 text-label font-semibold text-white transition hover:brightness-105 sm:inline-flex"
+              className="btn-signal hidden items-center gap-1.5 rounded-full bg-accent px-4 py-2 text-label font-semibold text-on-accent sm:inline-flex"
             >
               Coba Demo
               <ArrowRight size={14} />
@@ -100,15 +104,15 @@ export function Landing() {
         </div>
 
         {menuOpen && (
-          <div className="card mx-auto mt-2 max-w-6xl rounded-3xl p-2 md:hidden">
+          <div className="card mx-auto mt-2 max-w-6xl rounded-[14px] p-2 md:hidden">
             {SECTIONS.map((s) => (
-              <a key={s.id} href={`#${s.id}`} onClick={go(s.id)} className="block rounded-2xl px-4 py-3 text-body text-ink hover:bg-tint">
+              <a key={s.id} href={`#${s.id}`} onClick={go(s.id)} className="block rounded-xl px-4 py-3 text-body text-ink hover:bg-tint">
                 {s.label}
               </a>
             ))}
             <a
               href="#/dashboard"
-              className="mt-1 flex items-center justify-center gap-2 rounded-2xl bg-accent px-4 py-3 text-body font-semibold text-white"
+              className="btn-signal mt-1 flex items-center justify-center gap-2 rounded-xl bg-accent px-4 py-3 text-body font-semibold text-on-accent"
             >
               Coba Demo Langsung <ArrowRight size={16} />
             </a>
@@ -120,7 +124,9 @@ export function Landing() {
         <Hero />
         <ProblemCompare />
         <HowItWorks />
+        <PlatformCueSection />
         <Features />
+        <WhySure />
         <DemoGuide />
       </main>
 

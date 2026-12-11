@@ -18,9 +18,14 @@ import { useThemisStore } from "@/store/useThemisStore";
 import { useDashboardToasts } from "@/hooks/useDashboardToasts";
 import { useIsSmall } from "@/lib/useIsSmall";
 import { BRAND } from "@/lib/theme";
-import { SIMULATION_TICK_MS, ANNOUNCE_MIN_GAP_MS } from "@/lib/constants";
+import { SIMULATION_TICK_MS } from "@/lib/constants";
+import { useJourneyDriver } from "@/store/useJourney";
+import { useAutoAnnouncer } from "@/store/useVoice";
+import { isShotMode, markReady } from "@/lib/shot";
+import { useShotParams } from "@/lib/shotParams";
 import { prefetchVariants } from "@/three/models";
-import type { Announcement } from "@/types";
+import { CabinLab } from "@/cabin/CabinLab";
+import { useCabinLab } from "@/cabin/useCabinLab";
 
 /**
  * Alur baca dashboard (atas → bawah):
@@ -30,8 +35,7 @@ import type { Announcement } from "@/types";
  *   4. Pilih gerbong          (CarStrip) → detail di panel kanan
  */
 export function Dashboard() {
-  const [voiceEnabled, setVoiceEnabled] = useState(false);
-  const [firstRun] = useState(() => !localStorage.getItem(TOUR_KEY));
+  const [firstRun] = useState(() => !isShotMode() && !localStorage.getItem(TOUR_KEY));
   const step = useThemisStore((s) => s.step);
   const isLive = useThemisStore((s) => s.isLive);
   const viewMode = useThemisStore((s) => s.viewMode);
@@ -39,6 +43,8 @@ export function Dashboard() {
   const tourOpen = useThemisStore((s) => s.tourStep != null);
   const small = useIsSmall();
   const sceneReady = useSceneReady();
+  const labOpen = useCabinLab((s) => s.open);
+  const focusKind = useThemisStore((s) => s.cameraFocus.kind);
 
   useDashboardToasts();
 
@@ -62,42 +68,22 @@ export function Dashboard() {
     return () => clearTimeout(id);
   }, [firstRun, sceneReady, setTourStep]);
 
-  // Voice announcement: dipisah dari laju data. Dicek berkala, tetapi hanya
-  // diucapkan bila isi pengumuman berubah DAN sudah lewat jeda minimum.
+  // Mesin fase perjalanan (zona diam) + pengumuman suara mode Otomatis.
+  useJourneyDriver(!isLive);
+  useAutoAnnouncer();
+
+  // Parameter URL demo/screenshot: phase, scenario, view, focus, cvd, lab, labn.
+  useShotParams();
+
+  // Penanda siap untuk skrip screenshot.
   useEffect(() => {
-    if (!voiceEnabled) return;
-    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
-    const synth = window.speechSynthesis;
-    let lastKey = "";
-    let lastAt = 0;
-
-    const tryAnnounce = () => {
-      const current = useThemisStore.getState().announcement;
-      if (!current) return;
-      const key = `${current.fromCarId}>${current.toCarId}:${current.textId}`;
-      if (key === lastKey) return;
-      const now = Date.now();
-      if (lastAt !== 0 && now - lastAt < ANNOUNCE_MIN_GAP_MS) return;
-      lastKey = key;
-      lastAt = now;
-      speakAnnouncement(synth, current);
-    };
-
-    tryAnnounce();
-    const id = window.setInterval(tryAnnounce, 1500);
-    return () => {
-      window.clearInterval(id);
-      synth.cancel();
-    };
-  }, [voiceEnabled]);
+    markReady(viewMode === "2d" || sceneReady);
+    return () => markReady(false);
+  }, [viewMode, sceneReady]);
 
   return (
     <div className="flex min-h-dvh flex-col gap-2.5 bg-canvas p-2.5 lg:h-dvh lg:overflow-hidden">
-      <Header
-        voiceEnabled={voiceEnabled}
-        onToggleVoice={() => setVoiceEnabled((v) => !v)}
-        onHelp={() => setTourStep(0)}
-      />
+      <Header onHelp={() => setTourStep(0)} />
 
       <div className="flex min-h-0 flex-1 flex-col gap-2.5 lg:flex-row">
         {!small && <LeftPanel />}
@@ -107,12 +93,15 @@ export function Dashboard() {
           <InsightBar />
 
           <div
-            className="relative h-[52vh] min-h-[320px] overflow-hidden rounded-3xl border border-line bg-tint lg:h-auto lg:flex-1"
+            className="relative isolate h-[52vh] min-h-[320px] overflow-hidden rounded-[14px] border border-line bg-tint lg:h-auto lg:flex-1"
             data-tour="viewport"
           >
             {viewMode === "3d" ? (
               <>
-                <Scene />
+                {/* Saat Lab Kamera terbuka, kanvas 3D utama dijeda (lihat Scene). */}
+                <div className="absolute inset-0" style={{ visibility: labOpen ? "hidden" : "visible" }}>
+                  <Scene />
+                </div>
                 <LoadingOverlay />
                 <Legend3D />
               </>
@@ -120,74 +109,23 @@ export function Dashboard() {
               <TrainDiagram2D />
             )}
             <ViewToggle />
-            {viewMode === "3d" && (
+            {viewMode === "3d" && focusKind !== "peron" && (
               <div className="absolute right-3 top-3 z-50 hidden sm:block">
                 <CabinCameraPanel />
               </div>
             )}
           </div>
 
-          <CarStrip />
+          {viewMode === "3d" && <CarStrip />}
         </main>
 
         <RightPanel withStatus={small} />
       </div>
 
-      <Toaster position={small ? "top-center" : "bottom-right"} theme="light" options={{ fill: BRAND.ink }} />
+      {!isShotMode() && <Toaster position={small ? "top-center" : "bottom-right"} theme="light" options={{ fill: BRAND.ink }} />}
       <Tour firstRun={firstRun} />
+      {labOpen && <CabinLab />}
     </div>
   );
 }
 
-/** Ucapkan pengumuman dua bahasa: chime, Indonesia, lalu Inggris. */
-function speakAnnouncement(synth: SpeechSynthesis, current: Announcement) {
-  synth.cancel();
-
-  const pickVoice = (prefix: string) =>
-    synth.getVoices().find((v) => v.lang?.toLowerCase().startsWith(prefix)) ?? null;
-
-  const idU = new SpeechSynthesisUtterance(current.textId ?? current.text);
-  idU.lang = "id-ID";
-  idU.rate = 1;
-  const idVoice = pickVoice("id");
-  if (idVoice) idU.voice = idVoice;
-
-  const enU = new SpeechSynthesisUtterance(current.textEn ?? current.text);
-  enU.lang = "en-US";
-  enU.rate = 0.98;
-  const enVoice = pickVoice("en");
-  if (enVoice) enU.voice = enVoice;
-
-  // Ucapkan versi Inggris setelah versi Indonesia selesai.
-  idU.onend = () => synth.speak(enU);
-
-  playTrainChime();
-  window.setTimeout(() => synth.speak(idU), 900);
-}
-
-/** Chime dua nada menjelang pengumuman — meniru pengeras suara KRL. */
-function playTrainChime() {
-  if (typeof window === "undefined") return;
-  const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-  if (!AC) return;
-  try {
-    const ctx = new AC();
-    const now = ctx.currentTime;
-    [587.33, 440].forEach((freq, i) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = "sine";
-      osc.frequency.value = freq;
-      const start = now + i * 0.42;
-      gain.gain.setValueAtTime(0.0001, start);
-      gain.gain.exponentialRampToValueAtTime(0.16, start + 0.04);
-      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.5);
-      osc.connect(gain).connect(ctx.destination);
-      osc.start(start);
-      osc.stop(start + 0.55);
-    });
-    setTimeout(() => ctx.close(), 1600);
-  } catch {
-    /* AudioContext diblokir — abaikan. */
-  }
-}

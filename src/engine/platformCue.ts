@@ -1,0 +1,117 @@
+import { OCCUPANCY_GREEN_MAX, OCCUPANCY_YELLOW_MAX } from "@/lib/constants";
+
+/**
+ * Isyarat Peron — model data murni.
+ *
+ * Setiap status gerbong memakai EMPAT penanda sekaligus: jumlah segmen,
+ * jumlah ikon orang, tulisan, dan warna. Jadi tetap terbaca oleh penyandang
+ * buta warna, di layar hitam-putih, atau dari jauh.
+ */
+export type CueLevel = 1 | 2 | 3; // 1 Lega, 2 Sedang, 3 Padat
+export type CueLabel = "LEGA" | "SEDANG" | "PADAT" | "TIDAK PASTI";
+
+export interface CarCue {
+  carId: number;
+  /** null = tidak pasti (keyakinan < 0,5 atau kamera padam). */
+  level: CueLevel | null;
+  label: CueLabel;
+  segments: 0 | 1 | 2 | 3;
+  icons: 0 | 1 | 2 | 3;
+  /** Persen dibulatkan; null bila tidak pasti. */
+  percent: number | null;
+  /** Kamera jenuh → tampil "≥75%". */
+  saturated: boolean;
+  /** Data lebih tua dari satu antarstasiun → label "perkiraan". */
+  stale: boolean;
+}
+
+export const CUE_LABEL: Record<CueLevel, CueLabel> = { 1: "LEGA", 2: "SEDANG", 3: "PADAT" };
+/** Label kalimat (dipakai di UI non-PID). */
+export const CUE_TEXT: Record<CueLabel, string> = {
+  LEGA: "Lega",
+  SEDANG: "Sedang",
+  PADAT: "Padat",
+  "TIDAK PASTI": "Tidak pasti",
+};
+
+export function levelFor(ratio: number): CueLevel {
+  if (ratio < OCCUPANCY_GREEN_MAX) return 1;
+  if (ratio < OCCUPANCY_YELLOW_MAX) return 2;
+  return 3;
+}
+
+export function cueFor(
+  ratio: number,
+  confidence: number,
+  opts: { saturated?: boolean; stale?: boolean; carId: number } = { carId: 0 },
+): CarCue {
+  const stale = !!opts.stale;
+  if (!(confidence >= 0.5) || !Number.isFinite(ratio)) {
+    return {
+      carId: opts.carId,
+      level: null,
+      label: "TIDAK PASTI",
+      segments: 0,
+      icons: 0,
+      percent: null,
+      saturated: false,
+      stale,
+    };
+  }
+  const saturated = !!opts.saturated;
+  const level: CueLevel = saturated ? 3 : levelFor(ratio);
+  return {
+    carId: opts.carId,
+    level,
+    label: CUE_LABEL[level],
+    segments: level,
+    icons: level,
+    percent: Math.round(Math.max(0, ratio) * 100),
+    saturated,
+    stale,
+  };
+}
+
+/** Gerbong dengan keterisian terendah di antara cue yang pasti. */
+export function bestCar(cues: CarCue[]): number | null {
+  let best: CarCue | null = null;
+  for (const c of cues) {
+    if (c.level == null || c.percent == null) continue;
+    if (!best || c.percent < (best.percent ?? Infinity)) best = c;
+  }
+  return best ? best.carId : null;
+}
+
+/** Jarak maksimum yang boleh disarankan: lebih dari ini memicu orang berlari di peron. */
+export const MAX_SHIFT = 2;
+
+/**
+ * Kalimat untuk papan di posisi gerbong `carId`.
+ * Arah "depan" = menuju gerbong 1.
+ */
+export function signAdvice(cues: CarCue[], carId: number): string {
+  const here = cues.find((c) => c.carId === carId);
+  if (!here || here.level == null) {
+    return "Info gerbong ini tidak pasti. Tanyakan petugas peron.";
+  }
+  if (here.level === 1) return "Tunggu di sini.";
+  let pick: CarCue | null = null;
+  for (const c of cues) {
+    if (c.level !== 1 || c.percent == null) continue;
+    const d = Math.abs(c.carId - carId);
+    if (d === 0 || d > MAX_SHIFT) continue;
+    if (
+      !pick ||
+      d < Math.abs(pick.carId - carId) ||
+      (d === Math.abs(pick.carId - carId) && c.percent < (pick.percent ?? Infinity))
+    ) {
+      pick = c;
+    }
+  }
+  if (!pick) {
+    return "Semua gerbong dekat sini padat. Tunggu kereta berikutnya bila memungkinkan.";
+  }
+  const n = Math.abs(pick.carId - carId);
+  const arah = pick.carId < carId ? "depan" : "belakang";
+  return `Gerbong ${pick.carId} lebih lega, geser ${n} gerbong ke arah ${arah}.`;
+}

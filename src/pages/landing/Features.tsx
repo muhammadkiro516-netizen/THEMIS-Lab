@@ -23,7 +23,7 @@ export function Features() {
             title="Ukur ruang, bukan hitung orang"
             description="Menilai luas lantai yang benar-benar masih bisa dipakai penumpang di tiap gerbong."
             header={
-              <div className="flex flex-1 items-end gap-1.5 rounded-2xl bg-canvas p-4">
+              <div className="flex flex-1 items-end gap-1.5 rounded-xl bg-canvas p-4">
                 {[0.3, 0.45, 0.9, 0.62, 0.35, 0.2, 0.55, 0.78, 0.4, 0.25].map((v, i) => (
                   <div
                     key={i}
@@ -53,7 +53,7 @@ export function Features() {
             title="Prediksi 15 menit ke depan"
             description="Tren tiap gerbong diproyeksikan agar petugas bisa bertindak lebih dulu."
             header={
-              <svg viewBox="0 0 160 40" className="h-20 w-full rounded-2xl bg-canvas p-3" preserveAspectRatio="none" aria-hidden>
+              <svg viewBox="0 0 160 40" className="h-20 w-full rounded-xl bg-canvas p-3" preserveAspectRatio="none" aria-hidden>
                 <polyline
                   fill="none"
                   stroke="var(--brand-primary)"
