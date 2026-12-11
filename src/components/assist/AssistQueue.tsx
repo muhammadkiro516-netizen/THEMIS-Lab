@@ -32,8 +32,9 @@ const STATUS_STYLE: Record<AssistRequest["status"], string> = {
 };
 
 /** Antrean permintaan bantuan untuk petugas peron (data simulasi). */
-export function AssistQueue() {
-  const requests = useAssist((s) => s.requests);
+export function AssistQueue({ stationId }: { stationId?: string } = {}) {
+  const all = useAssist((s) => s.requests);
+  const requests = stationId ? all.filter((r) => r.stationId === stationId) : all;
   const advance = useAssist((s) => s.advance);
   const cues = useSnapshotCues();
 
