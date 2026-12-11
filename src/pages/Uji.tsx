@@ -1,4 +1,3 @@
-import { LOCK_DENSITY } from "@/lib/constants";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, ClipboardCopy, Download, Play } from "lucide-react";
 import { useThemisStore } from "@/store/useThemisStore";
@@ -48,8 +47,7 @@ export function makeQuestion(rnd: () => number, mode: Mode): Question {
   const answer = 1 + Math.floor(rnd() * 10);
   const others = ratios.filter((_, i) => i !== answer - 1);
   const gap = 0.08 + rnd() * 0.14;
-  // Jawaban selalu di bawah ambang kunci (LOCK_DENSITY), agar angkanya tetap tampil di 2D/3D.
-  ratios[answer - 1] = Math.max(0.05, Math.min(LOCK_DENSITY - 0.02, Math.round((Math.min(...others) - gap) * 100) / 100));
+  ratios[answer - 1] = Math.max(0.05, Math.round((Math.min(...others) - gap) * 100) / 100);
   return { mode, ratios, answer };
 }
 

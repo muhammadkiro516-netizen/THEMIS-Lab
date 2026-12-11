@@ -19,7 +19,8 @@ export function InsightBar({ className }: { className?: string }) {
   const setPanelTab = useThemisStore((s) => s.setPanelTab);
   const openLab = useCabinLab((s) => s.openLab);
   const gate = useAdviceGate();
-  const lockedCount = useThemisStore((s) => s.cars.filter((c) => isLocked(c.occupancyRatio, s.saturated[c.carId])).length);
+  const sat = useThemisStore((s) => s.saturated);
+  const lockedCount = useThemisStore((s) => s.cars.filter((c) => isLocked(s.saturated[c.carId])).length);
   const key = !gate.allowed ? "hold" : r ? `${r.fromCarId}-${r.toCarId}` : lockedCount > 0 ? `lock-${lockedCount}` : "ok";
 
   if (!gate.allowed) {
@@ -62,7 +63,7 @@ export function InsightBar({ className }: { className?: string }) {
                 Saran
               </span>
               <p className="text-body text-ink">
-                {isLocked(r.fromOccupancy) ? (
+                {isLocked(sat[r.fromCarId]) ? (
                   <>
                     <b className="text-muted">Gerbong {r.fromCarId}</b> tidak pasti · tidak disarankan ({LOCKED_NOTE}).{" "}
                   </>

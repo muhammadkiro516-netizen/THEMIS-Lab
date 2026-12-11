@@ -1,4 +1,4 @@
-import { LOCK_DENSITY, REDISTRIBUTION_ENABLED, REDISTRIBUTION_MIN_DIFF } from "@/lib/constants";
+import { OCCUPANCY_YELLOW_MAX, REDISTRIBUTION_ENABLED, REDISTRIBUTION_MIN_DIFF } from "@/lib/constants";
 import type { CarOccupancy, RedistributionResult } from "@/types";
 
 interface CarLike {
@@ -21,9 +21,11 @@ const TARGET_MAX_OCCUPANCY = 0.7;
  * (`REDISTRIBUTION_MIN_DIFF`). Ini menghindari rekomendasi memindahkan
  * penumpang ke ujung rangkaian saat ada gerbong dekat yang memadai.
  *
- * Tujuan hanya gerbong yang TIDAK terkunci pengaman saturasi (< LOCK_DENSITY).
- * Bila tidak ada, tidak ada saran (sistem tidak mengarahkan orang ke gerbong
- * yang kameranya tidak bisa memastikan).
+ * Prioritas target:
+ *   1. Gerbong di bawah 70% (masih nyaman).
+ *   2. Bila SELURUH gerbong padat (>70%, "padat banget"), tetap pindah ke
+ *      gerbong relatif paling sepi yang jaraknya paling dekat — agar sistem
+ *      tidak diam saat rangkaian jenuh.
  * Bila jarak sama, dipilih yang paling sepi.
  */
 export function analyze(
@@ -68,8 +70,8 @@ export function rankTargets<T extends CarLike>(cars: T[], source: CarLike): { ca
     .filter(
       (c) =>
         c.carId !== source.carId &&
-        // Gerbong terkunci pengaman saturasi (kepadatan ≥ LOCK_DENSITY) tidak pernah jadi tujuan.
-        c.occupancyRatio < LOCK_DENSITY &&
+        // Gerbong Padat (termasuk yang dikunci pengaman saturasi, ≥75%) tidak pernah jadi tujuan.
+        c.occupancyRatio < OCCUPANCY_YELLOW_MAX &&
         source.occupancyRatio - c.occupancyRatio >= REDISTRIBUTION_MIN_DIFF,
     )
     .map((car) => ({ car, score: targetScore(source, car) }))

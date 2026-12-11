@@ -9,10 +9,11 @@ import { cn } from "@/lib/cn";
  * tidak ada angka yang ditulis tangan di sini.
  */
 type Col = (typeof data)["sebelum"];
-const COLS: { key: "runAwal" | "sebelum" | "sesudah"; title: string; sub: string }[] = [
+const COLS: { key: "runAwal" | "sebelum" | "sesudah" | "baru"; title: string; sub: string }[] = [
   { key: "runAwal", title: "Run awal", sub: "11 Des, logika lama" },
   { key: "sebelum", title: "Sebelum", sub: "run ulang, logika lama" },
-  { key: "sesudah", title: "Sesudah", sub: "dengan pengaman saturasi" },
+  { key: "sesudah", title: "Ambang ketat", sub: `putaran 3 · kepadatan ≥ ${dec(data.guard.maxDensity, 2)}` },
+  { key: "baru", title: "Ambang baru", sub: `putaran 4 · kepadatan ≥ ${dec(data.guardBaru.maxDensity, 2)}` },
 ];
 
 const ge100 = (c: Col) => c.danger.ge100AsLega + c.danger.bestGe100 + c.danger.signGe100;
@@ -60,7 +61,7 @@ const CLASSES = ["Lega", "Sedang", "Padat"];
 export function GenCompare() {
   const cols = COLS.map((c) => ({ ...c, d: data[c.key] }));
   const before = data.sebelum;
-  const after = data.sesudah;
+  const after = data.baru;
   return (
     <main className="mx-auto w-full max-w-[1100px] flex-1 px-4 py-6" data-shot="gen-compare">
       <div className="flex flex-wrap items-center gap-2">
@@ -73,18 +74,20 @@ export function GenCompare() {
         {data.sesudah.n} skenario acak dengan seed uji {data.seeds[0]}–{data.seeds[1]} (sama dengan uji awal). Ambang
         pengaman dipilih hanya dari seed kalibrasi 0–199: gerbong dikunci (di tabel ini dihitung kelas Padat; di aplikasi
         tampil "Tidak pasti · tidak disarankan") dan tidak pernah direkomendasikan
-        bila lantai bebas di zona kamera terpadat &lt; {dec(data.guard.minFreeFloor, 2)} atau kepadatan terukur ≥{" "}
-        {dec(data.guard.maxDensity, 2)}. PALING LEGA dan saran papan diuji pada {data.trains.count} rangkaian acak berisi{" "}
+        bila lantai bebas di zona kamera terpadat &lt; {dec(data.guardBaru.minFreeFloor, 2)} atau kepadatan terukur ≥{" "}
+        {dec(data.guardBaru.maxDensity, 2)} (ambang baru, sapuan 0,40–0,80 di seed kalibrasi: ambang kepadatan tertinggi
+        yang tetap memberi 0 rekomendasi ke gerbong ≥100%; ambang ketat putaran 3 memakai ≥ {dec(data.guard.maxDensity, 2)}).
+        Kunci hanya berlaku untuk angka dari pipeline kamera. PALING LEGA dan saran papan diuji pada {data.trains.count} rangkaian acak berisi{" "}
         {data.trains.cars} skenario uji.
       </p>
 
       <div className="mt-4 overflow-x-auto rounded-[14px] bg-white shadow-card">
-        <table className="w-full min-w-[760px] text-[15px]">
+        <table className="w-full min-w-[900px] text-[15px]">
           <thead>
             <tr className="border-b border-line text-left">
               <th className="px-4 py-3 text-[14px] font-semibold text-muted">Ukuran</th>
               {cols.map((c) => (
-                <th key={c.key} className={cn("px-4 py-3", c.key === "sesudah" && "bg-tint")}>
+                <th key={c.key} className={cn("px-4 py-3", c.key === "baru" && "bg-tint")}>
                   <div className="text-[15px] font-bold">{c.title}</div>
                   <div className="text-[12px] font-medium text-muted">{c.sub}</div>
                 </th>
@@ -107,10 +110,10 @@ export function GenCompare() {
                       key={c.key}
                       className={cn(
                         "tnum whitespace-nowrap px-4 py-2 font-mono text-[14px]",
-                        c.key === "sesudah" && "bg-tint",
+                        c.key === "baru" && "bg-tint",
                         m.strong && "font-bold",
-                        c.key === "sesudah" && better === true && "text-low-ink",
-                        c.key === "sesudah" && better === false && "text-high-ink",
+                        c.key === "baru" && better === true && "text-low-ink",
+                        c.key === "baru" && better === false && "text-high-ink",
                       )}
                     >
                       {m.value(c.d)}
@@ -130,7 +133,7 @@ export function GenCompare() {
       <div className="mt-5 grid gap-4 md:grid-cols-2">
         {[
           { t: "Sebelum", d: before },
-          { t: "Sesudah", d: after },
+          { t: "Ambang baru", d: after },
         ].map(({ t, d }) => (
           <div key={t} className="rounded-[14px] bg-white p-4 shadow-card">
             <div className="text-[15px] font-bold">Confusion matrix · {t}</div>

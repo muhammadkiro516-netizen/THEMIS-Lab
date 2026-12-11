@@ -47,7 +47,7 @@ export function GlbCarriage({
   const redistribution = useThemisStore((s) => s.redistribution);
   const camLocked = useThemisStore((s) => s.saturated[car.carId] ?? false);
   // Terkunci pengaman saturasi → warna tidak pasti, tanpa denyut merah.
-  const locked = isLocked(car.occupancyRatio, camLocked);
+  const locked = isLocked(camLocked);
   const [variant, setVariant] = useState<OccupancyVariant>(() => variantFor(car.densityIndicator));
   const flashAt = useRef(0);
 

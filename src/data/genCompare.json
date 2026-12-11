@@ -1,6 +1,6 @@
 {
  "note": "Digital twin, bukan kamera nyata. Seed uji 10000–10199 sama dengan uji awal. Ambang dari seed kalibrasi 0–199.",
- "generatedAt": "2026-12-11T11:30:01.268Z",
+ "generatedAt": "2026-12-11T12:04:18.411Z",
  "seeds": [
   10000,
   10199
@@ -8,6 +8,10 @@
  "guard": {
   "minFreeFloor": 0.47,
   "maxDensity": 0.41
+ },
+ "guardBaru": {
+  "minFreeFloor": 0.47,
+  "maxDensity": 0.8
  },
  "trains": {
   "count": 1000,
@@ -157,6 +161,56 @@
   "nGe100": 34,
   "ge100NotPadat": 0,
   "locked": 92,
+  "danger": {
+   "padatAsLega": 1,
+   "ge100AsLega": 0,
+   "trains": 1000,
+   "bestPadat": 3,
+   "bestGe100": 0,
+   "signPadat": 44,
+   "signGe100": 0,
+   "signTotal": 3374,
+   "total": 48
+  }
+ },
+ "baru": {
+  "n": 200,
+  "unsure": 41,
+  "unsureByTruth": [
+   18,
+   9,
+   14
+  ],
+  "confusion": [
+   [
+    52,
+    0,
+    5
+   ],
+   [
+    12,
+    3,
+    16
+   ],
+   [
+    1,
+    0,
+    70
+   ]
+  ],
+  "f1": [
+   0.852,
+   0.176,
+   0.864
+  ],
+  "f1Macro": 0.631,
+  "mae": 11.6,
+  "maeAll": 22.6,
+  "maeUsable": 14.8,
+  "biasGe100": -26.9,
+  "nGe100": 34,
+  "ge100NotPadat": 0,
+  "locked": 91,
   "danger": {
    "padatAsLega": 1,
    "ge100AsLega": 0,

@@ -1,4 +1,4 @@
-import { LOCK_DENSITY, OCCUPANCY_GREEN_MAX, OCCUPANCY_YELLOW_MAX } from "@/lib/constants";
+import { OCCUPANCY_GREEN_MAX, OCCUPANCY_YELLOW_MAX } from "@/lib/constants";
 
 /**
  * Isyarat Peron — model data murni.
@@ -35,9 +35,12 @@ export const CUE_LABEL: Record<CueLevel, CueLabel> = { 1: "LEGA", 2: "SEDANG", 3
 export const LOCKED_TEXT = "Tidak pasti · tidak disarankan";
 export const LOCKED_NOTE = "lantai tertutup, kamera tidak bisa memastikan";
 
-/** Pembacaan yang dikunci pengaman (kepadatan ≥ ambang dari seed kalibrasi) atau dikunci kamera Lab. */
-export function isLocked(ratio: number, saturated = false): boolean {
-  return saturated || ratio >= LOCK_DENSITY;
+/**
+ * Terkunci = pipeline kamera menandai gerbong jenuh / kena pengaman saturasi.
+ * Angka skenario (tanpa piksel) tidak pernah dikunci berdasarkan besarnya.
+ */
+export function isLocked(saturated: boolean | undefined): boolean {
+  return !!saturated;
 }
 /** Label kalimat (dipakai di UI non-PID). */
 export const CUE_TEXT: Record<CueLabel, string> = {
@@ -73,7 +76,7 @@ export function cueFor(
     };
   }
   const saturated = !!opts.saturated;
-  if (isLocked(ratio, saturated)) {
+  if (isLocked(saturated)) {
     return {
       carId: opts.carId,
       level: null,

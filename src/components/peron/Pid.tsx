@@ -3,7 +3,7 @@ import { CUE } from "@/lib/theme";
 import { WOMEN_CARS } from "@/lib/constants";
 import { StatusGlyph, levelColor } from "@/components/ui/StatusGlyph";
 import { LOCKED_NOTE, LOCKED_TEXT, type CarCue } from "@/engine/platformCue";
-import { LOCK_DENSITY, OCCUPANCY_GREEN_MAX } from "@/lib/constants";
+import { OCCUPANCY_GREEN_MAX, OCCUPANCY_YELLOW_MAX } from "@/lib/constants";
 import { cn } from "@/lib/cn";
 
 /** Satu kotak gerbong di layar peron: nomor, WANITA, 3 segmen, ikon orang, status, persen. */
@@ -123,8 +123,9 @@ export function PidLegend({ compact = false }: { compact?: boolean }) {
   const pc = (v: number) => `${Math.round(v * 100)}%`;
   const items = [
     { level: 1 as const, name: "Lega", range: `<${pc(OCCUPANCY_GREEN_MAX)}` },
-    { level: 2 as const, name: "Sedang", range: pc(OCCUPANCY_GREEN_MAX) },
-    { level: null, name: LOCKED_TEXT, range: `≥${pc(LOCK_DENSITY)}` },
+    { level: 2 as const, name: "Sedang", range: `${pc(OCCUPANCY_GREEN_MAX)}–${pc(OCCUPANCY_YELLOW_MAX)}` },
+    { level: 3 as const, name: "Padat", range: `>${pc(OCCUPANCY_YELLOW_MAX)}` },
+    { level: null, name: "Tidak pasti", range: "tidak disarankan" },
   ];
   return (
     <div className={cn("flex flex-wrap items-center gap-x-5 gap-y-1 text-white", compact ? "text-[12px]" : "text-[14px]")}>

@@ -88,7 +88,7 @@ if (want("01") || want("02")) {
 
 // 03–05 dasbor
 if (want("03")) {
-  await open(page, "#/dashboard?shot=1&scenario=imbalanced&phase=RUNNING&view=2d", 1800);
+  await open(page, "#/dashboard?shot=1&scenario=peak_hour&phase=RUNNING&view=2d", 1800);
   await shot(page, "03_dasbor_2d_saran_aktif.png");
 }
 if (want("04")) {
@@ -96,13 +96,13 @@ if (want("04")) {
   await shot(page, "04_dasbor_zona_diam.png");
 }
 if (want("05")) {
-  await open(page, "#/dashboard?shot=1&scenario=imbalanced&phase=RUNNING&view=3d&focus=peron", 6500);
+  await open(page, "#/dashboard?shot=1&scenario=peak_hour&phase=RUNNING&view=3d&focus=peron", 6500);
   await shot(page, "05_dasbor_3d_preset_peron.png");
 }
 
 // 18 mode pengumuman (panel saran dengan kedua mode)
 if (want("18")) {
-  await open(page, "#/dashboard?shot=1&scenario=imbalanced&phase=RUNNING&view=2d", 1500);
+  await open(page, "#/dashboard?shot=1&scenario=peak_hour&phase=RUNNING&view=2d", 1500);
   const el = page.locator('[data-tour="announce"]');
   await el.scrollIntoViewIfNeeded();
   await page.waitForTimeout(400);

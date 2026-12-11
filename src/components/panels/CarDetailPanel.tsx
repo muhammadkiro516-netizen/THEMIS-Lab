@@ -29,7 +29,7 @@ export function CarDetailPanel() {
     );
   }
 
-  const locked = isLocked(car.occupancyRatio, saturated[car.carId]);
+  const locked = isLocked(saturated[car.carId]);
   const color = locked ? UNSURE_COLOR : DENSITY_COLOR[car.densityIndicator];
   const textColor = DENSITY_TEXT[car.densityIndicator];
   const door = doorStates[car.carId];

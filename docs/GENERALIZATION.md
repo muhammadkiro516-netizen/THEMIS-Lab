@@ -194,7 +194,8 @@ Confusion matrix sesudah pengaman:
 ## Catatan tampilan: "terkunci" ditampilkan sebagai Tidak pasti
 
 Sejak putaran 3, gerbong yang terkunci pengaman **tidak lagi ditampilkan "≥75%"**. Di aplikasi (Lab Kamera, dasbor
-2D/3D, Isyarat Peron layar dan LED, Ruang Kendali) gerbong itu tampil **"Tidak pasti · tidak disarankan"** dengan
+2D/3D, Isyarat Peron layar dan LED, Ruang Kendali — sejak putaran 4 hanya untuk angka dari pipeline kamera, lihat
+Bagian 4) gerbong itu tampil **"Tidak pasti · tidak disarankan"** dengan
 warna tidak pasti (#8A93A8), ikon status tidak pasti, dan teks kecil "lantai tertutup, kamera tidak bisa memastikan";
 LED-nya tiga segmen abu-abu yang diam. Alasannya: pembacaan kamera di atas ambang tidak cukup untuk menyebut angka
 atau kelas yang pasti (gerbong ≥ 100% bisa terbaca serendah 41,7%).
@@ -276,3 +277,60 @@ Bacaan:
 
 Langkah yang jujur berikutnya (belum dikerjakan): uji kamera nyata dengan pakaian terang di lantai terang, dan fitur
 yang tidak bergantung pada warna (misalnya tepi/tekstur atau hitungan kepala) sebagai sinyal kedua.
+
+---
+
+# Bagian 4 · Putaran 4: sapuan ambang kepadatan dan cakupan kunci
+
+Putaran 3 terlalu ketat di aplikasi: setiap gerbong dengan angka ≥ 41% (termasuk angka skenario yang tidak punya
+piksel) tampil "Tidak pasti", sehingga Jam Sibuk tidak punya saran dan Ruang Kendali kosong. Dua perbaikan:
+
+1. **Ambang kepadatan disapu ulang HANYA di seed kalibrasi** (0–199, `scripts/gen-sweep.mjs`,
+   `sweep_density.json`): 0,40–0,80, langkah 0,01. Untuk tiap ambang kepadatan dicari ambang
+   lantai bebas terendah (0,00–0,60) yang memberi **0 rekomendasi ke gerbong ≥ 100%** (status Lega, PALING LEGA, atau
+   tujuan saran papan; 1000 rangkaian acak). Dipilih ambang kepadatan **tertinggi** yang masih memenuhi itu.
+2. **Kunci hanya untuk angka dari pipeline kamera** (Lab Kamera, gerbong dasbor yang diisi dari Lab, uji
+   generalisasi). Skenario dasbor tanpa piksel memakai keyakinan skenarionya sendiri (keyakinan < 0,5 → TIDAK PASTI).
+
+**Ambang terpilih: lantai bebas zona terpadat < 0,47 ATAU kepadatan terukur ≥ 0,80.**
+
+Temuan sapuan: untuk setiap ambang kepadatan dari 0,42 sampai 0,80, syarat 0 rekomendasi ke gerbong ≥ 100% baru
+terpenuhi bila ambang lantai bebas 0,47 ikut dipakai, dan hasil kalibrasinya identik (121 gerbong terkunci,
+bahaya 63). Artinya **yang bekerja di seed kalibrasi adalah syarat lantai bebas**; syarat kepadatan 0,41 di putaran 3
+tidak menambah kunci apa pun di seed kalibrasi. Tanpa syarat lantai bebas, hanya ambang kepadatan ≤ 0,41 yang memberi 0.
+
+| Ambang kepadatan | Lantai bebas terendah yang perlu | Ke ≥ 100% | Total bahaya | F1 makro | Terkunci | Tanpa lantai: ke ≥ 100% | Tanpa lantai: bahaya | Tanpa lantai: F1 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0,40 | < 0,00 | 0 | 105 | 0,543 | 110 | 0 | 105 | 0,543 |
+| 0,41 | < 0,00 | 0 | 105 | 0,559 | 109 | 0 | 105 | 0,559 |
+| 0,42 | < 0,47 | 0 | 63 | 0,557 | 121 | 2 | 110 | 0,569 |
+| 0,50 | < 0,47 | 0 | 63 | 0,557 | 121 | 4 | 118 | 0,656 |
+| 0,60 | < 0,47 | 0 | 63 | 0,557 | 121 | 4 | 118 | 0,642 |
+| 0,70 | < 0,47 | 0 | 63 | 0,557 | 121 | 4 | 118 | 0,603 |
+| 0,80 | < 0,47 | 0 | 63 | 0,557 | 121 | 4 | 118 | 0,603 |
+
+(Seluruh 41 baris ada di `sweep_density.json`.)
+
+## Seed uji (10000–10199), dijalankan sekali dengan ambang terpilih
+
+| Run | Rekomendasi ke gerbong ≥ 100% | bestCar ke Padat | Saran papan ke Padat | Total berbahaya | F1 makro | F1 Sedang | MAE (semua terbaca) | Bias ≥ 100% | Terkunci |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Run awal (tanpa pengaman) | **1** | 9 | 30 / 3335 | **40** | 0,626 | 0,36 | 16,9 | -32,3 | 0 |
+| Ambang ketat putaran 3 (lantai < 0,47 atau kepadatan ≥ 0,41) | **0** | 3 | 44 / 3374 | **48** | 0,611 | 0,12 | 14,8 | -26,9 | 92 |
+| Ambang baru (lantai < 0,47 atau kepadatan ≥ 0,80) | **0** | 3 | 44 / 3374 | **48** | 0,631 | 0,18 | 14,8 | -26,9 | 91 |
+
+Angka "ambang ketat putaran 3" sama dengan kolom "Sesudah" di Bagian 2 (putaran 3 hanya mengubah tampilan, bukan
+metrik). Bias ≥ 100% dalam poin (n=34). Rekomendasi ke gerbong ≥ 100% tetap **0** di seed uji; gerbong terkunci
+92 → 91, sehingga F1 Sedang naik sedikit (0,12 → 0,18). Kasus 77,5% → 37,7% (Bagian 3) tetap lolos dengan ambang
+baru: pembacaannya jauh di bawah 0,80 dan lantai bebasnya di atas 0,47.
+
+## Jalur angka per layar
+
+| Layar | Sumber angka | Kunci "Tidak pasti · tidak disarankan" | Tidak pasti lain |
+| --- | --- | --- | --- |
+| Lab Kamera | pipeline kamera (piksel) | ya, kedua syarat | keyakinan kamera < 0,5 |
+| Dasbor 2D/3D, deret gerbong, panel | skenario; gerbong yang dibuka di Lab memakai angka Lab | hanya gerbong dari Lab yang terkunci | keyakinan < 0,5 |
+| Isyarat Peron (layar, LED, papan 3D) | snapshot dasbor saat pintu tertutup | hanya gerbong dari Lab yang terkunci | keyakinan < 0,5, data basi |
+| Ruang Kendali | simulasi armada (tanpa piksel) | tidak pernah | kamera bermasalah (keyakinan 0,45) |
+| Uji generalisasi | pipeline kamera, 200 skenario | ya, kedua syarat | keyakinan < 0,5 |
+| Uji 2D/3D | soal acak (tanpa piksel) | tidak pernah | – |

@@ -215,7 +215,7 @@ export const useThemisStore = create<ThemisState>((set, get) => ({
       warnings: generateWarnings(cars, TRAIN_ID),
       recommendation: buildRecommendation(cars),
       redistribution,
-      announcement: generateAnnouncement(redistribution),
+      announcement: generateAnnouncement(redistribution, get().saturated),
       doorStates: buildDoorStates(cars, redistribution),
     });
   },
@@ -230,7 +230,7 @@ export const useThemisStore = create<ThemisState>((set, get) => ({
       confidence[carId] = conf;
       saturated[carId] = sat;
     }
-    set({ confidence, saturated });
+    set({ confidence, saturated, announcement: generateAnnouncement(get().redistribution, saturated) });
   },
   clearOverrides: () => {
     if (Object.keys(get().overrides).length === 0 && Object.keys(get().confidence).length === 0) return;
@@ -281,7 +281,7 @@ export const useThemisStore = create<ThemisState>((set, get) => ({
     const warnings = generateWarnings(cars, TRAIN_ID);
     const redistribution = analyzeFleet(cars);
     const recommendation = buildRecommendation(cars);
-    const announcement = generateAnnouncement(redistribution);
+    const announcement = generateAnnouncement(redistribution, state.saturated);
     const calesHistory = { ...state.calesHistory };
     for (const car of cars) {
       const hist = [...(calesHistory[car.carId] ?? []), car.spatialOccupancyScore];

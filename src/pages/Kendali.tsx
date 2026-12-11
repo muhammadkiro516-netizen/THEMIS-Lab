@@ -17,7 +17,7 @@ import {
 } from "@/engine/fleet";
 import { adviceResumesIn, segmentProgress, APPROACH_SEC } from "@/engine/journey";
 import { STATIONS, stationAt } from "@/engine/stations";
-import { LOCKED_TEXT, bestCar, cueFor, isLocked, levelFor } from "@/engine/platformCue";
+import { bestCar, cueFor, levelFor } from "@/engine/platformCue";
 import { generateAnnouncement } from "@/engine/announcement";
 import { StatusGlyph, levelColor } from "@/components/ui/StatusGlyph";
 import { PidRow } from "@/components/peron/Pid";
@@ -117,7 +117,7 @@ function OperatorView() {
         <section className="card rounded-xl p-3" aria-label="Diagram lintas Bogor–Jakarta Kota">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
             <h2 className="text-[16px] font-bold">Lintas Jakarta Kota – Bogor</h2>
-            <span className="text-[13.5px] text-muted">Segitiga = rangkaian, ujungnya menunjuk arah. Warna = gerbong terpadat; abu-abu = ada gerbong tidak pasti · tidak disarankan.</span>
+            <span className="text-[13.5px] text-muted">Segitiga = rangkaian, ujungnya menunjuk arah. Warna = gerbong terpadat.</span>
           </div>
           <LineDiagram trains={f.trains} />
         </section>
@@ -201,9 +201,7 @@ const LineDiagram = memo(function LineDiagram({ trains }: { trains: Trainset[] }
           const dir = t.j.direction;
           const y = dir === 1 ? Y_BOGOR : Y_CITY;
           const off = dir === 1 ? 16 : -16;
-          const worst = worstRatio(t);
-          const locked = isLocked(worst);
-          const lvl = locked ? null : levelFor(worst);
+          const lvl = levelFor(worstRatio(t));
           const col = levelColor(lvl, "status");
           const pts = dir === 1 ? `${x + 9},${y + off} ${x - 7},${y + off - 8} ${x - 7},${y + off + 8}` : `${x - 9},${y + off} ${x + 7},${y + off - 8} ${x + 7},${y + off + 8}`;
           return (
@@ -211,7 +209,7 @@ const LineDiagram = memo(function LineDiagram({ trains }: { trains: Trainset[] }
               key={t.id}
               tabIndex={0}
               role="button"
-              aria-label={`KA ${t.tripNo}, rangkaian ${t.id}, ${locked ? `ada gerbong ${LOCKED_TEXT.toLowerCase()}` : `gerbong terpadat ${Math.round(worst * 100)} persen`}`}
+              aria-label={`KA ${t.tripNo}, rangkaian ${t.id}, gerbong terpadat ${Math.round(worstRatio(t) * 100)} persen`}
               onMouseEnter={() => setHover(t.id)}
               onMouseLeave={() => setHover(null)}
               onFocus={() => setHover(t.id)}
@@ -219,7 +217,7 @@ const LineDiagram = memo(function LineDiagram({ trains }: { trains: Trainset[] }
               className="cursor-pointer outline-none"
             >
               <polygon points={pts} fill={col} stroke="#fff" strokeWidth={1.5} />
-              {(lvl === 3 || locked) && <circle cx={x} cy={y + off} r={2} fill="#fff" />}
+              {lvl === 3 && <circle cx={x} cy={y + off} r={2} fill="#fff" />}
             </g>
           );
         })}
@@ -245,18 +243,7 @@ function TrainTip({ t }: { t: Trainset }) {
         {stationAt(t.j.fromIndex).name} → {stationAt(t.j.toIndex).name}
       </div>
       <div className="mt-1 flex items-center gap-2 text-[13px]">
-        {isLocked(worst) ? (
-          <>
-            <StatusGlyph level={null} locked size="xs" tone="dark" text={false} />
-            <span>
-              {t.ratios.filter((r) => isLocked(r)).length} gerbong tidak pasti · tidak disarankan
-            </span>
-          </>
-        ) : (
-          <>
-            <StatusGlyph level={levelFor(worst)} size="xs" tone="dark" /> terpadat {Math.round(worst * 100)}%
-          </>
-        )}
+        <StatusGlyph level={levelFor(worst)} size="xs" tone="dark" /> terpadat {Math.round(worst * 100)}%
       </div>
     </div>
   );
@@ -278,8 +265,8 @@ function QueueCard({ card }: { card: ActionCard }) {
       </div>
       {card.fromCar > 0 && (
         <div className="mt-1 flex flex-wrap items-baseline gap-x-2 text-[18px] font-bold">
-          <span className={isLocked(card.fromPct / 100) ? "text-muted" : "text-high-ink"}>
-            G{card.fromCar} {isLocked(card.fromPct / 100) ? "tidak pasti" : `${card.fromPct}%`}
+          <span className="text-high-ink">
+            G{card.fromCar} {card.fromPct}%
           </span>
           <span aria-hidden>→</span>
           <span className="text-low-ink">
@@ -495,7 +482,7 @@ function PkdView() {
           {cuesOf(t).map((c) => (
             <div key={c.carId} className="flex flex-col items-center gap-0.5 rounded-[6px] bg-canvas py-1.5">
               <span className="text-[12px] font-bold text-muted">{c.carId}</span>
-              <StatusGlyph level={c.level} locked={c.locked} size="xs" text={false} icons={false} />
+              <StatusGlyph level={c.level} size="xs" text={false} icons={false} />
             </div>
           ))}
         </div>
@@ -515,7 +502,7 @@ function PkdView() {
             <span className="text-high-ink">G{plan.fromCar}</span> → <span className="text-low-ink">G{plan.toCar}</span>
           </div>
           <div className="text-[16px] text-muted">
-            {isLocked(plan.fromPct / 100) ? "tidak pasti" : `${plan.fromPct}%`} → {plan.toPct}% · ±{plan.move} penumpang
+            {plan.fromPct}% → {plan.toPct}% · ±{plan.move} penumpang
           </div>
           {ann && (
             <div className="mt-3 rounded-[12px] bg-canvas p-3">

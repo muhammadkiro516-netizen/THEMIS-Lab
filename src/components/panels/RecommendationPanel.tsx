@@ -84,7 +84,7 @@ export function RecommendationPanel() {
             )}
           </div>
           <div className="mt-1 flex items-center gap-2 font-display text-[17px] font-bold text-ink">
-            <span style={isLocked(occ(r.from), sat[r.from]) ? { color: "#5B6478" } : { color: DENSITY_TEXT.RED }}>Gerbong {r.from}</span>
+            <span style={isLocked(sat[r.from]) ? { color: "#5B6478" } : { color: DENSITY_TEXT.RED }}>Gerbong {r.from}</span>
             <ArrowRight size={15} className="text-accent-ink" />
             <span style={{ color: DENSITY_TEXT.GREEN }}>Gerbong {r.to}</span>
           </div>

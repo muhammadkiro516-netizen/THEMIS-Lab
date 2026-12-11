@@ -152,3 +152,28 @@ lebih lemah bisa berbeda (render adaptif tetap aktif). Skrip ukur ada di catatan
   **Bagian 3**: faktor penyebab kasus 77,5% → 37,7% (seed 10185) dan kenapa kedua ambang tidak menangkapnya.
 - `jiti` masuk devDependencies (2.7.0) agar skrip analisis (`gen-compare.mjs`, `gen-guard.mjs`) bisa diulang.
 - Mode shot: `?scenario=` kini juga mengambil ulang snapshot isyarat peron; layar peron menerima `?pos=1..10`.
+
+## Putaran 4 · ambang kepadatan disapu ulang, kunci hanya untuk angka kamera (11 Des 2026)
+
+- **Sapuan ambang (hanya seed kalibrasi 0–199, `scripts/gen-sweep.mjs` → `docs/generalization/sweep_density.json`):**
+  ambang kepadatan 0,40–0,80 langkah 0,01; untuk tiap nilai dicari ambang lantai bebas terendah yang memberi
+  0 rekomendasi ke gerbong ≥100%. Dipilih ambang kepadatan **tertinggi**: **lantai bebas < 0,47 ATAU kepadatan ≥ 0,80**
+  (`LOCK_FREE_FLOOR`, `LOCK_DENSITY` di `src/lib/constants.ts`; skrip gagal bila konstanta berbeda dari pilihan sapuan).
+  Temuan: dari 0,42 sampai 0,80 hasil kalibrasi identik, karena syarat lantai bebas yang mengunci; syarat 0,41
+  putaran 3 tidak menambah kunci di data kamera kalibrasi.
+- Dijalankan sekali di seed uji: rekomendasi ke ≥100% tetap 0, total bahaya 48 (sama), F1 makro 0,611 → 0,631,
+  F1 Sedang 0,12 → 0,18, terkunci 92 → 91. Tabel lengkap: `docs/GENERALIZATION.md` Bagian 4; angka lama tetap.
+  `/#/uji?bagian=generalisasi` mendapat kolom "Ambang baru".
+- **Cakupan kunci:** `isLocked()` kini hanya membaca flag `saturated` dari pipeline kamera (Lab, gerbong yang diisi dari
+  Lab, uji generalisasi). Angka skenario tanpa piksel tidak pernah dikunci karena besarnya; ketidakpastiannya dari
+  keyakinan skenario (< 0,5 → TIDAK PASTI). `rankTargets` kembali ke "< 70%"; nilai internal gerbong yang terkunci kamera
+  dijaga ≥ 75% (seperti putaran 2) sehingga tidak pernah jadi tujuan. Tampilan "Tidak pasti · tidak disarankan"
+  (#8A93A8, ikon, teks kecil) tetap untuk gerbong terkunci. Pengumuman di kereta memakai flag yang sama.
+- Dikembalikan ke putaran 2: Ruang Kendali (tanpa kunci; simulasi armada tidak punya piksel), KPI "Gerbong padat",
+  legenda (Lega/Sedang/Padat + Tidak pasti), soal Uji 2D/3D (tanpa batas 0,39).
+- Cek demo: Jam Sibuk punya saran (G3 97% → G7 68%); Ruang Kendali operator punya kartu tindakan; Lab 60 penumpang
+  = 29% Lega, mulai ±80 penumpang (40%) terkunci oleh syarat lantai bebas.
+- Screenshot 03, 04, 05, 18 kembali ke Jam Sibuk. 06/07 tetap "Tidak Merata": data Jam Sibuk tidak punya gerbong < 40%,
+  jadi layar peron Jam Sibuk hanya Sedang/Padat; campuran Lega/Sedang/Padat butuh skenario Tidak Merata.
+- Simulasi peron (seed 12, tangga 3–4, 25% memperhatikan): gerbong terpadat G3 · 160%, selisih 125 poin, indeks 76 —
+  sama tanpa dan dengan THEMIS, dan sama dengan putaran 1–3 (simulasi memakai `levelFor`, tidak terpengaruh kunci).

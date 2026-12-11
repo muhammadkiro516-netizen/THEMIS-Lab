@@ -15,6 +15,8 @@ import { WOMEN_CARS } from "@/lib/constants";
  */
 export function generateAnnouncement(
   redistribution: RedistributionResult | null,
+  /** Flag jenuh/terkunci dari pipeline kamera, per gerbong. */
+  saturated: Record<number, boolean> = {},
 ): Announcement | null {
   if (!redistribution) return null;
   if (
@@ -32,7 +34,7 @@ export function generateAnnouncement(
   const womenEn = WOMEN_CARS.has(to) ? " This is a women-only carriage." : "";
 
   // Gerbong asal yang terkunci pengaman saturasi tidak disebut "padat": kamera tidak bisa memastikan.
-  const locked = isLocked(redistribution.fromOccupancy);
+  const locked = isLocked(saturated[from]);
   const label = redistribution.fromOccupancy >= 0.7 ? "padat" : "cukup ramai";
   const labelEn = redistribution.fromOccupancy >= 0.7 ? "crowded" : "fairly busy";
   const textId = locked

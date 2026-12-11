@@ -109,9 +109,87 @@ ${r.byFactor.map((f) => `| ${f.factor} | ${f.value} | ${f.n} | ${d(f.mae)} |`).j
 - Semua ini simulasi; angka di sini bukan akurasi di kereta sungguhan.
 
 Berkas: \`docs/generalization/result.json\`, \`docs/generalization/result.csv\`.
-${guardSection()}${caseSection()}`;
+${guardSection()}${caseSection()}${sweepSection()}`;
 writeFileSync(resolve(ROOT, "docs/GENERALIZATION.md"), md);
 console.log("✓ docs/GENERALIZATION.md");
+
+/* ───────── Bagian 4: sapuan ambang kepadatan (putaran 4) ───────── */
+function sweepSection() {
+  let c, sw;
+  try {
+    c = JSON.parse(readFileSync(resolve(ROOT, "docs/generalization/compare.json"), "utf8"));
+    sw = JSON.parse(readFileSync(resolve(ROOT, "docs/generalization/sweep_density.json"), "utf8"));
+  } catch {
+    return "";
+  }
+  if (!c.baru || !c.guardBaru) return "";
+  const g100 = (e) => e.danger.ge100AsLega + e.danger.bestGe100 + e.danger.signGe100;
+  const f3 = (v) => d(v, 3);
+  const line = (label, e) =>
+    `| ${label} | **${g100(e)}** | ${e.danger.bestPadat} | ${e.danger.signPadat} / ${e.danger.signTotal} | **${e.danger.total}** | ${f3(e.f1Macro)} | ${d(e.f1[1], 2)} | ${d(e.maeUsable)} | ${d(e.biasGe100)} | ${e.locked} |`;
+  const G = c.guard, N = c.guardBaru, ch = sw.chosen;
+  const ok = sw.rows.filter((r) => r.withFloor);
+  const same = ok.filter((r) => r.withFloor.guard.minFreeFloor === ch.guard.minFreeFloor && r.withFloor.locked === ch.locked && r.withFloor.total === ch.total);
+  const lo = Math.min(...same.map((r) => r.maxDensity));
+  const pick = [0.4, 0.41, 0.42, 0.5, 0.6, 0.7, 0.8].map((v) => sw.rows.find((r) => Math.abs(r.maxDensity - v) < 1e-9)).filter(Boolean);
+  const sweepRow = (r) => {
+    const w = r.withFloor;
+    const o = r.densityOnly;
+    return `| ${d(r.maxDensity, 2)} | ${w ? `< ${d(w.guard.minFreeFloor, 2)}` : "–"} | ${w ? w.ge100 : "–"} | ${w ? w.total : "–"} | ${w ? f3(w.f1Macro) : "–"} | ${w ? w.locked : "–"} | ${o.ge100} | ${o.total} | ${f3(o.f1Macro)} |`;
+  };
+  return `
+---
+
+# Bagian 4 · Putaran 4: sapuan ambang kepadatan dan cakupan kunci
+
+Putaran 3 terlalu ketat di aplikasi: setiap gerbong dengan angka ≥ 41% (termasuk angka skenario yang tidak punya
+piksel) tampil "Tidak pasti", sehingga Jam Sibuk tidak punya saran dan Ruang Kendali kosong. Dua perbaikan:
+
+1. **Ambang kepadatan disapu ulang HANYA di seed kalibrasi** (${sw.calibrationSeeds[0]}–${sw.calibrationSeeds[1]}, \`scripts/gen-sweep.mjs\`,
+   \`sweep_density.json\`): ${d(sw.range[0], 2)}–${d(sw.range[1], 2)}, langkah ${d(sw.range[2], 2)}. Untuk tiap ambang kepadatan dicari ambang
+   lantai bebas terendah (0,00–0,60) yang memberi **0 rekomendasi ke gerbong ≥ 100%** (status Lega, PALING LEGA, atau
+   tujuan saran papan; 1000 rangkaian acak). Dipilih ambang kepadatan **tertinggi** yang masih memenuhi itu.
+2. **Kunci hanya untuk angka dari pipeline kamera** (Lab Kamera, gerbong dasbor yang diisi dari Lab, uji
+   generalisasi). Skenario dasbor tanpa piksel memakai keyakinan skenarionya sendiri (keyakinan < 0,5 → TIDAK PASTI).
+
+**Ambang terpilih: lantai bebas zona terpadat < ${d(N.minFreeFloor, 2)} ATAU kepadatan terukur ≥ ${d(N.maxDensity, 2)}.**
+
+Temuan sapuan: untuk setiap ambang kepadatan dari ${d(lo, 2)} sampai ${d(sw.range[1], 2)}, syarat 0 rekomendasi ke gerbong ≥ 100% baru
+terpenuhi bila ambang lantai bebas ${d(ch.guard.minFreeFloor, 2)} ikut dipakai, dan hasil kalibrasinya identik (${ch.locked} gerbong terkunci,
+bahaya ${ch.total}). Artinya **yang bekerja di seed kalibrasi adalah syarat lantai bebas**; syarat kepadatan 0,41 di putaran 3
+tidak menambah kunci apa pun di seed kalibrasi. Tanpa syarat lantai bebas, hanya ambang kepadatan ≤ 0,41 yang memberi 0.
+
+| Ambang kepadatan | Lantai bebas terendah yang perlu | Ke ≥ 100% | Total bahaya | F1 makro | Terkunci | Tanpa lantai: ke ≥ 100% | Tanpa lantai: bahaya | Tanpa lantai: F1 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+${pick.map(sweepRow).join("\n")}
+
+(Seluruh ${sw.rows.length} baris ada di \`sweep_density.json\`.)
+
+## Seed uji (${c.seeds[0]}–${c.seeds[1]}), dijalankan sekali dengan ambang terpilih
+
+| Run | Rekomendasi ke gerbong ≥ 100% | bestCar ke Padat | Saran papan ke Padat | Total berbahaya | F1 makro | F1 Sedang | MAE (semua terbaca) | Bias ≥ 100% | Terkunci |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+${line("Run awal (tanpa pengaman)", c.runAwal)}
+${line(`Ambang ketat putaran 3 (lantai < ${d(G.minFreeFloor, 2)} atau kepadatan ≥ ${d(G.maxDensity, 2)})`, c.sesudah)}
+${line(`Ambang baru (lantai < ${d(N.minFreeFloor, 2)} atau kepadatan ≥ ${d(N.maxDensity, 2)})`, c.baru)}
+
+Angka "ambang ketat putaran 3" sama dengan kolom "Sesudah" di Bagian 2 (putaran 3 hanya mengubah tampilan, bukan
+metrik). Bias ≥ 100% dalam poin (n=${c.baru.nGe100}). Rekomendasi ke gerbong ≥ 100% tetap **${g100(c.baru)}** di seed uji; gerbong terkunci
+${c.sesudah.locked} → ${c.baru.locked}, sehingga F1 Sedang naik sedikit (${d(c.sesudah.f1[1], 2)} → ${d(c.baru.f1[1], 2)}). Kasus 77,5% → 37,7% (Bagian 3) tetap lolos dengan ambang
+baru: pembacaannya jauh di bawah ${d(N.maxDensity, 2)} dan lantai bebasnya di atas ${d(N.minFreeFloor, 2)}.
+
+## Jalur angka per layar
+
+| Layar | Sumber angka | Kunci "Tidak pasti · tidak disarankan" | Tidak pasti lain |
+| --- | --- | --- | --- |
+| Lab Kamera | pipeline kamera (piksel) | ya, kedua syarat | keyakinan kamera < 0,5 |
+| Dasbor 2D/3D, deret gerbong, panel | skenario; gerbong yang dibuka di Lab memakai angka Lab | hanya gerbong dari Lab yang terkunci | keyakinan < 0,5 |
+| Isyarat Peron (layar, LED, papan 3D) | snapshot dasbor saat pintu tertutup | hanya gerbong dari Lab yang terkunci | keyakinan < 0,5, data basi |
+| Ruang Kendali | simulasi armada (tanpa piksel) | tidak pernah | kamera bermasalah (keyakinan 0,45) |
+| Uji generalisasi | pipeline kamera, 200 skenario | ya, kedua syarat | keyakinan < 0,5 |
+| Uji 2D/3D | soal acak (tanpa piksel) | tidak pernah | – |
+`;
+}
 
 /* ───────── Bagian 3: kasus Padat yang lolos pengaman ───────── */
 function caseSection() {
@@ -352,7 +430,8 @@ ${cm(S)}
 ## Catatan tampilan: "terkunci" ditampilkan sebagai Tidak pasti
 
 Sejak putaran 3, gerbong yang terkunci pengaman **tidak lagi ditampilkan "≥75%"**. Di aplikasi (Lab Kamera, dasbor
-2D/3D, Isyarat Peron layar dan LED, Ruang Kendali) gerbong itu tampil **"Tidak pasti · tidak disarankan"** dengan
+2D/3D, Isyarat Peron layar dan LED, Ruang Kendali — sejak putaran 4 hanya untuk angka dari pipeline kamera, lihat
+Bagian 4) gerbong itu tampil **"Tidak pasti · tidak disarankan"** dengan
 warna tidak pasti (#8A93A8), ikon status tidak pasti, dan teks kecil "lantai tertutup, kamera tidak bisa memastikan";
 LED-nya tiga segmen abu-abu yang diam. Alasannya: pembacaan kamera di atas ambang tidak cukup untuk menyebut angka
 atau kelas yang pasti (gerbong ≥ 100% bisa terbaca serendah ${d(sel.minMeasured * 100)}%).

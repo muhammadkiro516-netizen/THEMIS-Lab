@@ -18,7 +18,7 @@ export function CabinCameraPanel({ className }: { className?: string }) {
   const sat = useThemisStore((s) => s.saturated[focusId] ?? false);
   if (!car) return null;
 
-  const locked = isLocked(car.occupancyRatio, sat);
+  const locked = isLocked(sat);
   const color = locked ? UNSURE_COLOR : DENSITY_COLOR[car.densityIndicator];
 
   return (

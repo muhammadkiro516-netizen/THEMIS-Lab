@@ -200,7 +200,7 @@ function LabHeader() {
       <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Pilih gerbong">
         {cars.map((c) => {
           const active = c.carId === carId;
-          const locked = isLocked(c.occupancyRatio, satMap[c.carId]);
+          const locked = isLocked(satMap[c.carId]);
           const col = locked ? UNSURE_COLOR : DENSITY_COLOR[c.densityIndicator];
           const isFrom = r?.fromCarId === c.carId;
           const isTo = r?.toCarId === c.carId;
@@ -410,7 +410,7 @@ function Controls() {
   const usable = useCabinLab((s) => s.stats?.usable ?? false);
   const r = useThemisStore((s) => s.redistribution);
   const car = useThemisStore((s) => s.cars[carId - 1]);
-  const noLega = useThemisStore((s) => s.cars.every((c) => isLocked(c.occupancyRatio, s.saturated[c.carId])));
+  const noLega = useThemisStore((s) => s.cars.every((c) => isLocked(s.saturated[c.carId])));
 
   const followCount = Math.round((car?.occupancyRatio ?? 0) * CAPACITY);
   const count = mode === "manual" ? manualCount : followCount;
