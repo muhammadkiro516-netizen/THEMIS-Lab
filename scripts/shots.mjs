@@ -96,7 +96,7 @@ if (want("04")) {
   await shot(page, "04_dasbor_zona_diam.png");
 }
 if (want("05")) {
-  await open(page, "#/dashboard?shot=1&scenario=peak_hour&phase=RUNNING&view=3d&focus=peron", 6500);
+  await open(page, "#/dashboard?shot=1&scenario=peak_hour&phase=RUNNING&view=3d&focus=peron&ok=1", 6500);
   await shot(page, "05_dasbor_3d_preset_peron.png");
 }
 
@@ -111,11 +111,11 @@ if (want("18")) {
 
 // 06–08 layar peron
 if (want("06")) {
-  await open(page, "#/peron?shot=1&scenario=imbalanced&phase=RUNNING&pos=5", 1500);
+  await open(page, "#/peron?shot=1&scenario=imbalanced&phase=RUNNING&pos=5&ok=1", 1500);
   await shot(page, "06_peron_layar.png");
 }
 if (want("07")) {
-  await open(page, "#/peron?shot=1&scenario=imbalanced&phase=RUNNING&pos=5&cvd=deutan", 1500);
+  await open(page, "#/peron?shot=1&scenario=imbalanced&phase=RUNNING&pos=5&cvd=deutan&ok=1", 1500);
   await shot(page, "07_peron_deuteranopia.png");
 }
 if (want("08")) {

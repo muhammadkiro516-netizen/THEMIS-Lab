@@ -7,6 +7,7 @@ import type { JourneyPhase } from "@/engine/journey";
 import type { ScenarioName } from "@/types";
 import { SCENARIOS } from "@/engine/scenarios";
 import { isDemoMode, isShotMode } from "@/lib/shot";
+import { DASH_TRAIN, useOps } from "@/store/useOps";
 
 function param(name: string): string | null {
   const m = window.location.hash.match(new RegExp(`[?&]${name}=([^&]+)`));
@@ -17,6 +18,7 @@ function param(name: string): string | null {
  * Parameter URL untuk demo dan skrip screenshot (dibaca sekali saat halaman dibuka):
  *   phase=RUNNING|APPROACH|DWELL   scenario=peak_hour   view=2d|3d   focus=peron
  *   cvd=protan|deutan|gray         lab=3  labn=120
+ *   ok=1 (hanya mode shot) → saran layar peron sudah disetujui petugas
  *   demo=1  → Jam Sibuk, 2D, 6×, saran aktif (RUNNING), tur mati
  * Mode `?shot=1` juga menyetel kecepatan 1× agar fase tidak cepat berganti.
  */
@@ -49,6 +51,10 @@ export function useShotParams() {
     if (cvd === "protan" || cvd === "deutan" || cvd === "gray") useA11y.getState().setCvd(cvd as CvdMode);
     const focus = param("focus");
     if (focus === "peron") window.setTimeout(() => useThemisStore.getState().focusCamera({ kind: "peron" }), 600);
+    if (isShotMode() && param("ok") === "1") {
+      const j = useJourney.getState().j;
+      useOps.getState().decide(DASH_TRAIN, "kereta di layar peron", j.toIndex, "setuju");
+    }
     const lab = param("lab");
     if (lab) {
       useCabinLab.getState().openLab(Math.min(10, Math.max(1, Number(lab) || 1)));

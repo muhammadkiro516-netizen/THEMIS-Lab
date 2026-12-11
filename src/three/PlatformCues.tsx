@@ -1,3 +1,5 @@
+import { approvalState, approvedBest } from "@/engine/approval";
+import { DASH_TRAIN, useOps } from "@/store/useOps";
 import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
@@ -6,7 +8,7 @@ import { useJourney, useSnapshotCues } from "@/store/useJourney";
 import { useViewPrefs } from "@/store/useViewPrefs";
 import { WOMEN_CARS, TOTAL_CARS } from "@/lib/constants";
 import { CUE } from "@/lib/theme";
-import { LOCKED_NOTE, bestCar, type CarCue } from "@/engine/platformCue";
+import { LOCKED_NOTE, type CarCue } from "@/engine/platformCue";
 import { stationAt } from "@/engine/stations";
 
 /**
@@ -265,10 +267,11 @@ export function PlatformCues() {
   const phase = useJourney((s) => s.j.phase);
   const toIndex = useJourney((s) => s.j.toIndex);
   const disabled = useJourney((s) => !!s.cueDisabled[stationAt(s.j.toIndex).id]);
-  void toIndex;
   // DWELL: nilai dibekukan (snapshot memang tidak berubah), LED tidak berkedip.
   const frozen = phase === "DWELL";
-  const best = bestCar(cues);
+  const rec = useOps((s) => s.approvals[DASH_TRAIN]);
+  // Sorotan "paling lega" di papan 3D hanya setelah disetujui petugas peron.
+  const best = approvedBest(cues, approvalState(rec, toIndex, phase));
   if (!on || cues.length === 0) return null;
   return (
     <group>

@@ -76,6 +76,8 @@ interface ThemisState {
   hoverCar: (carId: number | null) => void;
   toggleLive: () => void;
   step: () => void;
+  /** Hitung ulang saran dari keadaan sekarang (mis. setelah posisi "akses penuh" berubah). */
+  refreshAdvice: () => void;
   nextStation: () => void;
   setViewMode: (m: "2d" | "3d") => void;
   focusCamera: (f: CameraFocus) => void;
@@ -263,6 +265,16 @@ export const useThemisStore = create<ThemisState>((set, get) => ({
   nextStation: () =>
     set((s) => ({ stationIndex: Math.min(15, s.stationIndex + 1) })),
 
+  refreshAdvice: () => {
+    const { cars, saturated } = get();
+    const redistribution = analyzeFleet(cars);
+    set({
+      redistribution,
+      recommendation: buildRecommendation(cars),
+      doorStates: buildDoorStates(cars, redistribution),
+      announcement: generateAnnouncement(redistribution, saturated),
+    });
+  },
   step: () => {
     const state = get();
     const base = SCENARIOS[state.scenario].cars;

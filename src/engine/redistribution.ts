@@ -1,3 +1,4 @@
+import { isAccessBlocked } from "@/engine/access";
 import { OCCUPANCY_YELLOW_MAX, REDISTRIBUTION_ENABLED, REDISTRIBUTION_MIN_DIFF } from "@/lib/constants";
 import type { CarOccupancy, RedistributionResult } from "@/types";
 
@@ -70,6 +71,8 @@ export function rankTargets<T extends CarLike>(cars: T[], source: CarLike): { ca
     .filter(
       (c) =>
         c.carId !== source.carId &&
+        // Posisi "akses penuh" (petugas peron & pengamanan) tidak pernah jadi tujuan.
+        !isAccessBlocked(c.carId) &&
         // Gerbong Padat (termasuk yang dikunci pengaman saturasi, ≥75%) tidak pernah jadi tujuan.
         c.occupancyRatio < OCCUPANCY_YELLOW_MAX &&
         source.occupancyRatio - c.occupancyRatio >= REDISTRIBUTION_MIN_DIFF,

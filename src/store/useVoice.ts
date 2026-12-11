@@ -1,3 +1,4 @@
+import { recommendable } from "@/engine/platformCue";
 import { useEffect } from "react";
 import { create } from "zustand";
 import { platformScript, type PlatformScript } from "@/engine/announcement";
@@ -82,7 +83,8 @@ export function currentScript(): PlatformScript | null {
   if (!snapshot) return null;
   const cues = cuesFromSnapshot(snapshot, snapshot.at, j.segmentRun);
   const lega = cues
-    .filter((c) => c.level === 1 && c.percent != null)
+    // recommendable: tanpa gerbong terkunci dan tanpa posisi "akses penuh".
+    .filter((c) => c.level === 1 && recommendable(c))
     .sort((a, b) => (a.percent ?? 0) - (b.percent ?? 0))
     .map((c) => c.carId);
   return platformScript(destinationOf(j), Math.max(1, Math.ceil(j.timeToArrival / 60)), lega);

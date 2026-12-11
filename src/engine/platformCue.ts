@@ -1,4 +1,5 @@
 import { OCCUPANCY_GREEN_MAX, OCCUPANCY_YELLOW_MAX } from "@/lib/constants";
+import { isAccessBlocked } from "@/engine/access";
 
 /**
  * Isyarat Peron — model data murni.
@@ -104,12 +105,12 @@ export function cueFor(
 }
 
 /**
- * Boleh dijadikan tujuan? Tidak untuk: tidak pasti, Padat, atau dikunci
+ * Boleh dijadikan tujuan? Tidak untuk: posisi "akses penuh", tidak pasti, Padat, atau dikunci
  * pengaman saturasi (kamera jenuh). Gerbong seperti itu tidak pernah
  * direkomendasikan, berapa pun angka persennya.
  */
 export function recommendable(c: CarCue): boolean {
-  return c.level != null && c.level < 3 && !c.saturated && !c.locked && c.percent != null;
+  return c.level != null && c.level < 3 && !c.saturated && !c.locked && c.percent != null && !isAccessBlocked(c.carId);
 }
 
 /** Gerbong dengan keterisian terendah di antara cue yang boleh direkomendasikan; null bila tidak ada. */

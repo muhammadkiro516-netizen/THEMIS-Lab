@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { Landing } from "@/pages/Landing";
+import "@/store/useOps"; // persetujuan & akses penuh berlaku di semua halaman
 import { CvdBanner, CvdFilters } from "@/components/a11y/CvdFilters";
 
 // Halaman berat (three.js, recharts) dimuat hanya saat dibuka — landing jadi ringan.

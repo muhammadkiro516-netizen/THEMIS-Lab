@@ -18,6 +18,10 @@ import {
 import { adviceResumesIn, segmentProgress, APPROACH_SEC } from "@/engine/journey";
 import { STATIONS, stationAt } from "@/engine/stations";
 import { bestCar, cueFor, levelFor } from "@/engine/platformCue";
+import { approvalState, approvedBest, isQuietPhase, type ApprovalState, type Decision } from "@/engine/approval";
+import { DASH_TRAIN, useOps, wallClock } from "@/store/useOps";
+import { useJourney, useJourneyDriver } from "@/store/useJourney";
+import { destinationOf } from "@/store/useVoice";
 import { generateAnnouncement } from "@/engine/announcement";
 import { StatusGlyph, levelColor } from "@/components/ui/StatusGlyph";
 import { PidRow } from "@/components/peron/Pid";
@@ -32,7 +36,7 @@ import { cn } from "@/lib/cn";
 
 const ROLES: { id: KendaliRole; label: string; short: string; icon: typeof Radio }[] = [
   { id: "operator", label: "Operator THEMIS", short: "Operator", icon: Radio },
-  { id: "peron", label: "Petugas peron", short: "Peron", icon: Users },
+  { id: "peron", label: "Petugas peron & pengamanan", short: "Peron", icon: Users },
   { id: "pkd", label: "Petugas di kereta (PKD)", short: "PKD", icon: TrainFront },
   { id: "teknisi", label: "Teknisi kamera", short: "Teknisi", icon: Wrench },
 ];
@@ -46,6 +50,8 @@ const dirName = (d: 1 | -1) => (d === 1 ? "arah Bogor" : "arah Jakarta Kota");
  * pergerakan kereta.
  */
 export function Kendali() {
+  // Kereta dasbor tetap berjalan di Ruang Kendali (persetujuan & zona diam mengikuti waktunya).
+  useJourneyDriver(false);
   useFleetDriver(false);
   const role = useFleet((s) => s.role);
   const setRole = useFleet((s) => s.setRole);
@@ -153,6 +159,7 @@ function OperatorView() {
           visible.map((c) => <QueueCard key={c.id} card={c} />)
         )}
         {more > 0 && <div className="text-center text-[14px] font-semibold text-muted">+{more} lainnya</div>}
+        <AssistQueue />
         <p className="text-[13px] leading-snug text-muted">
           Kartu muncul hanya bila ada gerbong ≥ 85% dan selisih ≥ 30 poin (atau ada permintaan bantuan), kereta berjalan dengan
           sisa ≥ 60 dtk ke stasiun berikutnya, dan keyakinan kamera ≥ 0,5. Kartu hilang sendiri saat kereta masuk zona diam.
@@ -326,7 +333,7 @@ function AuditLog() {
   );
 }
 
-/* ───────────────────────── 4b · Petugas peron ───────────────────────── */
+/* ───────────────────────── 4b · Petugas peron & pengamanan ───────────────────────── */
 
 function cuesOf(t: Trainset) {
   return t.ratios.map((r, i) => cueFor(r, t.conf[i], { carId: i + 1 }));
@@ -334,9 +341,15 @@ function cuesOf(t: Trainset) {
 
 function PeronView() {
   const trains = useFleet((s) => s.f.trains);
+  const approvals = useOps((s) => s.approvals);
+  const decide = useOps((s) => s.decide);
+  const note = useFleet((s) => s.note);
+  const decideFleet = (t: Trainset, d: Decision) => {
+    decide(t.id, `KA ${t.tripNo}`, t.j.toIndex, d);
+    note("Petugas peron & pengamanan", `${d === "setuju" ? "Setujui" : "Tahan"} saran layar peron KA ${t.tripNo} menuju ${stationAt(t.j.toIndex).name}.`);
+  };
   const [idx, setIdx] = useState(8);
   const [dir, setDir] = useState<1 | -1>(-1);
-  const st = STATIONS[idx];
   const next = useMemo(
     () =>
       trains
@@ -349,6 +362,7 @@ function PeronView() {
   return (
     <div className="grid gap-3 xl:grid-cols-[minmax(0,1fr)_380px]">
       <div className="flex min-w-0 flex-col gap-3">
+        <DashTrainApproval />
         <div className="card flex flex-wrap items-center gap-3 rounded-xl px-3 py-2.5">
           <label className="flex items-center gap-2 text-[14px] font-semibold">
             Stasiun
@@ -398,7 +412,16 @@ function PeronView() {
                   </span>
                 )}
               </div>
-              <PidRow cues={cuesOf(t)} best={atPlatform || approaching ? null : bestCar(cuesOf(t))} compact className="mt-2.5" />
+              <PidRow cues={cuesOf(t)} best={atPlatform || approaching ? null : approvedBest(cuesOf(t), approvals[t.id] ? approvalState(approvals[t.id], t.j.toIndex, t.j.phase) : "menunggu")} compact className="mt-2.5" />
+              {!atPlatform && !approaching && t.j.toIndex === idx && bestCar(cuesOf(t)) != null && (
+                <ApproveButtons
+                  label={`KA ${t.tripNo}`}
+                  state={approvalState(approvals[t.id], t.j.toIndex, t.j.phase)}
+                  quiet={isQuietPhase(t.j.phase)}
+                  onDecide={(d) => decideFleet(t, d)}
+                  dark
+                />
+              )}
               <div className="mt-1.5 text-[12.5px] text-white/60">
                 diukur saat pintu tertutup di {stationAt(t.j.fromIndex).name}
                 {(atPlatform || approaching) && " · dibekukan, tidak ada saran baru"}
@@ -408,7 +431,8 @@ function PeronView() {
         })}
       </div>
       <div className="flex flex-col gap-3">
-        <AssistQueue stationId={st.id} />
+        <AccessPanel />
+        <AssistQueue />
         <div className="card rounded-xl p-3">
           <h2 className="mb-1.5 flex items-center gap-1.5 text-[15px] font-bold">
             <Megaphone size={15} /> Mode pengumuman peron
@@ -419,6 +443,132 @@ function PeronView() {
           <AnnouncePanel />
         </div>
       </div>
+    </div>
+  );
+}
+
+/** Tombol Setujui / Tahan saran "geser ke gerbong X" untuk satu kereta. */
+function ApproveButtons({
+  label,
+  state,
+  quiet,
+  onDecide,
+  dark = false,
+}: {
+  label: string;
+  state: ApprovalState;
+  quiet: boolean;
+  onDecide: (d: Decision) => void;
+  dark?: boolean;
+}) {
+  const text =
+    quiet ? "Zona diam · saran tidak diberikan" : state === "disetujui" ? "Saran tampil di layar peron" : state === "ditahan" ? "Saran ditahan" : "Menunggu konfirmasi petugas";
+  return (
+    <div className={cn("mt-2 flex flex-wrap items-center gap-2 text-[13.5px]", dark ? "text-white/85" : "text-ink")} data-approve={label}>
+      <button
+        disabled={quiet}
+        onClick={() => onDecide("setuju")}
+        aria-pressed={state === "disetujui"}
+        className={cn(
+          "rounded-[8px] px-3 py-1.5 font-semibold disabled:opacity-40",
+          state === "disetujui" ? "bg-low text-on-accent" : dark ? "bg-white text-[#0D1220]" : "bg-primary text-white",
+        )}
+      >
+        Setujui
+      </button>
+      <button
+        disabled={quiet}
+        onClick={() => onDecide("tahan")}
+        aria-pressed={state === "ditahan"}
+        className={cn(
+          "rounded-[8px] border px-3 py-1.5 font-semibold disabled:opacity-40",
+          dark ? "border-white/40" : "border-line",
+          state === "ditahan" && (dark ? "bg-white/20" : "bg-tint"),
+        )}
+      >
+        Tahan
+      </button>
+      <span>{text}</span>
+    </div>
+  );
+}
+
+/** Kereta yang dipantau dasbor: keputusan ini mengatur saran di /#/peron dan papan 3D. */
+function DashTrainApproval() {
+  const j = useJourney((s) => s.j);
+  const rec = useOps((s) => s.approvals[DASH_TRAIN]);
+  const decide = useOps((s) => s.decide);
+  const note = useFleet((s) => s.note);
+  const state = approvalState(rec, j.toIndex, j.phase);
+  const quiet = isQuietPhase(j.phase);
+  const st = stationAt(j.toIndex);
+  return (
+    <section className="card rounded-xl border-l-4 border-primary px-3.5 py-3" aria-label="Persetujuan saran layar peron">
+      <h2 className="text-[16px] font-bold">Saran di layar peron {st.name}</h2>
+      <p className="mt-0.5 text-[13.5px] leading-snug text-muted">
+        Kereta tujuan {destinationOf(j)} (yang tampil di <a className="font-semibold text-primary underline" href="#/peron">Layar peron</a> dan papan 3D),
+        tiba <span className="tnum font-mono font-semibold text-ink">{mmss(j.timeToArrival)}</span>. Status gerbong selalu tampil; saran
+        “geser ke gerbong X” baru muncul setelah Anda setujui, dan kedaluwarsa sendiri saat zona diam.
+      </p>
+      <ApproveButtons
+        label="dasbor"
+        state={state}
+        quiet={quiet}
+        onDecide={(d) => {
+          decide(DASH_TRAIN, "kereta di layar peron", j.toIndex, d);
+          note("Petugas peron & pengamanan", `${d === "setuju" ? "Setujui" : "Tahan"} saran layar peron ${st.name}.`);
+        }}
+      />
+    </section>
+  );
+}
+
+/** "Akses penuh" per posisi gerbong: posisi itu tidak pernah jadi tujuan saran. */
+function AccessPanel() {
+  const blocked = useOps((s) => s.blocked);
+  const toggle = useOps((s) => s.toggleBlocked);
+  const log = useOps((s) => s.log);
+  const note = useFleet((s) => s.note);
+  return (
+    <div className="card rounded-xl p-3" aria-label="Akses penuh">
+      <h2 className="text-[15px] font-bold">Akses penuh per posisi gerbong</h2>
+      <p className="mt-0.5 text-[13px] leading-snug text-muted">
+        Tekan bila posisi itu tidak boleh menerima penumpang tambahan (mis. ada penanganan keamanan). Selama aktif, posisi itu tidak
+        pernah jadi tujuan saran di layar peron, dasbor, dan kartu operator. Tekan lagi untuk membuka.
+      </p>
+      <div className="mt-2 grid grid-cols-5 gap-1.5">
+        {Array.from({ length: TOTAL_CARS }, (_, i) => i + 1).map((car) => {
+          const on = blocked.includes(car);
+          return (
+            <button
+              key={car}
+              aria-pressed={on}
+              aria-label={`Akses penuh posisi gerbong ${car}`}
+              onClick={() => {
+                toggle(car);
+                note("Petugas peron & pengamanan", on ? `Posisi gerbong ${car} dibuka lagi.` : `Akses penuh di posisi gerbong ${car}.`);
+              }}
+              className={cn(
+                "rounded-[8px] border px-1 py-1.5 text-[13px] font-semibold leading-tight",
+                on ? "border-high bg-high text-white" : "border-line text-ink hover:bg-tint",
+              )}
+            >
+              G{car}
+              <span className="block text-[11px] font-normal">{on ? "akses penuh" : "terbuka"}</span>
+            </button>
+          );
+        })}
+      </div>
+      {log.length > 0 && (
+        <ul className="mt-2 flex max-h-[130px] flex-col gap-0.5 overflow-y-auto text-[12.5px]" aria-label="Log petugas peron">
+          {log.slice(0, 12).map((l, i) => (
+            <li key={`${l.at}-${i}`} className="flex gap-2">
+              <span className="tnum shrink-0 font-mono text-muted">{wallClock(l.at)}</span>
+              <span className="min-w-0 text-ink">{l.text}</span>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

@@ -2,7 +2,9 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, Expand, Volume2 } from "lucide-react";
 import { useJourney, useJourneyDriver, useSnapshotCues } from "@/store/useJourney";
 import { destinationOf, playChime } from "@/store/useVoice";
-import { LOCKED_NOTE, bestCar, signAdvice, type CarCue } from "@/engine/platformCue";
+import { LOCKED_NOTE, bestCar, type CarCue } from "@/engine/platformCue";
+import { HELD_TEXT, WAITING_TEXT, approvalState, approvedAdvice, approvedBest, type ApprovalState } from "@/engine/approval";
+import { DASH_TRAIN, useOps } from "@/store/useOps";
 import { stationAt } from "@/engine/stations";
 import { CUE } from "@/lib/theme";
 import { PidLegend, PidRow, LedStrip } from "@/components/peron/Pid";
@@ -41,8 +43,7 @@ function rangesText(ids: number[]): string {
   return `Gerbong ${parts.join(", ")}`;
 }
 
-export function spokenSummary(dest: string, minutes: number, cues: CarCue[]): string {
-  const best = bestCar(cues);
+export function spokenSummary(dest: string, minutes: number, cues: CarCue[], best: number | null = bestCar(cues)): string {
   const padat = cues.filter((c) => c.level === 3).map((c) => c.carId);
   const locked = cues.filter((c) => c.locked).map((c) => c.carId);
   const m = Math.max(1, minutes);
@@ -157,7 +158,11 @@ function PidScreen({ tv }: { tv: boolean }) {
   const minutes = useJourney((s) => Math.max(1, Math.ceil(s.j.timeToArrival / 60)));
   const dest = useJourney((s) => destinationOf(s.j));
   const disabled = useJourney((s) => !!s.cueDisabled[stationAt(s.j.toIndex).id]);
-  const best = bestCar(cues);
+  const rec = useOps((s) => s.approvals[DASH_TRAIN]);
+  const approval = approvalState(rec, toIndex, phase);
+  // Saran pindah ("paling lega", "geser ke gerbong X") hanya setelah petugas peron menyetujui.
+  const best = approvedBest(cues, approval);
+  const hasAdvice = bestCar(cues) != null;
   const [sel, setSel] = useState(() => {
     const m = window.location.hash.match(/[?&]pos=(\d+)/);
     const n = m ? Number(m[1]) : 8;
@@ -172,11 +177,12 @@ function PidScreen({ tv }: { tv: boolean }) {
   const shown = frozen ? frozenCues.current : cues;
 
   const clock = snap ? new Date(snap.wallAt).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" }) : "—";
-  const summary = useMemo(() => spokenSummary(dest, minutes, shown), [dest, minutes, shown]);
+  const shownBest = frozen ? null : best;
+  const summary = useMemo(() => spokenSummary(dest, minutes, shown, shownBest), [dest, minutes, shown, shownBest]);
   // Ringkasan untuk pembaca layar hanya diperbarui saat snapshot berganti.
   const [live, setLive] = useState(summary);
   useEffect(() => {
-    setLive(spokenSummary(dest, minutes, cues));
+    setLive(spokenSummary(dest, minutes, cues, best));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [snap?.at]);
 
@@ -238,6 +244,16 @@ function PidScreen({ tv }: { tv: boolean }) {
         ) : (
           <PidRow cues={shown} best={frozen ? null : best} className="mt-5" selected={sel} onSelect={setSel} />
         )}
+        {!disabled && !frozen && hasAdvice && approval !== "disetujui" && (
+          <div
+            className="mt-3 inline-flex items-center gap-2 rounded-[10px] bg-white/[0.08] px-3.5 py-2 text-[clamp(15px,1.4vw,19px)] font-semibold"
+            role="status"
+            data-approval={approval}
+          >
+            <span aria-hidden className="h-2.5 w-2.5 rounded-full bg-white/70" />
+            {approval === "ditahan" ? HELD_TEXT : WAITING_TEXT}
+          </div>
+        )}
 
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
           <PidLegend />
@@ -266,7 +282,7 @@ function PidScreen({ tv }: { tv: boolean }) {
                 ))}
               </div>
             </div>
-            <SignBoard cues={shown} carId={sel} disabled={disabled} />
+            <SignBoard cues={shown} carId={sel} disabled={disabled} approval={frozen ? "menunggu" : approval} />
           </section>
           <section aria-label="Bar LED di atas pintu">
             <h2 className="mb-2 text-[15px] font-bold">Bar LED di atas pintu · terlihat saat kereta masuk</h2>
@@ -294,7 +310,7 @@ function PidScreen({ tv }: { tv: boolean }) {
   );
 }
 
-function SignBoard({ cues, carId, disabled }: { cues: CarCue[]; carId: number; disabled: boolean }) {
+function SignBoard({ cues, carId, disabled, approval }: { cues: CarCue[]; carId: number; disabled: boolean; approval: ApprovalState }) {
   const cue = cues[carId - 1];
   if (!cue) return null;
   return (
@@ -315,7 +331,7 @@ function SignBoard({ cues, carId, disabled }: { cues: CarCue[]; carId: number; d
               {cue.locked ? LOCKED_NOTE : cue.percent == null ? "tidak terukur" : `${cue.percent}% terisi`}
               {cue.stale && " · perkiraan"}
             </div>
-            <p className="mt-2 text-[16px] leading-snug">{signAdvice(cues, carId)}</p>
+            <p className="mt-2 text-[16px] leading-snug">{approvedAdvice(cues, carId, approval)}</p>
           </>
         )}
       </div>

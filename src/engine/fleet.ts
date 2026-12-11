@@ -8,6 +8,7 @@ import {
   type JourneyState,
 } from "@/engine/journey";
 import { rankTargets } from "@/engine/redistribution";
+import { isAccessBlocked } from "@/engine/access";
 import { passengersToMove } from "@/lib/format";
 import { TOTAL_CARS } from "@/lib/constants";
 
@@ -303,6 +304,12 @@ export function stepFleet(prev: FleetState, dtSim: number): FleetState {
     if (c.status !== "open") return c;
     const t = byId.get(c.trainsetId);
     if (!t || isQuiet(t.j) || t.j.phase === "DEPARTING" || !densityTrigger(t)) return { ...c, status: "expired" };
+    // Tujuan jadi "akses penuh" → hitung ulang tujuan (atau tutup kartu bila tidak ada tujuan lain).
+    if (c.toCar > 0 && isAccessBlocked(c.toCar)) {
+      const plan = advicePlan(t);
+      if (!plan && !c.assist) return { ...c, status: "expired" };
+      return { ...c, fromCar: plan?.fromCar ?? 0, fromPct: plan?.fromPct ?? 0, toCar: plan?.toCar ?? 0, toPct: plan?.toPct ?? 0, move: plan?.move ?? 0 };
+    }
     return c;
   });
 
