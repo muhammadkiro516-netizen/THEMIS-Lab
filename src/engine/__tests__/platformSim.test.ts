@@ -40,3 +40,48 @@ describe("simulasi peron", () => {
     });
   });
 });
+
+describe("simulasi peron: agen yang memperhatikan mengikuti layar", () => {
+  const levelOf = (r: number) => (r < 0.4 ? 1 : r < 0.7 ? 2 : 3);
+
+  it("bila ada gerbong lebih lega ≤ 2 gerbong dari tangga, agen yang memperhatikan pindah ke sana", () => {
+    // tangga di 3–4; gerbong 5 Lega, sisanya Padat
+    const cue = [0.9, 0.9, 0.9, 0.9, 0.2, 0.9, 0.9, 0.9, 0.9, 0.9];
+    const r = simulatePlatform({ seed: 5, agents: 600, stairs: "3-4", aware: 0.25, trainLoad: cue.map((x) => x * 0.6), cueLoad: cue });
+    expect(r.counts.moved).toBeGreaterThan(30);
+    expect(r.boardWith[4]).toBeGreaterThan(r.boardWithout[4]);
+    expect(r.metricsWith.worstLoad).toBeLessThan(r.metricsWithout.worstLoad);
+    r.agentsWith.forEach((a, i) => {
+      const from = Math.round(r.agentsWithout[i].to);
+      const to = Math.round(a.to);
+      if (!a.moved) return expect(to).toBe(from);
+      expect(a.aware).toBe(true); // hanya yang memperhatikan
+      expect(Math.abs(to - from)).toBeLessThanOrEqual(2); // maks 2 gerbong
+      expect(levelOf(cue[to - 1])).toBeLessThan(levelOf(cue[from - 1])); // ke status yang lebih lega
+    });
+  });
+
+  it("zona diam: yang tiba saat saran berhenti tidak bergeser", () => {
+    const cue = [0.9, 0.9, 0.9, 0.9, 0.2, 0.9, 0.9, 0.9, 0.9, 0.9];
+    const r = simulatePlatform({ seed: 5, agents: 600, stairs: "3-4", aware: 1, trainLoad: cue.map((x) => x * 0.6), cueLoad: cue });
+    expect(r.counts.awareInQuiet).toBeGreaterThan(0);
+    const quietFrom = 1 - 30 / 180;
+    r.agentsWith.forEach((a) => {
+      if (a.t >= quietFrom) expect(a.moved).toBe(false);
+    });
+    const none = simulatePlatform({ seed: 5, agents: 600, stairs: "3-4", aware: 1, trainLoad: cue.map((x) => x * 0.6), cueLoad: cue, quietFrom: 0 });
+    expect(none.boardWith).toEqual(none.boardWithout);
+  });
+
+  it("Jam Sibuk, tangga 3–4: tidak ada gerbong lebih lega ≤ 2 dari gerbong 2–4, jadi metrik tidak berubah (bukan bug)", () => {
+    const cue = SCENARIOS.peak_hour.cars;
+    const r = simulatePlatform({ seed: 12, agents: 600, stairs: "3-4", aware: 0.25, trainLoad: cue.map((x) => x * 0.6), cueLoad: cue });
+    r.agentsWith.forEach((a, i) => {
+      const from = Math.round(r.agentsWithout[i].to);
+      if (from <= 4) expect(a.moved).toBe(false);
+    });
+    expect(r.counts.moved).toBeGreaterThan(0); // yang di gerbong 5–6 tetap bergeser ke 7–8
+    expect(r.boardWith).not.toEqual(r.boardWithout);
+    expect(r.metricsWith).toEqual(r.metricsWithout);
+  });
+});

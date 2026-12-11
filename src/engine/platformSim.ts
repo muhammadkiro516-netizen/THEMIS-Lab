@@ -1,6 +1,10 @@
 import { seeded } from "@/lib/shot";
 import { levelFor } from "@/engine/platformCue";
 import { MAX_SHIFT } from "@/engine/platformCue";
+import { APPROACH_SEC } from "@/engine/journey";
+
+/** Jendela kedatangan penumpang (detik) sebelum kereta tiba. */
+export const ARRIVAL_WINDOW_SEC = 180;
 
 /**
  * Simulasi peron "tanpa vs dengan Isyarat Peron" (fungsi murni, seed tetap).
@@ -13,6 +17,8 @@ import { MAX_SHIFT } from "@/engine/platformCue";
  *    gerbong terdekat yang lebih lega, MAKS 2 gerbong. Mereka memilih gerbong
  *    yang perkiraan bebannya (isi kereta + yang sudah menunggu di sana) lebih
  *    rendah dari posisi sekarang; sisanya berperilaku sama seperti tanpa isyarat.
+ *  - Zona diam: layar peron berhenti memberi saran APPROACH_SEC detik sebelum kereta
+ *    tiba (sama dengan aplikasi). Penumpang yang tiba di jendela itu tidak bergeser.
  *  - Saat kereta tiba, penumpang naik di posisinya. Penumpang turun diabaikan.
  *  - Indeks waktu naik = maks(penumpang naik per pintu) × 1,0 + 8 — indeks
  *    simulasi, bukan detik nyata. 3 pintu per sisi per gerbong.
@@ -30,6 +36,8 @@ export interface PlatformSimInput {
   cueLoad?: number[];
   capacity?: number;
   doorsPerCar?: number;
+  /** Bagian jendela kedatangan (0..1) mulai saat saran berhenti (zona diam). Bawaan dari APPROACH_SEC. */
+  quietFrom?: number;
 }
 
 export interface SimAgent {
@@ -40,6 +48,8 @@ export interface SimAgent {
   /** Waktu tiba 0..1 (bagian dari 3 menit). */
   t: number;
   moved: boolean;
+  /** Memperhatikan layar peron (sama di "tanpa" dan "dengan", hanya dipakai di "dengan"). */
+  aware?: boolean;
 }
 
 export interface PlatformSimResult {
@@ -51,6 +61,8 @@ export interface PlatformSimResult {
   loadWith: number[];
   metricsWithout: SimMetrics;
   metricsWith: SimMetrics;
+  /** Diagnostik: berapa yang memperhatikan, berapa yang tiba di zona diam, berapa yang bergeser. */
+  counts: { aware: number; awareInQuiet: number; moved: number };
 }
 
 export interface SimMetrics {
@@ -113,6 +125,9 @@ export function simulatePlatform(input: PlatformSimInput): PlatformSimResult {
   }
   const awareRoll = base.map(() => rnd());
   base.sort((a, b) => a.t - b.t);
+  // Undian "memperhatikan" per agen (urutan undian sama seperti versi sebelumnya → hasil dapat dibandingkan).
+  base.forEach((a, i) => (a.aware = awareRoll[i] < input.aware));
+  const quietFrom = input.quietFrom ?? 1 - APPROACH_SEC / ARRIVAL_WINDOW_SEC;
 
   const boardWithout = new Array(n).fill(0);
   for (const a of base) boardWithout[carOf(a.to, n) - 1]++;
@@ -122,13 +137,13 @@ export function simulatePlatform(input: PlatformSimInput): PlatformSimResult {
   // waktu tiba) memilih gerbong terdekat berstatus lebih lega yang perkiraan
   // bebannya lebih rendah dari posisinya sekarang.
   const level = (input.cueLoad ?? input.trainLoad).map((r) => levelFor(r));
-  const isAware = base.map((_, idx) => awareRoll[idx] < input.aware);
   const waiting = new Array(n).fill(0);
   base.forEach((a) => waiting[carOf(a.to, n) - 1]++);
   const projected = (k: number) => input.trainLoad[k - 1] * cap + waiting[k - 1];
-  const agentsWith: SimAgent[] = base.map((a, idx) => {
+  const agentsWith: SimAgent[] = base.map((a) => {
     const here = carOf(a.to, n);
-    if (!isAware[idx]) return { ...a };
+    // Tidak memperhatikan, atau tiba saat zona diam (layar: "tetap di posisi") → tidak bergeser.
+    if (!a.aware || a.t >= quietFrom) return { ...a };
     let target = here;
     for (let d = 1; d <= MAX_SHIFT; d++) {
       for (const k of [here - d, here + d]) {
@@ -157,5 +172,10 @@ export function simulatePlatform(input: PlatformSimInput): PlatformSimResult {
     loadWith,
     metricsWithout: metrics(loadWithout, boardWithout, doors),
     metricsWith: metrics(loadWith, boardWith, doors),
+    counts: {
+      aware: base.filter((a) => a.aware).length,
+      awareInQuiet: base.filter((a) => a.aware && a.t >= quietFrom).length,
+      moved: agentsWith.filter((a) => a.moved).length,
+    },
   };
 }

@@ -1,8 +1,10 @@
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { Bar, BarChart, Cell, ReferenceLine, ResponsiveContainer, XAxis, YAxis } from "recharts";
 import { RotateCcw } from "lucide-react";
-import { simulatePlatform, stairPositions, type PlatformSimResult, type SimAgent, type StairsPreset } from "@/engine/platformSim";
+import { ARRIVAL_WINDOW_SEC, simulatePlatform, stairPositions, type PlatformSimResult, type SimAgent, type StairsPreset } from "@/engine/platformSim";
 import { useJourney } from "@/store/useJourney";
+import { APPROACH_SEC } from "@/engine/journey";
+import { MAX_SHIFT } from "@/engine/platformCue";
 import { levelFor } from "@/engine/platformCue";
 import { levelColor } from "@/components/ui/StatusGlyph";
 import { CUE } from "@/lib/theme";
@@ -86,10 +88,13 @@ export function PlatformSimTab() {
         <SimPanel title="Dengan Isyarat Peron THEMIS" agents={res.agentsWith} board={res.boardWith} load={res.loadWith} res={res} which="with" stairs={stairs} runId={runId} trainLoad={trainLoad} cueLoad={cueLoad} />
       </div>
 
+      <WhySame res={res} cueLoad={cueLoad} />
+
       <p className="mt-4 rounded-[12px] bg-white/[0.04] px-4 py-3 text-[13.5px] leading-relaxed text-white/75">
         <b className="text-white">Asumsi simulasi:</b> {AGENTS} penumpang tiba dalam 3 menit lewat titik masuk peron, sebaran normal
         σ = 1 posisi gerbong di sekitar titik masuk. {Math.round(aware * 100)}% memperhatikan layar dan bergeser ke gerbong yang lebih
-        lega menurut layar peron, paling jauh 2 gerbong; bila semua gerbong dekatnya sama padat, mereka tetap di tempat. Isi kereta = snapshot terakhir × 0,6 (sebagian penumpang turun). Penumpang turun tidak
+        lega menurut layar peron, paling jauh 2 gerbong; bila semua gerbong dekatnya sama padat, mereka tetap di tempat. Yang tiba
+        di {APPROACH_SEC} detik terakhir (zona diam, layar "tetap di posisi") tidak bergeser. Isi kereta = snapshot terakhir × 0,6 (sebagian penumpang turun). Penumpang turun tidak
         dimodelkan. 3 pintu per sisi gerbong. Seed {seed}. Data simulasi.
       </p>
     </main>
@@ -230,5 +235,27 @@ function PlatformCanvas({ agents, stairs, runId, trainLoad, cueLoad }: { agents:
         </span>
       </div>
     </div>
+  );
+}
+
+/** Penjelasan bila ukuran ringkasan tanpa vs dengan sama persis — dihitung dari hasil simulasi, bukan teks tetap. */
+function WhySame({ res, cueLoad }: { res: PlatformSimResult; cueLoad: number[] }) {
+  const a = res.metricsWithout;
+  const b = res.metricsWith;
+  if (a.worstLoad !== b.worstLoad || a.gap !== b.gap || a.boardIndex !== b.boardIndex) return null;
+  const lv = cueLoad.map((r) => levelFor(r));
+  const w = a.worstCar;
+  const near: number[] = [];
+  for (let k = Math.max(1, w - MAX_SHIFT); k <= Math.min(lv.length, w + MAX_SHIFT); k++) if (k !== w && lv[k - 1] < lv[w - 1]) near.push(k);
+  return (
+    <p className="mt-4 rounded-[12px] border border-[#F2C14E]/50 bg-[#F2C14E]/10 px-4 py-3 text-[14px] leading-relaxed text-white/90">
+      <b>Kenapa angkanya sama?</b> Dari {res.counts.aware} penumpang yang memperhatikan layar, {res.counts.awareInQuiet} tiba di zona
+      diam ({APPROACH_SEC} dtk terakhir dari {ARRIVAL_WINDOW_SEC / 60} menit) sehingga tidak bergeser, dan {res.counts.moved} bergeser — tetapi
+      tidak ada yang berasal dari gerbong {w}, gerbong terpadat.{" "}
+      {near.length === 0
+        ? `Dalam ${MAX_SHIFT} gerbong dari gerbong ${w} tidak ada gerbong yang statusnya lebih lega, jadi layar tidak punya tujuan untuk mereka.`
+        : `Gerbong yang lebih lega di dekatnya: ${near.join(", ")}.`}{" "}
+      Gerbong terlega ({a.bestCar}) dan antrean pintu terpanjang juga tidak berubah.
+    </p>
   );
 }

@@ -177,3 +177,20 @@ lebih lemah bisa berbeda (render adaptif tetap aktif). Skrip ukur ada di catatan
   jadi layar peron Jam Sibuk hanya Sedang/Padat; campuran Lega/Sedang/Padat butuh skenario Tidak Merata.
 - Simulasi peron (seed 12, tangga 3–4, 25% memperhatikan): gerbong terpadat G3 · 160%, selisih 125 poin, indeks 76 —
   sama tanpa dan dengan THEMIS, dan sama dengan putaran 1–3 (simulasi memakai `levelFor`, tidak terpengaruh kunci).
+
+## Putaran 5 · simulasi peron: kenapa tanpa vs dengan identik (11 Des 2026)
+
+- Asumsi tidak diubah (25% memperhatikan, maks geser 2 gerbong, jendela kedatangan 3 menit). Rincian dan tabel:
+  `docs/PLATFORM_SIM.md` (dibuat `node scripts/platform-sim-report.mjs`; data `docs/generalization/platform_sim.json`).
+- **Penyebab identik di seed 12: struktural, bukan bug hitungan.** Tangga di gerbong 3–4; pada Jam Sibuk gerbong 1–6
+  Padat, jadi penumpang di depan tangga tidak punya gerbong yang lebih lega dalam 2 gerbong. Papan peron posisi 1–6 juga
+  tidak memberi saran ("Semua gerbong dekat sini padat"). Yang bergeser (20 orang, gerbong 5–6 → 7–8) tidak menyentuh
+  gerbong terpadat (3), terlega (10), maupun pintu terpanjang (gerbong 3).
+- **Bug diperbaiki:** simulasi mengabaikan zona diam (aplikasi berhenti memberi saran 30 dtk sebelum kereta tiba).
+  Penumpang yang tiba di jendela itu kini tidak bergeser (seed 12: 4 dari 24 penggeser tiba di zona diam). Perbaikan ini
+  mengurangi efek THEMIS, tidak menambah.
+- 3 tes baru di `platformSim.test.ts`: yang memperhatikan pindah ke gerbong lebih lega ≤ 2 gerbong (hanya mereka, ke status
+  lebih lega); yang tiba di zona diam tidak pindah; Jam Sibuk tangga 3–4 tidak menggeser siapa pun dari gerbong 2–4.
+- Hasil 21 seed (12 + 1–21): Jam Sibuk, tangga 3–4 → identik di 21/21 seed, juga pada 10% dan 50% memperhatikan.
+  Diagnostik: tangga 6–7 dan skenario Tidak Merata menunjukkan penurunan; tangga di kedua ujung tidak.
+- Tab "Simulasi tanpa vs dengan" menampilkan kotak "Kenapa angkanya sama?" (dihitung dari hasil) bila ukuran ringkasan sama.
