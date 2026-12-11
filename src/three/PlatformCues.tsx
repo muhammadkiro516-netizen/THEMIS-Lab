@@ -248,7 +248,7 @@ function DoorLeds({ cues, frozen }: { cues: CarCue[]; frozen: boolean }) {
 }
 
 export function PlatformCues() {
-  const on = useViewPrefs((s) => s.cues);
+  const on = useViewPrefs((s) => s.cues && !s.testMode);
   const cues = useSnapshotCues();
   const phase = useJourney((s) => s.j.phase);
   const toIndex = useJourney((s) => s.j.toIndex);

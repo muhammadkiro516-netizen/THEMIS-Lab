@@ -5,6 +5,7 @@ import * as THREE from "three";
 import { carX } from "@/three/models";
 import { useCameraFlyTo, type CamKey } from "@/three/useCameraFlyTo";
 import { useThemisStore, type CameraFocus } from "@/store/useThemisStore";
+import { useViewPrefs } from "@/store/useViewPrefs";
 
 /**
  * Sutradara kamera dashboard. Menerjemahkan `cameraFocus` di store menjadi
@@ -33,6 +34,11 @@ export function CameraDirector({ cam, target }: Props) {
 
   useEffect(() => {
     // Saat kembali ke dashboard, jangan ulang intro sapuan.
+    // Mode uji: kamera bawaan tetap (tanpa sapuan / zoom ke gerbong).
+    if (useViewPrefs.getState().testMode && focus.kind !== "pair") {
+      pending.current = null;
+      return;
+    }
     pending.current = focus.kind === "sweep" && sweepPlayed ? { kind: "default" } : focus;
   }, [focus]);
 

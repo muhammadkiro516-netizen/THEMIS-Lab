@@ -1,3 +1,4 @@
+import { useViewPrefs } from "@/store/useViewPrefs";
 import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Html, Line } from "@react-three/drei";
@@ -28,7 +29,8 @@ export function RedistributionFlow() {
   const liveRedistribution = useThemisStore((s) => s.redistribution);
   // Saran hanya saat kereta berjalan; zona diam → panah saran disembunyikan.
   const allowed = useJourney((s) => adviceAllowed(s.j));
-  const redistribution = allowed ? liveRedistribution : null;
+  const testMode = useViewPrefs((s) => s.testMode);
+  const redistribution = allowed && !testMode ? liveRedistribution : null;
   const peronView = useThemisStore((s) => s.cameraFocus.kind === "peron");
   const selectedCarId = useThemisStore((s) => s.selectedCarId);
   const small = useIsSmall();

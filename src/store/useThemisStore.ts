@@ -85,6 +85,8 @@ interface ThemisState {
   setOverride: (carId: number, ratio: number | null) => void;
   setCameraMeta: (carId: number, confidence: number | null, saturated?: boolean) => void;
   clearOverrides: () => void;
+  /** Ganti isi 10 gerbong langsung (halaman uji). */
+  loadRatios: (ratios: number[]) => void;
 }
 
 const initialCars = buildCars(SCENARIOS[DEFAULT_SCENARIO].cars);
@@ -233,6 +235,18 @@ export const useThemisStore = create<ThemisState>((set, get) => ({
   clearOverrides: () => {
     if (Object.keys(get().overrides).length === 0 && Object.keys(get().confidence).length === 0) return;
     set({ overrides: {}, confidence: {}, saturated: {} });
+  },
+  loadRatios: (ratios) => {
+    // Tanpa saran: label "Tujuan pindah" akan membocorkan jawaban uji.
+    const cars = buildCars(ratios);
+    set({
+      overrides: {},
+      cars,
+      selectedCarId: null,
+      hoveredCarId: null,
+      redistribution: null,
+      doorStates: buildDoorStates(cars, null),
+    });
   },
   hoverCar: (hoveredCarId) => set({ hoveredCarId }),
   toggleLive: () => set({ isLive: !get().isLive }),

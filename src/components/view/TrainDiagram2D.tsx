@@ -14,7 +14,7 @@ import { cn } from "@/lib/cn";
  * deret 10 gerbong besar dengan empat penanda status, panah saran (hanya
  * saat kereta berjalan), dan posisi tangga di stasiun berikutnya.
  */
-export function TrainDiagram2D() {
+export function TrainDiagram2D({ test = false }: { test?: boolean } = {}) {
   const cars = useThemisStore((s) => s.cars);
   const conf = useThemisStore((s) => s.confidence);
   const sat = useThemisStore((s) => s.saturated);
@@ -26,7 +26,7 @@ export function TrainDiagram2D() {
   const next = stationAt(toIndex);
   const stairs = new Set(next.stairsAt ?? []);
 
-  const r = gate.allowed ? redistribution : null;
+  const r = gate.allowed && !test ? redistribution : null;
   const from = r?.fromCarId;
   const to = r?.toCarId;
   const centerPct = (carId: number) => ((carId - 0.5) / cars.length) * 100;
@@ -36,7 +36,7 @@ export function TrainDiagram2D() {
       <div className="mx-auto flex h-full min-h-[300px] min-w-[660px] max-w-[1180px] flex-col">
         {/* Jalur saran di atas deret */}
         <div className="relative h-[62px]">
-          {r && from != null && to != null ? (
+          {test ? null : r && from != null && to != null ? (
             <AdviceArrow
               leftPct={Math.min(centerPct(from), centerPct(to))}
               widthPct={Math.abs(centerPct(to) - centerPct(from))}
@@ -68,7 +68,7 @@ export function TrainDiagram2D() {
                 aria-label={`Gerbong ${car.carId}${WOMEN_CARS.has(car.carId) ? ", khusus wanita" : ""}: ${cue.percent ?? "tidak pasti"} persen, ${cue.label}`}
                 className={cn(
                   "relative flex min-w-0 flex-col items-center rounded-[12px] bg-white px-1 pb-3 pt-3 text-center shadow-card transition-[transform,box-shadow] duration-200 ease-out hover:-translate-y-0.5",
-                  isSelected && "ring-2 ring-primary",
+                  isSelected && !test && "ring-2 ring-primary",
                   isSource && !isSelected && "ring-2 ring-high/70",
                   isTarget && !isSelected && "ring-2 ring-low/80",
                 )}
@@ -99,6 +99,7 @@ export function TrainDiagram2D() {
           })}
         </div>
 
+        {!test && (<>
         {/* Peron stasiun berikutnya: posisi tangga */}
         <div className="mt-2 grid grid-cols-10 gap-1.5" aria-label={`Posisi tangga di ${next.name}`}>
           {cars.map((car) => (
@@ -118,6 +119,7 @@ export function TrainDiagram2D() {
           </span>
           <span>Gerbong wanita: 1 dan 10 · data simulasi</span>
         </div>
+        </>)}
       </div>
     </div>
   );
