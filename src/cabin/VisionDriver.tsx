@@ -6,6 +6,7 @@ import { crowdGroupRef, crowdRef, genPropsRef, lightKey } from "@/cabin/shared";
 import { genBus } from "@/cabin/generalization";
 import { GX, GZ } from "@/cabin/vision";
 import { useCabinLab, visionBus, type Lighting } from "@/cabin/useCabinLab";
+import { LOCK_DENSITY } from "@/lib/constants";
 import {
   FISH_SIZE,
   SATURATION_COVERAGE,
@@ -131,7 +132,9 @@ function fuse(res: CamResult[]) {
       rawMeasured,
     );
   const saturated = coverage >= SATURATION_COVERAGE || guarded;
-  const measured = saturated ? Math.max(SATURATION_FLOOR, rawMeasured) : rawMeasured;
+  // Terkunci → tidak ditampilkan sebagai angka. Nilai internal minimal LOCK_DENSITY supaya semua engine
+  // (saran dasbor, papan peron) memperlakukannya sebagai terkunci & tidak pernah menjadikannya tujuan.
+  const measured = saturated ? Math.max(LOCK_DENSITY, rawMeasured) : rawMeasured;
   return { coverage, confidence, saturated, guarded, measured, rawMeasured, usable: confidence >= 0.5 };
 }
 

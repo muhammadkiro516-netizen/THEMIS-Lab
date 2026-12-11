@@ -34,10 +34,12 @@ describe("gerbong ≥100% tidak pernah jadi bestCar", () => {
   it("gerbong Padat atau terkunci jenuh tidak pernah direkomendasikan", () => {
     const cues = [
       cueFor(0.72, 0.9, { carId: 1 }),
-      cueFor(0.3, 0.9, { carId: 2, saturated: true }), // terkunci pengaman
-      cueFor(0.55, 0.9, { carId: 3 }),
+      cueFor(0.3, 0.9, { carId: 2, saturated: true }), // terkunci pengaman kamera
+      cueFor(0.55, 0.9, { carId: 3 }), // ≥ ambang kepadatan → terkunci
+      cueFor(0.38, 0.9, { carId: 4 }),
     ];
-    expect(bestCar(cues)).toBe(3);
+    expect(bestCar(cues)).toBe(4);
+    expect(bestCar(cues.slice(0, 3))).toBeNull();
     const car = (carId: number, occupancyRatio: number) => ({ carId, occupancyRatio, densityIndicator: "PADAT" });
     // dasbor: gerbong ≥75% (Padat / terkunci) tidak pernah jadi tujuan walau selisihnya besar
     expect(rankTargets([car(1, 0.99), car(2, 0.75)], car(1, 0.99))).toHaveLength(0);

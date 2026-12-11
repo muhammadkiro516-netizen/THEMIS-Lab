@@ -17,6 +17,7 @@ export const DENSITY_TEXT: Record<DensityIndicator, string> = {
 
 /** Keyakinan < 0,5: "Tidak pasti". */
 export const UNSURE_COLOR = "#8A93A8";
+export const UNSURE_HEX_INT = 0x8a93a8;
 
 /** Satu-satunya label kepadatan yang dipakai di seluruh UI. */
 export const DENSITY_LABEL: Record<DensityIndicator, string> = {

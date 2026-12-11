@@ -125,7 +125,7 @@ Karena (b) > 0, pengaman saturasi ditambahkan.
 
 ## Pengaman saturasi
 
-Gerbong dikunci minimal Padat (dilaporkan "≥75%") dan **tidak pernah direkomendasikan** bila lantai bebas yang
+Gerbong dikunci (di metrik ini dihitung sebagai kelas Padat) dan **tidak pernah direkomendasikan** bila lantai bebas yang
 terlihat di zona kamera terpadat < **0,47** ATAU kepadatan terdeteksi ≥ **0,41**.
 Selain itu `bestCar` dan mesin saran dasbor tidak lagi memilih gerbong berstatus Padat.
 
@@ -191,6 +191,88 @@ Confusion matrix sesudah pengaman:
    kamera tidak bisa membedakan "Sedang" dari "≥ 100% yang terbaca rendah"; pengaman memilih aman dan mengunci
    keduanya. 5 gerbong yang aslinya Lega ikut terkunci Padat (tidak berbahaya, tetapi menyia-nyiakan ruang).
 
+## Catatan tampilan: "terkunci" ditampilkan sebagai Tidak pasti
+
+Sejak putaran 3, gerbong yang terkunci pengaman **tidak lagi ditampilkan "≥75%"**. Di aplikasi (Lab Kamera, dasbor
+2D/3D, Isyarat Peron layar dan LED, Ruang Kendali) gerbong itu tampil **"Tidak pasti · tidak disarankan"** dengan
+warna tidak pasti (#8A93A8), ikon status tidak pasti, dan teks kecil "lantai tertutup, kamera tidak bisa memastikan";
+LED-nya tiga segmen abu-abu yang diam. Alasannya: pembacaan kamera di atas ambang tidak cukup untuk menyebut angka
+atau kelas yang pasti (gerbong ≥ 100% bisa terbaca serendah 41,7%).
+
+**Metrik di bagian ini tidak diubah.** Evaluasi tetap menghitung gerbong terkunci sebagai kelas Padat
+(`src/cabin/genEval.ts`, semantik dibekukan), dan `compare.json` dihitung ulang dengan hasil identik. Untuk
+"rekomendasi berbahaya" tampilan baru tidak mengubah apa pun: gerbong terkunci tetap tidak pernah jadi `bestCar`
+atau tujuan saran, dan papan di posisi gerbong terkunci tetap menunjuk gerbong Lega terdekat seperti papan di posisi
+gerbong Padat sebelumnya.
+
 Berkas: `raw_calib.json` (seed kalibrasi), `raw_test.json` (seed uji, data mentah), `guard_selection.json`
 (pemilihan ambang), `compare.json` (tabel di atas). Skrip: `scripts/gen-run.mjs` → `gen-guard.mjs` →
 `gen-compare.mjs` → `gen-report.mjs`. Tabel yang sama tampil di `/#/uji?bagian=generalisasi`.
+
+---
+
+# Bagian 3 · Kasus gerbong 77,5% yang terbaca 37,7%
+
+Satu-satunya gerbong Padat di seed uji yang lolos kedua ambang: seed 10185. Semua 48 rekomendasi
+berbahaya "sesudah" di Bagian 2 berasal dari gerbong ini. **Ambang tidak diubah; seed uji hanya dibaca untuk
+penjelasan ini.** Semua angka di bawah dihitung dari `raw_test.json` dan `raw_calib.json` oleh `scripts/gen-report.mjs`.
+
+**Kondisi skenario:** 155 penumpang (kebenaran 77,5%), tata letak standar, kamera 2,47 m,
+miring 4,8°, cahaya siang, palet pakaian terang semua, barang bawaan 0,11,
+sebaran merata. Terbaca **37,7%** dengan keyakinan **0,94** (jadi dianggap pasti, bukan
+TIDAK PASTI). Rasio terbaca/kebenaran 0,49.
+
+| Kamera | Lantai tertutup | Lantai bebas | Piksel terbaca | Keyakinan |
+| --- | --- | --- | --- | --- |
+| CAM 1 | 46% | 0,54 | 97% | 0,93 |
+| CAM 2 | 31% | 0,69 | 99% | 0,95 |
+| CAM 3 | 40% | 0,60 | 98% | 0,94 |
+| CAM 4 | 45% | 0,55 | 98% | 0,94 |
+
+Lantai tertutup gabungan 41%; lantai bebas zona terpadat 0,537.
+
+## Faktor penyebab
+
+Pembanding: 50 gerbong kalibrasi yang aslinya Padat tetapi di bawah 100% (70–99%) dan terbaca. Angka = rata-rata
+rasio terbaca/kebenaran (rata-rata semua: 0,69). Ini perbandingan satu faktor sekaligus, bukan model sebab-akibat.
+
+| Faktor | Nilai di kasus ini | Rasio kelompok kasus | Semua kelompok | Ikut menurunkan? |
+| --- | --- | --- | --- | --- |
+| Palet pakaian | terang semua | 0,58 (n=13) | terang semua 0,58 · gelap semua 0,70 · beragam 0,75 | **menurunkan bacaan** |
+| Cahaya | siang | 0,69 (n=16) | malam 0,61 · siang 0,69 · silau 0,82 | netral |
+| Sebaran | merata | 0,66 (n=13) | satu-sisi 0,66 · merata 0,66 · dekat-pintu 0,75 | **menurunkan bacaan** |
+| Tata letak | standar | 0,65 (n=19) | standar 0,65 · kursi-roda 0,65 · lebih-berdiri 0,76 | **menurunkan bacaan** |
+| Tinggi kamera | 2,47 m | 0,65 (n=15) | ≥ 2,4 m 0,65 · < 2,4 m 0,70 | **menurunkan bacaan** |
+| Kemiringan kamera | 4,8° | 0,75 (n=14) | miring < 3° 0,67 · miring ≥ 3° 0,75 | tidak (justru menaikkan) |
+| Barang bawaan | 0,11 | 0,66 (n=15) | < 0,15 0,66 · ≥ 0,15 0,70 | **menurunkan bacaan** |
+
+Bacaan:
+
+1. **Pakaian terang adalah faktor terkuat.** Kelompok palet terang punya rasio terendah. Dugaan mekanismenya (belum
+   diuji terpisah): lantai kabin abu-abu muda (#a9a49a) dan segmentasi membandingkan tiap piksel dengan acuan lantai
+   kosong, sehingga bagian baju putih/abu muda yang terkena bayangan dari atas mirip lantai dan tidak dihitung
+   "tertutup". Pada cahaya siang (bukan silau)
+   tidak ada piksel jenuh yang menandai area itu "tak terbaca": piksel terbaca tetap 97%–99%
+   dan keyakinan tetap tinggi. Kamera salah dengan yakin.
+2. **Sebaran merata** membuat tidak ada zona yang jenuh: tiap kamera masih melihat 54%–69% lantai bebas.
+3. Kamera tinggi (2,47 m) dan barang bawaan sedikit (0,11) sedikit menurunkan bacaan: orang tampak lebih
+   kecil dan tidak ada koper yang ikut menutup lantai. Cahaya siang dan kemiringan 4,8° bukan penyebab (kelompoknya
+   tidak lebih rendah dari rata-rata).
+4. Rasio 0,49 masih di dalam sebaran kalibrasi (5 dari 50 gerbong kalibrasi 70–99% punya rasio ≤ itu), jadi ini bukan
+   kegagalan aneh: kamera piksel memang meremehkan gerbong padat, dan kasus ini berada di ujung bawahnya.
+
+## Kenapa kedua ambang tidak menangkapnya
+
+- **Ambang kepadatan (≥ 0,41):** terbaca 0,377, di bawah ambang. Ambang ini dipilih dari
+  pembacaan terendah gerbong yang aslinya **≥ 100%**. Gerbong 77,5% memang Padat, tetapi tidak ≥ 100%; dengan rasio
+  0,49 ia jatuh ke 37,7%. Di seed kalibrasi pun ada 2 gerbong 70–99% yang terbaca di bawah ambang ini
+  (1 di antaranya lolos kedua ambang). Batasnya diketahui sejak kalibrasi.
+- **Ambang lantai bebas (< 0,47):** lantai bebas zona terpadat 0,537, di atas ambang. Ambang ini menangkap
+  kejenuhan, yaitu lantai yang hampir habis di satu zona. Dengan 155 penumpang yang tersebar merata dan pakaian yang
+  sebagian terbaca sebagai lantai, tidak ada zona yang mendekati jenuh.
+- Agar kasus ini tertangkap, ambang kepadatan harus ≤ 0,377 atau ambang lantai bebas > 0,537. Itu
+  **tidak dilakukan** karena berarti menyetel ulang dengan melihat seed uji. Grid di seed kalibrasi (Bagian 2) sudah
+  menunjukkan harga ambang seketat itu: bahaya nol baru tercapai bila hampir semua gerbong di atas 30% dikunci.
+
+Langkah yang jujur berikutnya (belum dikerjakan): uji kamera nyata dengan pakaian terang di lantai terang, dan fitur
+yang tidak bergantung pada warna (misalnya tepi/tekstur atau hitungan kepala) sebagai sinyal kedua.

@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, Expand, Volume2 } from "lucide-react";
 import { useJourney, useJourneyDriver, useSnapshotCues } from "@/store/useJourney";
 import { destinationOf, playChime } from "@/store/useVoice";
-import { bestCar, signAdvice, type CarCue } from "@/engine/platformCue";
+import { LOCKED_NOTE, bestCar, signAdvice, type CarCue } from "@/engine/platformCue";
 import { stationAt } from "@/engine/stations";
 import { CUE } from "@/lib/theme";
 import { PidLegend, PidRow, LedStrip } from "@/components/peron/Pid";
@@ -44,10 +44,12 @@ function rangesText(ids: number[]): string {
 export function spokenSummary(dest: string, minutes: number, cues: CarCue[]): string {
   const best = bestCar(cues);
   const padat = cues.filter((c) => c.level === 3).map((c) => c.carId);
+  const locked = cues.filter((c) => c.locked).map((c) => c.carId);
   const m = Math.max(1, minutes);
   let t = `Kereta tujuan ${dest} tiba ${m <= 10 ? NUM_WORD[m] : m} menit lagi.`;
   if (best != null) t += ` Gerbong paling lega: gerbong ${NUM_WORD[best]}, di ${partOf(best)}.`;
   if (padat.length > 0) t += ` ${rangesText(padat)} padat.`;
+  if (locked.length > 0) t += ` ${rangesText(locked)} tidak disarankan: lantai tertutup, kamera tidak bisa memastikan.`;
   return t;
 }
 
@@ -156,7 +158,11 @@ function PidScreen({ tv }: { tv: boolean }) {
   const dest = useJourney((s) => destinationOf(s.j));
   const disabled = useJourney((s) => !!s.cueDisabled[stationAt(s.j.toIndex).id]);
   const best = bestCar(cues);
-  const [sel, setSel] = useState(8);
+  const [sel, setSel] = useState(() => {
+    const m = window.location.hash.match(/[?&]pos=(\d+)/);
+    const n = m ? Number(m[1]) : 8;
+    return n >= 1 && n <= 10 ? n : 8;
+  });
   const station = stationAt(toIndex);
   const frozen = phase === "APPROACH" || phase === "DWELL";
 
@@ -303,10 +309,10 @@ function SignBoard({ cues, carId, disabled }: { cues: CarCue[]; carId: number; d
         ) : (
           <>
             <div className="flex items-center gap-3">
-              <StatusGlyph level={cue.level} palette="cue" tone="dark" size="lg" upper />
+              <StatusGlyph level={cue.level} locked={cue.locked} palette="cue" tone="dark" size="lg" upper />
             </div>
             <div className="mt-1 font-mono text-[15px] text-white/80">
-              {cue.percent == null ? "tidak terukur" : cue.saturated ? "≥75% terisi" : `${cue.percent}% terisi`}
+              {cue.locked ? LOCKED_NOTE : cue.percent == null ? "tidak terukur" : `${cue.percent}% terisi`}
               {cue.stale && " · perkiraan"}
             </div>
             <p className="mt-2 text-[16px] leading-snug">{signAdvice(cues, carId)}</p>

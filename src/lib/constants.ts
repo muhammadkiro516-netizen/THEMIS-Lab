@@ -24,6 +24,18 @@ export const DENSITY_RED_THRESHOLD = 0.0;
 export const OCCUPANCY_GREEN_MAX = 0.4;
 export const OCCUPANCY_YELLOW_MAX = 0.7;
 
+/**
+ * Pengaman saturasi (ketat). Ambang dipilih HANYA dari seed kalibrasi 0–199
+ * (scripts/gen-guard.mjs, docs/GENERALIZATION.md Bagian 2): selubung 32 gerbong
+ * yang aslinya ≥100%. Gerbong yang terkunci ditampilkan "Tidak pasti · tidak
+ * disarankan" dan tidak pernah direkomendasikan.
+ *   LOCK_FREE_FLOOR: lantai bebas di zona kamera terpadat di bawah ini → kunci
+ *   LOCK_DENSITY:    kepadatan terukur ≥ ini → kunci (satu-satunya syarat untuk
+ *                    gerbong yang angkanya dari simulasi, karena tidak ada piksel)
+ */
+export const LOCK_FREE_FLOOR = 0.47;
+export const LOCK_DENSITY = 0.41;
+
 export const REDISTRIBUTION_ENABLED = true;
 export const REDISTRIBUTION_MIN_DIFF = 0.2;
 

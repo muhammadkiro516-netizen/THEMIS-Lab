@@ -1,7 +1,8 @@
 import { Camera, ScanLine, Signal } from "lucide-react";
 import { useCabinLab } from "@/cabin/useCabinLab";
 import { useThemisStore } from "@/store/useThemisStore";
-import { DENSITY_COLOR, DENSITY_LABEL, percent } from "@/lib/format";
+import { DENSITY_COLOR, DENSITY_LABEL, UNSURE_COLOR, percent } from "@/lib/format";
+import { isLocked } from "@/engine/platformCue";
 
 /**
  * Umpan kamera fisheye di dalam kabin — kamera 01 (gerbong 1).
@@ -14,9 +15,11 @@ export function CabinCameraPanel({ className }: { className?: string }) {
   const focusId = useThemisStore((s) => s.selectedCarId ?? s.redistribution?.fromCarId ?? 1);
   const car = useThemisStore((s) => s.cars[focusId - 1]);
   const openLab = useCabinLab((s) => s.openLab);
+  const sat = useThemisStore((s) => s.saturated[focusId] ?? false);
   if (!car) return null;
 
-  const color = DENSITY_COLOR[car.densityIndicator];
+  const locked = isLocked(car.occupancyRatio, sat);
+  const color = locked ? UNSURE_COLOR : DENSITY_COLOR[car.densityIndicator];
 
   return (
     <button
@@ -69,7 +72,7 @@ export function CabinCameraPanel({ className }: { className?: string }) {
         </span>
         <span className="flex items-center gap-1 font-mono text-label font-bold" style={{ color }}>
           <span className="h-1.5 w-1.5 rounded-full" style={{ background: color }} />
-          {percent(car.occupancyRatio)} {DENSITY_LABEL[car.densityIndicator]}
+          {locked ? "Tidak pasti · tidak disarankan" : `${percent(car.occupancyRatio)} ${DENSITY_LABEL[car.densityIndicator]}`}
         </span>
       </div>
     </button>

@@ -2,7 +2,7 @@ import { Accessibility } from "lucide-react";
 import { useAssist, NEED_LABEL, assistInstruction, type AssistRequest } from "@/store/useAssist";
 import { useSnapshotCues } from "@/store/useJourney";
 import { stationAt, STATIONS } from "@/engine/stations";
-import { levelFor, type CarCue } from "@/engine/platformCue";
+import type { CarCue } from "@/engine/platformCue";
 import { StatusGlyph } from "@/components/ui/StatusGlyph";
 import { cn } from "@/lib/cn";
 
@@ -68,7 +68,7 @@ export function AssistQueue({ stationId }: { stationId?: string } = {}) {
                 </div>
                 <div className="mt-1.5 flex items-center gap-2 text-[13.5px] text-ink">
                   <span>Tujuan: gerbong {to}</span>
-                  {cue && <StatusGlyph level={cue.level ?? levelFor(0)} size="xs" />}
+                  {cue && <StatusGlyph level={cue.level} locked={cue.locked} size="xs" />}
                 </div>
                 <p className="mt-1 text-[13.5px] leading-snug text-ink">{assistInstruction(r.need, to)}</p>
                 {r.status !== "Selesai" && (

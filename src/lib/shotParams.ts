@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { useJourney } from "@/store/useJourney";
+import { takeSnapshot, useJourney } from "@/store/useJourney";
 import { useThemisStore } from "@/store/useThemisStore";
 import { useA11y, type CvdMode } from "@/store/useA11y";
 import { useCabinLab } from "@/cabin/useCabinLab";
@@ -29,7 +29,12 @@ export function useShotParams() {
       };
     }
     const sc = param("scenario");
-    if (sc && sc in SCENARIOS) useThemisStore.getState().setScenario(sc as ScenarioName);
+    if (sc && sc in SCENARIOS) {
+      useThemisStore.getState().setScenario(sc as ScenarioName);
+      // Isyarat peron memakai snapshot ukur: ambil ulang agar sama dengan skenario yang diminta.
+      const js = useJourney.getState();
+      useJourney.setState({ snapshot: takeSnapshot(js.j) });
+    }
     const view = param("view");
     if (view === "2d" || view === "3d") useThemisStore.getState().setViewMode(view);
     const ph = param("phase");

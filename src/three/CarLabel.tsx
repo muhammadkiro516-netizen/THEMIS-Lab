@@ -1,4 +1,5 @@
-import { DENSITY_COLOR, DENSITY_TEXT, DENSITY_LABEL, percent } from "@/lib/format";
+import { DENSITY_COLOR, DENSITY_TEXT, DENSITY_LABEL, UNSURE_COLOR, percent } from "@/lib/format";
+import { LOCKED_NOTE, LOCKED_TEXT } from "@/engine/platformCue";
 import { WOMEN_CARS } from "@/lib/constants";
 import { cn } from "@/lib/cn";
 import type { CarOccupancy } from "@/types";
@@ -7,6 +8,8 @@ interface Props {
   car: CarOccupancy;
   role: "source" | "target" | null;
   expanded: boolean;
+  /** Terkunci pengaman saturasi: tanpa angka, warna tidak pasti. */
+  locked?: boolean;
 }
 
 /**
@@ -15,9 +18,9 @@ interface Props {
  * - Lengkap : nama, status, bar okupansi, dan peran dalam rekomendasi
  *             (gerbong terpilih / di-hover / sumber / tujuan).
  */
-export function CarLabel({ car, role, expanded }: Props) {
-  const color = DENSITY_COLOR[car.densityIndicator];
-  const textColor = DENSITY_TEXT[car.densityIndicator];
+export function CarLabel({ car, role, expanded, locked = false }: Props) {
+  const color = locked ? UNSURE_COLOR : DENSITY_COLOR[car.densityIndicator];
+  const textColor = locked ? "#5B6478" : DENSITY_TEXT[car.densityIndicator];
   const women = WOMEN_CARS.has(car.carId);
 
   if (!expanded) {
@@ -29,7 +32,7 @@ export function CarLabel({ car, role, expanded }: Props) {
         >
           {car.carId}
         </span>
-        {percent(car.occupancyRatio)}
+        {locked ? "tidak pasti" : percent(car.occupancyRatio)}
       </div>
     );
   }
@@ -48,7 +51,7 @@ export function CarLabel({ car, role, expanded }: Props) {
           className="mb-1 inline-flex rounded-full px-2 py-0.5 font-mono text-label font-medium uppercase tracking-wider text-on-accent"
           style={{ background: role === "source" ? DENSITY_COLOR.RED : DENSITY_COLOR.GREEN }}
         >
-          {role === "source" ? "Terlalu padat" : "Tujuan pindah"}
+          {role === "source" ? (locked ? "Asal · tidak disarankan" : "Terlalu padat") : "Tujuan pindah"}
         </div>
       )}
       <div className="flex items-baseline justify-between gap-2">
@@ -57,15 +60,24 @@ export function CarLabel({ car, role, expanded }: Props) {
           {women && <span className="ml-1 text-label font-medium text-primary">· Wanita</span>}
         </span>
       </div>
-      <div className="mt-0.5 flex items-center justify-between text-label">
-        <span className="font-semibold" style={{ color: textColor }}>
-          {DENSITY_LABEL[car.densityIndicator]}
-        </span>
-        <span className="font-mono text-ink">{percent(car.occupancyRatio)}</span>
-      </div>
-      <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-tint">
-        <div className="h-full rounded-full" style={{ width: `${car.occupancyRatio * 100}%`, background: color }} />
-      </div>
+      {locked ? (
+        <div className="mt-0.5 whitespace-normal text-label leading-tight">
+          <div className="font-semibold" style={{ color: textColor }}>{LOCKED_TEXT}</div>
+          <div className="text-[11px] text-muted">{LOCKED_NOTE}</div>
+        </div>
+      ) : (
+        <>
+          <div className="mt-0.5 flex items-center justify-between text-label">
+            <span className="font-semibold" style={{ color: textColor }}>
+              {DENSITY_LABEL[car.densityIndicator]}
+            </span>
+            <span className="font-mono text-ink">{percent(car.occupancyRatio)}</span>
+          </div>
+          <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-tint">
+            <div className="h-full rounded-full" style={{ width: `${car.occupancyRatio * 100}%`, background: color }} />
+          </div>
+        </>
+      )}
     </div>
   );
 }

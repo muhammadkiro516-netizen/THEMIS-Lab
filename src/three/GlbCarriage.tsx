@@ -6,7 +6,8 @@ import { buildTrainTemplate, DOOR_SLIDE } from "@/three/trainTemplate";
 import { GLOW_TEXTURE, SHADOW_TEXTURE } from "@/three/shadowTexture";
 import { CarLabel } from "@/three/CarLabel";
 import { useIsSmall } from "@/lib/useIsSmall";
-import { DENSITY_HEX_INT } from "@/lib/format";
+import { DENSITY_HEX_INT, UNSURE_HEX_INT } from "@/lib/format";
+import { isLocked } from "@/engine/platformCue";
 import {
   MODEL_SCALE,
   MODEL_URL_BY_VARIANT,
@@ -44,6 +45,9 @@ export function GlbCarriage({
   onHover,
 }: GlbCarriageProps) {
   const redistribution = useThemisStore((s) => s.redistribution);
+  const camLocked = useThemisStore((s) => s.saturated[car.carId] ?? false);
+  // Terkunci pengaman saturasi → warna tidak pasti, tanpa denyut merah.
+  const locked = isLocked(car.occupancyRatio, camLocked);
   const [variant, setVariant] = useState<OccupancyVariant>(() => variantFor(car.densityIndicator));
   const flashAt = useRef(0);
 
@@ -58,7 +62,7 @@ export function GlbCarriage({
     [scene, variant],
   );
 
-  const accent = DENSITY_HEX_INT[car.densityIndicator];
+  const accent = locked ? UNSURE_HEX_INT : DENSITY_HEX_INT[car.densityIndicator];
 
   // Material Skin di-clone per gerbong agar emissive-nya independen.
   const skinMat = useMemo(() => {
@@ -106,8 +110,9 @@ export function GlbCarriage({
     // Flash emissive saat varian berganti.
     const flash = Math.max(0, 1 - (performance.now() - flashAt.current) / 600);
     if (skinMat) {
-      const pulse = car.densityIndicator === "RED" ? (Math.sin(t * 3 + car.carId) + 1) * 0.5 : 0;
-      const base = car.densityIndicator === "RED" ? 0.32 : car.densityIndicator === "YELLOW" ? 0.16 : 0.06;
+      const red = car.densityIndicator === "RED" && !locked;
+      const pulse = red ? (Math.sin(t * 3 + car.carId) + 1) * 0.5 : 0;
+      const base = locked ? 0.1 : red ? 0.32 : car.densityIndicator === "YELLOW" ? 0.16 : 0.06;
       skinMat.emissive.setHex(accent);
       skinMat.emissiveIntensity = base + pulse * 0.22 + flash * 0.9;
     }
@@ -122,8 +127,8 @@ export function GlbCarriage({
     }
 
     // Lantai status: makin padat makin pekat; gerbong merah berdenyut pelan.
-    const redPulse = car.densityIndicator === "RED" ? (Math.sin(t * 2.4 + car.carId) + 1) * 0.08 : 0;
-    glowMat.opacity = 0.32 + car.occupancyRatio * 0.3 + redPulse + flash * 0.2;
+    const redPulse = car.densityIndicator === "RED" && !locked ? (Math.sin(t * 2.4 + car.carId) + 1) * 0.08 : 0;
+    glowMat.opacity = (locked ? 0.45 : 0.32 + car.occupancyRatio * 0.3) + redPulse + flash * 0.2;
   });
 
   // Label ringkas di mobile: hanya gerbong terpilih / fokus redistribusi.
@@ -213,6 +218,7 @@ export function GlbCarriage({
       >
         <CarLabel
           car={car}
+          locked={locked}
           role={isSource ? "source" : isTarget ? "target" : null}
           expanded={emphasized && !(small && !isSelected && !isSource && !isTarget)}
         />

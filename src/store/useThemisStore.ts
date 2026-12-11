@@ -68,7 +68,7 @@ interface ThemisState {
   overrides: Record<number, number>;
   /** Keyakinan kamera per gerbong (dari Lab Kamera; bawaan simulasi 0,92). */
   confidence: Record<number, number>;
-  /** Kamera jenuh per gerbong (lapor ≥75%). */
+  /** Kamera jenuh / pengaman saturasi per gerbong (ditampilkan "Tidak pasti · tidak disarankan"). */
   saturated: Record<number, boolean>;
 
   setScenario: (s: ScenarioName) => void;

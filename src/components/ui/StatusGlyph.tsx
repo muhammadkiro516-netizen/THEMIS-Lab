@@ -1,7 +1,7 @@
 import { memo } from "react";
 import { CUE } from "@/lib/theme";
 import { DENSITY_COLOR, DENSITY_TEXT, UNSURE_COLOR } from "@/lib/format";
-import { CUE_LABEL, CUE_TEXT, type CueLevel } from "@/engine/platformCue";
+import { CUE_LABEL, CUE_TEXT, LOCKED_NOTE, LOCKED_TEXT, type CueLevel } from "@/engine/platformCue";
 import { cn } from "@/lib/cn";
 
 type Palette = "status" | "cue";
@@ -47,6 +47,10 @@ interface Props {
   /** Tata letak: kolom (papan) atau baris (chip). */
   layout?: "row" | "col";
   upper?: boolean;
+  /** Dikunci pengaman saturasi: "Tidak pasti · tidak disarankan" (level harus null). */
+  locked?: boolean;
+  /** Untuk gerbong terkunci: tampilkan teks kecil "lantai tertutup, kamera tidak bisa memastikan". */
+  note?: boolean;
   className?: string;
 }
 
@@ -70,6 +74,8 @@ export const StatusGlyph = memo(function StatusGlyph({
   icons = true,
   layout = "row",
   upper = false,
+  locked = false,
+  note = false,
   className,
 }: Props) {
   const d = DIM[size];
@@ -77,7 +83,8 @@ export const StatusGlyph = memo(function StatusGlyph({
   const off = tone === "dark" ? (palette === "cue" ? CUE.off : "rgba(255,255,255,0.14)") : "rgba(18,24,51,0.12)";
   const lit = level ?? 0;
   const label = level == null ? "TIDAK PASTI" : CUE_LABEL[level];
-  const shown = upper ? label : CUE_TEXT[label];
+  const isLocked = level == null && locked;
+  const shown = isLocked ? (upper ? LOCKED_TEXT.toUpperCase() : LOCKED_TEXT) : upper ? label : CUE_TEXT[label];
   const segs = (
     <span
       className="inline-flex shrink-0 flex-col"
@@ -114,7 +121,7 @@ export const StatusGlyph = memo(function StatusGlyph({
   return (
     <span
       role="img"
-      aria-label={`Status ${CUE_TEXT[label]}`}
+      aria-label={isLocked ? `Status ${LOCKED_TEXT}: ${LOCKED_NOTE}` : `Status ${CUE_TEXT[label]}`}
       className={cn(
         "inline-flex items-center",
         layout === "col" ? "flex-col gap-1.5" : "gap-1.5",
@@ -124,11 +131,18 @@ export const StatusGlyph = memo(function StatusGlyph({
       {segs}
       {people}
       {text && (
-        <span
-          className={cn(d.text, "font-bold leading-none", upper && "tracking-wide")}
-          style={{ color: levelTextColor(level, tone, palette) }}
-        >
-          {shown}
+        <span className="inline-flex flex-col gap-0.5">
+          <span
+            className={cn(d.text, "font-bold leading-none", upper && "tracking-wide")}
+            style={{ color: levelTextColor(level, tone, palette) }}
+          >
+            {shown}
+          </span>
+          {isLocked && note && (
+            <span className="text-[11px] font-medium leading-tight" style={{ color: levelTextColor(null, tone, palette) }}>
+              {LOCKED_NOTE}
+            </span>
+          )}
         </span>
       )}
     </span>

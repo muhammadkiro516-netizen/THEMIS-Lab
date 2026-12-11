@@ -4,6 +4,7 @@ import { useAdviceGate } from "@/store/useJourney";
 import { DENSITY_TEXT, dec, passengersToMove } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import { WOMEN_CARS } from "@/lib/constants";
+import { isLocked } from "@/engine/platformCue";
 import { HoldCard } from "@/components/panels/HoldCard";
 import { AnnouncePanel } from "@/components/panels/AnnouncePanel";
 
@@ -18,6 +19,7 @@ export function RecommendationPanel() {
   const announcement = useThemisStore((s) => s.announcement);
   const cars = useThemisStore((s) => s.cars);
   const conf = useThemisStore((s) => s.confidence);
+  const sat = useThemisStore((s) => s.saturated);
   const redistribution = useThemisStore((s) => s.redistribution);
   const focusCamera = useThemisStore((s) => s.focusCamera);
   const gate = useAdviceGate();
@@ -82,7 +84,7 @@ export function RecommendationPanel() {
             )}
           </div>
           <div className="mt-1 flex items-center gap-2 font-display text-[17px] font-bold text-ink">
-            <span style={{ color: DENSITY_TEXT.RED }}>Gerbong {r.from}</span>
+            <span style={isLocked(occ(r.from), sat[r.from]) ? { color: "#5B6478" } : { color: DENSITY_TEXT.RED }}>Gerbong {r.from}</span>
             <ArrowRight size={15} className="text-accent-ink" />
             <span style={{ color: DENSITY_TEXT.GREEN }}>Gerbong {r.to}</span>
           </div>

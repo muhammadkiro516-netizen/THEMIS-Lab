@@ -1,4 +1,4 @@
-import { OCCUPANCY_GREEN_MAX, OCCUPANCY_YELLOW_MAX } from "@/lib/constants";
+import { LOCK_DENSITY, OCCUPANCY_GREEN_MAX, OCCUPANCY_YELLOW_MAX } from "@/lib/constants";
 
 /**
  * Isyarat Peron — model data murni.
@@ -19,13 +19,26 @@ export interface CarCue {
   icons: 0 | 1 | 2 | 3;
   /** Persen dibulatkan; null bila tidak pasti. */
   percent: number | null;
-  /** Kamera jenuh → tampil "≥75%". */
+  /** Kamera jenuh / dikunci pengaman (sumber kunci dari Lab Kamera). */
   saturated: boolean;
+  /**
+   * Dikunci pengaman saturasi: ditampilkan "Tidak pasti · tidak disarankan"
+   * (warna tidak pasti, tanpa angka) dan tidak pernah direkomendasikan.
+   */
+  locked: boolean;
   /** Data lebih tua dari satu antarstasiun → label "perkiraan". */
   stale: boolean;
 }
 
 export const CUE_LABEL: Record<CueLevel, CueLabel> = { 1: "LEGA", 2: "SEDANG", 3: "PADAT" };
+/** Teks gerbong terkunci pengaman saturasi. */
+export const LOCKED_TEXT = "Tidak pasti · tidak disarankan";
+export const LOCKED_NOTE = "lantai tertutup, kamera tidak bisa memastikan";
+
+/** Pembacaan yang dikunci pengaman (kepadatan ≥ ambang dari seed kalibrasi) atau dikunci kamera Lab. */
+export function isLocked(ratio: number, saturated = false): boolean {
+  return saturated || ratio >= LOCK_DENSITY;
+}
 /** Label kalimat (dipakai di UI non-PID). */
 export const CUE_TEXT: Record<CueLabel, string> = {
   LEGA: "Lega",
@@ -55,11 +68,25 @@ export function cueFor(
       icons: 0,
       percent: null,
       saturated: false,
+      locked: false,
       stale,
     };
   }
   const saturated = !!opts.saturated;
-  const level: CueLevel = saturated ? 3 : levelFor(ratio);
+  if (isLocked(ratio, saturated)) {
+    return {
+      carId: opts.carId,
+      level: null,
+      label: "TIDAK PASTI",
+      segments: 0,
+      icons: 0,
+      percent: null,
+      saturated,
+      locked: true,
+      stale,
+    };
+  }
+  const level: CueLevel = levelFor(ratio);
   return {
     carId: opts.carId,
     level,
@@ -68,6 +95,7 @@ export function cueFor(
     icons: level,
     percent: Math.round(Math.max(0, ratio) * 100),
     saturated,
+    locked: false,
     stale,
   };
 }
@@ -78,7 +106,7 @@ export function cueFor(
  * direkomendasikan, berapa pun angka persennya.
  */
 export function recommendable(c: CarCue): boolean {
-  return c.level != null && c.level < 3 && !c.saturated && c.percent != null;
+  return c.level != null && c.level < 3 && !c.saturated && !c.locked && c.percent != null;
 }
 
 /** Gerbong dengan keterisian terendah di antara cue yang boleh direkomendasikan; null bila tidak ada. */
@@ -101,7 +129,8 @@ export const MAX_SHIFT = 2;
 /** Gerbong tujuan yang disarankan papan di posisi `carId` (null = tidak menyarankan pindah). */
 export function signTarget(cues: CarCue[], carId: number): number | null {
   const here = cues.find((c) => c.carId === carId);
-  if (!here || here.level == null || here.level === 1) return null;
+  // Gerbong terkunci tetap boleh menyarankan pindah ke gerbong Lega terdekat (tujuannya pasti Lega).
+  if (!here || here.level === 1 || (here.level == null && !here.locked)) return null;
   let pick: CarCue | null = null;
   for (const c of cues) {
     if (c.level !== 1 || !recommendable(c)) continue;
@@ -120,14 +149,16 @@ export function signTarget(cues: CarCue[], carId: number): number | null {
 
 export function signAdvice(cues: CarCue[], carId: number): string {
   const here = cues.find((c) => c.carId === carId);
-  if (!here || here.level == null) {
+  if (!here || (here.level == null && !here.locked)) {
     return "Info gerbong ini tidak pasti. Tanyakan petugas peron.";
   }
   if (here.level === 1) return "Tunggu di sini.";
   const target = signTarget(cues, carId);
   const pick = target == null ? null : cues.find((c) => c.carId === target);
   if (!pick) {
-    return "Semua gerbong dekat sini padat. Tunggu kereta berikutnya bila memungkinkan.";
+    return here.locked
+      ? "Gerbong di sini tidak disarankan: lantai tertutup, kamera tidak bisa memastikan. Tunggu kereta berikutnya bila memungkinkan."
+      : "Semua gerbong dekat sini padat. Tunggu kereta berikutnya bila memungkinkan.";
   }
   const n = Math.abs(pick.carId - carId);
   const arah = pick.carId < carId ? "depan" : "belakang";

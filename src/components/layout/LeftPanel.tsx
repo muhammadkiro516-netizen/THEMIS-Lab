@@ -3,8 +3,9 @@ import { Panel } from "@/components/ui/Panel";
 import { KpiCard } from "@/components/ui/KpiCard";
 import { OccupancyChart } from "@/components/panels/OccupancyChart";
 import { CountUp } from "@/components/ext/reactbits/CountUp";
-import { DENSITY_TEXT, dec } from "@/lib/format";
-import { useStation, useTrainSummary } from "@/store/useThemisStore";
+import { dec } from "@/lib/format";
+import { useStation, useThemisStore, useTrainSummary } from "@/store/useThemisStore";
+import { isLocked, levelFor } from "@/engine/platformCue";
 import { useJourney } from "@/store/useJourney";
 import { TOTAL_CAMERAS } from "@/lib/constants";
 import { cn } from "@/lib/cn";
@@ -12,6 +13,18 @@ import { cn } from "@/lib/cn";
 /** Ringkasan kondisi kereta: angka kunci + tren. */
 export function StatusContent() {
   const summary = useTrainSummary();
+  // Hitungan status sama dengan yang tampil di gerbong: terkunci = "Tidak pasti · tidak disarankan".
+  const counts = useThemisStore((s) => {
+    let locked = 0;
+    let sedang = 0;
+    let lega = 0;
+    for (const c of s.cars) {
+      if (isLocked(c.occupancyRatio, s.saturated[c.carId])) locked++;
+      else if (levelFor(c.occupancyRatio) === 1) lega++;
+      else sedang++;
+    }
+    return `${locked}|${sedang}|${lega}`;
+  }).split("|").map(Number);
   const station = useStation();
   const nextStation = useJourney((s) => s.nextStation);
   const direction = useJourney((s) => s.j.direction);
@@ -30,10 +43,10 @@ export function StatusContent() {
             sub="dari 2.000 kursi+berdiri"
           />
           <KpiCard
-            label="Gerbong padat"
-            value={`${summary.redCars} dari 10`}
-            color={summary.redCars > 0 ? DENSITY_TEXT.RED : undefined}
-            sub={`${summary.yellowCars} sedang · ${summary.greenCars} lega`}
+            label="Tidak disarankan"
+            value={`${counts[0]} dari 10`}
+            color={counts[0] > 0 ? "#5B6478" : undefined}
+            sub={`${counts[1]} sedang · ${counts[2]} lega`}
           />
           <KpiCard label="Kamera aktif" value={`${summary.camerasOnline}/${TOTAL_CAMERAS}`} sub="4 per gerbong" />
         </div>

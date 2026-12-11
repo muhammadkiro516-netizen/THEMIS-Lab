@@ -7,14 +7,14 @@ import { FloorMap, type FloorView } from "@/cabin/FloorMap";
 import { CAPACITY, MAX_PASSENGERS } from "@/cabin/layout";
 import { LIGHTING_META, useCabinLab, type FeedLayer, type Lighting } from "@/cabin/useCabinLab";
 import { crowdRef } from "@/cabin/shared";
-import { SATURATION_FLOOR, SAT_GUARD, calibrate } from "@/cabin/vision";
+import { SAT_GUARD, calibrate } from "@/cabin/vision";
 import { useAutoDemo } from "@/cabin/useAutoDemo";
 import { GenButton, GenPanel } from "@/cabin/GenPanel";
 import { useThemisStore } from "@/store/useThemisStore";
 import { classifyOccupancy } from "@/engine/density";
 import { DENSITY_COLOR, DENSITY_LABEL, UNSURE_COLOR, dec, passengersToMove, percent } from "@/lib/format";
 import { StatusGlyph } from "@/components/ui/StatusGlyph";
-import { levelFor } from "@/engine/platformCue";
+import { isLocked, levelFor } from "@/engine/platformCue";
 import { useAdviceGate } from "@/store/useJourney";
 import { BRAND, CONTROL } from "@/lib/theme";
 import { cn } from "@/lib/cn";
@@ -181,6 +181,7 @@ function LabHeader() {
   const cars = useThemisStore((s) => s.cars);
   const overrides = useThemisStore((s) => s.overrides);
   const r = useThemisStore((s) => s.redistribution);
+  const satMap = useThemisStore((s) => s.saturated);
 
   return (
     <header className="relative flex flex-wrap items-center gap-3 px-1 pb-2.5 pt-0.5">
@@ -199,29 +200,30 @@ function LabHeader() {
       <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Pilih gerbong">
         {cars.map((c) => {
           const active = c.carId === carId;
-          const col = DENSITY_COLOR[c.densityIndicator];
+          const locked = isLocked(c.occupancyRatio, satMap[c.carId]);
+          const col = locked ? UNSURE_COLOR : DENSITY_COLOR[c.densityIndicator];
           const isFrom = r?.fromCarId === c.carId;
           const isTo = r?.toCarId === c.carId;
           return (
             <button
               key={c.carId}
               onClick={() => setCar(c.carId)}
-              title={`Gerbong ${c.carId}: ${percent(c.occupancyRatio)} · ${DENSITY_LABEL[c.densityIndicator]}`}
-              aria-label={`Gerbong ${c.carId}, ${percent(c.occupancyRatio)}, ${DENSITY_LABEL[c.densityIndicator]}`}
+              title={`Gerbong ${c.carId}: ${locked ? "Tidak pasti · tidak disarankan" : `${percent(c.occupancyRatio)} · ${DENSITY_LABEL[c.densityIndicator]}`}`}
+              aria-label={`Gerbong ${c.carId}, ${locked ? "tidak pasti, tidak disarankan" : `${percent(c.occupancyRatio)}, ${DENSITY_LABEL[c.densityIndicator]}`}`}
               aria-pressed={active}
               className={cn(
                 "relative flex w-[50px] flex-col items-center overflow-visible rounded-[8px] px-1 pb-1 pt-1.5 transition-[transform,background-color] duration-200 ease-out",
                 active ? "-translate-y-0.5 bg-cr-raise shadow-[0_6px_14px_-8px_rgba(255,106,19,0.8)]" : "bg-cr-panel hover:bg-cr-raise",
               )}
             >
-              <ChipFlash value={Math.round(c.occupancyRatio * 100)} color={col} />
+              <ChipFlash value={locked ? -1 : Math.round(c.occupancyRatio * 100)} color={col} />
               {active && <span className="absolute inset-x-1.5 bottom-0 h-[3px] rounded-t-full bg-accent" />}
               <span className={cn("font-mono text-[10.5px] font-semibold", active ? "text-white" : "text-white/60")}>G{c.carId}</span>
               <span className="num text-[15px] leading-tight" style={{ color: col }}>
-                {percent(c.occupancyRatio)}
+                {locked ? "?" : percent(c.occupancyRatio)}
               </span>
               <span className="mt-0.5 h-[3px] w-full overflow-hidden rounded-full bg-white/10">
-                <span className="block h-full rounded-full" style={{ width: `${Math.min(100, c.occupancyRatio * 100)}%`, background: col }} />
+                <span className="block h-full rounded-full" style={{ width: locked ? "100%" : `${Math.min(100, c.occupancyRatio * 100)}%`, background: col, opacity: locked ? 0.5 : 1 }} />
               </span>
               {(isFrom || isTo) && (
                 <span
@@ -408,6 +410,7 @@ function Controls() {
   const usable = useCabinLab((s) => s.stats?.usable ?? false);
   const r = useThemisStore((s) => s.redistribution);
   const car = useThemisStore((s) => s.cars[carId - 1]);
+  const noLega = useThemisStore((s) => s.cars.every((c) => isLocked(c.occupancyRatio, s.saturated[c.carId])));
 
   const followCount = Math.round((car?.occupancyRatio ?? 0) * CAPACITY);
   const count = mode === "manual" ? manualCount : followCount;
@@ -514,6 +517,8 @@ function Controls() {
               `±${k} org → G${r.toCarId} lewat sambungan`
             ) : r ? (
               `Saran: G${r.fromCarId} → G${r.toCarId} (buka G${r.fromCarId})`
+            ) : noLega ? (
+              "Tidak ada gerbong lega untuk tujuan"
             ) : (
               "Kereta seimbang"
             )}
@@ -709,10 +714,10 @@ function ResultCard() {
     return <div className="rounded-[12px] bg-cr-panel p-4 text-[13px] text-white/70">Merekam acuan lantai kosong…</div>;
   }
   const cls = classifyOccupancy(stats.measured);
-  const col = stats.usable ? DENSITY_COLOR[cls] : UNSURE_COLOR;
+  // Terkunci pengaman saturasi: JANGAN tampilkan angka; tampilkan status tidak pasti.
+  const locked = stats.usable && stats.saturated;
+  const col = stats.usable && !locked ? DENSITY_COLOR[cls] : UNSURE_COLOR;
   const err = Math.abs(stats.measured - stats.truth) * 100;
-  const sat = stats.usable && stats.saturated;
-  const inRange = stats.truth >= SATURATION_FLOOR - 0.05;
 
   return (
     <div className="rounded-[12px] bg-cr-panel p-3">
@@ -722,40 +727,29 @@ function ResultCard() {
             <Eyebrow className="text-white/85">Okupansi terukur kamera</Eyebrow>
             <InfoTip text="Dihitung dari piksel bingkai kamera. Kebenaran simulasi = jumlah penumpang 3D ÷ 200, hanya untuk mengukur selisih." />
           </div>
-          <div className="mt-1 flex items-center gap-2">
-            <span className="num text-[52px] leading-[0.95]" style={{ color: col }}>
-              {!stats.usable ? "—" : sat ? `≥${percent(SATURATION_FLOOR)}` : <TweenNumber value={stats.measured} format={(v) => percent(v)} />}
-            </span>
-            <div className="flex flex-col items-start gap-1.5">
-              <StatusGlyph level={stats.usable ? levelFor(stats.measured) : null} tone="dark" size="sm" upper />
-              {sat && (
-                <span
-                  className="rounded-[5px] bg-white/10 px-1.5 py-0.5 text-[11.5px] font-semibold text-white/85"
-                  title={
-                    stats.guarded
-                      ? "Pengaman saturasi: kamera meremehkan gerbong sangat padat, jadi gerbong ini dikunci Padat dan tidak direkomendasikan"
-                      : "Lantai hampir habis tertutup: kelas Padat pasti, angka persis tidak"
-                  }
-                >
-                  {stats.guarded ? "dikunci pengaman" : "kamera jenuh"}
-                </span>
-              )}
+          {locked ? (
+            <div className="mt-1.5" data-testid="lab-locked">
+              <StatusGlyph level={null} locked note tone="dark" size="lg" />
             </div>
-          </div>
+          ) : (
+            <div className="mt-1 flex items-center gap-2">
+              <span className="num text-[52px] leading-[0.95]" style={{ color: col }}>
+                {!stats.usable ? "—" : <TweenNumber value={stats.measured} format={(v) => percent(v)} />}
+              </span>
+              <div className="flex flex-col items-start gap-1.5">
+                <StatusGlyph level={stats.usable ? levelFor(stats.measured) : null} tone="dark" size="sm" upper />
+              </div>
+            </div>
+          )}
           <p className="mt-1 text-[11.5px] leading-snug text-white/55">Dihitung dari piksel kamera, bukan dari jumlah penumpang simulasi.</p>
         </div>
         <dl className="grid shrink-0 grid-cols-[auto_auto] gap-x-2 text-right font-mono text-[11.5px] leading-relaxed">
           <dt className="text-white/60">simulasi</dt>
           <dd className="tnum font-semibold text-white">{percent(stats.truth)}</dd>
-          {!stats.usable ? (
+          {!stats.usable || locked ? (
             <>
               <dt className="text-white/60">selisih</dt>
               <dd className="font-bold text-white/60">—</dd>
-            </>
-          ) : sat ? (
-            <>
-              <dt className="text-white/60">≥{percent(SATURATION_FLOOR)}</dt>
-              <dd className={cn("font-bold", inRange ? "text-low" : "text-mid")}>{inRange ? "sesuai" : "meleset"}</dd>
             </>
           ) : (
             <>
@@ -775,26 +769,22 @@ function ResultCard() {
       <div
         className={cn(
           "mt-2 flex items-center gap-2 rounded-[8px] px-2.5 py-1.5 text-[13px] font-semibold leading-snug",
-          stats.usable ? "bg-low/10 text-low" : "bg-unsure/15 text-white/90",
+          stats.usable && !stats.saturated ? "bg-low/10 text-low" : "bg-unsure/15 text-white/90",
         )}
       >
         <span className="flex-1">
           {!stats.usable
             ? "Tidak pasti → tidak dipakai untuk saran"
-            : stats.saturated && stats.guarded
-              ? "Pengaman saturasi → dikunci Padat, tidak direkomendasikan"
-              : stats.saturated
-              ? "Kamera jenuh → lapor batas bawah ≥75%"
+            : stats.saturated
+              ? "Tidak pasti · tidak disarankan → tidak pernah jadi tujuan"
               : "Yakin → dipakai engine saran"}
         </span>
         <InfoTip
           text={
             !stats.usable
               ? "Keyakinan < 0,5: gerbong ditandai abu-abu dan tidak dipakai untuk saran. Petugas kembali ke cara kerja biasa."
-              : stats.saturated && stats.guarded
-                ? `Uji generalisasi menunjukkan kamera meremehkan gerbong sangat padat. Bila lantai bebas di zona terpadat < ${dec(SAT_GUARD.minFreeFloor, 2)} atau kepadatan terukur ≥ ${dec(SAT_GUARD.maxDensity, 2)} (ambang dari seed kalibrasi), gerbong dikunci Padat (≥${percent(SATURATION_FLOOR)}) dan tidak pernah dijadikan tujuan.`
-                : stats.saturated
-                ? "Lantai hampir habis tertutup. THEMIS melaporkan batas bawah ≥75% (Padat, pasti) dan tidak mengarang angka persis."
+              : stats.saturated
+                ? `Uji generalisasi menunjukkan kamera meremehkan gerbong sangat padat. Bila lantai bebas di zona terpadat < ${dec(SAT_GUARD.minFreeFloor, 2)} atau kepadatan terukur ≥ ${dec(SAT_GUARD.maxDensity, 2)} (ambang dari seed kalibrasi), angka tidak ditampilkan. Gerbong ditandai "Tidak pasti · tidak disarankan" dan tidak pernah dijadikan tujuan.`
                 : "Angka cukup yakin sehingga boleh dipakai engine saran. Petugas tetap yang memutuskan."
           }
         />
@@ -870,7 +860,7 @@ function PipelineCard() {
       n: "05",
       title: "Kalibrasi → okupansi",
       detail: "Lantai tertutup dipetakan ke skala engine (200 org = 100%), plus keyakinan",
-      value: stats ? `${percent(stats.coverage)} → ${percent(stats.measured)}` : "…",
+      value: stats ? `${percent(stats.coverage)} → ${stats.usable && stats.saturated ? "tidak pasti" : percent(stats.measured)}` : "…",
     },
   ];
   return (

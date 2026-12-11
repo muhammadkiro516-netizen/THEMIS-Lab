@@ -2,7 +2,8 @@ import { memo } from "react";
 import { CUE } from "@/lib/theme";
 import { WOMEN_CARS } from "@/lib/constants";
 import { StatusGlyph, levelColor } from "@/components/ui/StatusGlyph";
-import type { CarCue } from "@/engine/platformCue";
+import { LOCKED_NOTE, LOCKED_TEXT, type CarCue } from "@/engine/platformCue";
+import { LOCK_DENSITY, OCCUPANCY_GREEN_MAX } from "@/lib/constants";
 import { cn } from "@/lib/cn";
 
 /** Satu kotak gerbong di layar peron: nomor, WANITA, 3 segmen, ikon orang, status, persen. */
@@ -25,13 +26,14 @@ export const PidTile = memo(function PidTile({
   return (
     <Tag
       onClick={onClick}
-      aria-label={`Gerbong ${cue.carId}${women ? ", khusus wanita" : ""}: ${cue.label}${cue.percent != null ? `, ${cue.percent} persen` : ""}${best ? ", paling lega" : ""}`}
+      aria-label={`Gerbong ${cue.carId}${women ? ", khusus wanita" : ""}: ${cue.locked ? `${LOCKED_TEXT}, ${LOCKED_NOTE}` : cue.label}${cue.percent != null ? `, ${cue.percent} persen` : ""}${best ? ", paling lega" : ""}`}
       className={cn(
         "relative flex min-w-0 flex-col items-center rounded-[10px] text-center",
         compact ? "px-1 pb-1.5 pt-2" : "px-1.5 pb-3 pt-3.5",
         best && "ring-[3px] ring-white",
         selected && !best && "ring-2 ring-white/50",
-        unsure && "outline-dashed outline-2 -outline-offset-4 outline-[#8A93A8]/70",
+        unsure && !cue.locked && "outline-dashed outline-2 -outline-offset-4 outline-[#8A93A8]/70",
+        cue.locked && "outline outline-2 -outline-offset-4 outline-[#8A93A8]/80",
       )}
       style={{ background: CUE.pidTile }}
     >
@@ -54,18 +56,32 @@ export const PidTile = memo(function PidTile({
       >
         WANITA
       </span>
-      <StatusGlyph
-        level={cue.level}
-        palette="cue"
-        tone="dark"
-        size={compact ? "sm" : "md"}
-        layout="col"
-        upper
-        className="mt-1.5"
-      />
-      <span className={cn("tnum mt-1 font-mono text-white/80", compact ? "text-[11px]" : "text-[14px]")}>
-        {cue.percent == null ? "—" : cue.saturated ? "≥75%" : `${cue.percent}%`}
-      </span>
+      {cue.locked ? (
+        <>
+          <StatusGlyph level={null} palette="cue" tone="dark" size={compact ? "sm" : "md"} layout="col" upper text={false} className="mt-1.5" />
+          <span className={cn("mt-1 font-bold uppercase leading-tight tracking-wide", compact ? "text-[9.5px]" : "text-[12px]")} style={{ color: CUE.uncertain }}>
+            Tidak pasti
+            <br />
+            tidak disarankan
+          </span>
+          {!compact && <span className="mt-1 text-[10.5px] leading-tight text-white/65">{LOCKED_NOTE}</span>}
+        </>
+      ) : (
+        <>
+          <StatusGlyph
+            level={cue.level}
+            palette="cue"
+            tone="dark"
+            size={compact ? "sm" : "md"}
+            layout="col"
+            upper
+            className="mt-1.5"
+          />
+          <span className={cn("tnum mt-1 font-mono text-white/80", compact ? "text-[11px]" : "text-[14px]")}>
+            {cue.percent == null ? "—" : `${cue.percent}%`}
+          </span>
+        </>
+      )}
       {cue.stale && <span className={cn("text-white/60", compact ? "text-[10px]" : "text-[12px]")}>perkiraan</span>}
     </Tag>
   );
@@ -104,18 +120,19 @@ export function PidRow({
 
 /** Legenda segmen (empat penanda). */
 export function PidLegend({ compact = false }: { compact?: boolean }) {
+  const pc = (v: number) => `${Math.round(v * 100)}%`;
   const items = [
-    { level: 1 as const, text: "Lega <40%" },
-    { level: 2 as const, text: "Sedang 40–70%" },
-    { level: 3 as const, text: "Padat >70%" },
+    { level: 1 as const, name: "Lega", range: `<${pc(OCCUPANCY_GREEN_MAX)}` },
+    { level: 2 as const, name: "Sedang", range: pc(OCCUPANCY_GREEN_MAX) },
+    { level: null, name: LOCKED_TEXT, range: `≥${pc(LOCK_DENSITY)}` },
   ];
   return (
     <div className={cn("flex flex-wrap items-center gap-x-5 gap-y-1 text-white", compact ? "text-[12px]" : "text-[14px]")}>
       {items.map((it) => (
-        <span key={it.level} className="inline-flex items-center gap-2">
+        <span key={it.name} className="inline-flex items-center gap-2">
           <StatusGlyph level={it.level} palette="cue" tone="dark" size="xs" text={false} icons={false} />
-          <b className="font-semibold">{it.text.split(" ")[0]}</b>
-          <span className="text-white/70">{it.text.split(" ").slice(1).join(" ")}</span>
+          <b className="font-semibold">{it.name}</b>
+          <span className="text-white/70">{it.range}</span>
         </span>
       ))}
     </div>
@@ -142,12 +159,12 @@ export function LedStrip({ cues, around, frozen, pulse = true }: { cues: CarCue[
                       key={k}
                       className={cn(
                         "block h-[7px] w-[16px] rounded-[1.5px]",
-                        cue.level == null && !frozen && pulse && "animate-led-pulse",
+                        cue.level == null && !cue.locked && !frozen && pulse && "animate-led-pulse",
                       )}
                       style={{
-                        background:
-                          cue.level == null ? "#d9dde8" : k < cue.level ? col : CUE.off,
-                        opacity: cue.level == null ? 0.5 : 1,
+                        // Terkunci: tiga segmen abu-abu diam. Tidak pasti (kamera): abu terang berdenyut.
+                        background: cue.locked ? CUE.uncertain : cue.level == null ? "#d9dde8" : k < cue.level ? col : CUE.off,
+                        opacity: cue.level == null && !cue.locked ? 0.5 : 1,
                       }}
                     />
                   ))}
@@ -157,7 +174,7 @@ export function LedStrip({ cues, around, frozen, pulse = true }: { cues: CarCue[
             ))}
             <div className="absolute inset-x-0 top-[62px] h-[6px] bg-[#D8343D]" />
             <span className="sr-only">
-              Gerbong {id}: {cue.label}
+              Gerbong {id}: {cue.locked ? LOCKED_TEXT : cue.label}
             </span>
           </div>
         );

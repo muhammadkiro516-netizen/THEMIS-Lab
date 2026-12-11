@@ -1,11 +1,11 @@
 import { ArrowLeft, ArrowRight, Footprints } from "lucide-react";
 import { useThemisStore } from "@/store/useThemisStore";
 import { useAdviceGate, useJourney } from "@/store/useJourney";
-import { DENSITY_COLOR, DENSITY_TEXT, passengersToMove, percent } from "@/lib/format";
+import { DENSITY_COLOR, DENSITY_TEXT, UNSURE_COLOR, passengersToMove, percent } from "@/lib/format";
 import { WOMEN_CARS } from "@/lib/constants";
 import { StatusGlyph } from "@/components/ui/StatusGlyph";
 import { HoldCard } from "@/components/panels/HoldCard";
-import { cueFor } from "@/engine/platformCue";
+import { LOCKED_NOTE, LOCKED_TEXT, cueFor } from "@/engine/platformCue";
 import { stationAt } from "@/engine/stations";
 import { cn } from "@/lib/cn";
 
@@ -56,7 +56,7 @@ export function TrainDiagram2D({ test = false }: { test?: boolean } = {}) {
             const c = conf[car.carId] ?? 0.92;
             const cue = cueFor(car.occupancyRatio, c, { carId: car.carId, saturated: sat[car.carId] });
             const textColor = cue.level == null ? "#5B6478" : DENSITY_TEXT[car.densityIndicator];
-            const color = cue.level == null ? "#8A93A8" : DENSITY_COLOR[car.densityIndicator];
+            const color = cue.level == null ? UNSURE_COLOR : DENSITY_COLOR[car.densityIndicator];
             const isSelected = selectedCarId === car.carId;
             const isSource = from === car.carId;
             const isTarget = to === car.carId;
@@ -65,7 +65,9 @@ export function TrainDiagram2D({ test = false }: { test?: boolean } = {}) {
                 key={car.carId}
                 onClick={() => selectCar(isSelected ? null : car.carId)}
                 aria-pressed={isSelected}
-                aria-label={`Gerbong ${car.carId}${WOMEN_CARS.has(car.carId) ? ", khusus wanita" : ""}: ${cue.percent ?? "tidak pasti"} persen, ${cue.label}`}
+                aria-label={`Gerbong ${car.carId}${WOMEN_CARS.has(car.carId) ? ", khusus wanita" : ""}: ${
+                  cue.locked ? `${LOCKED_TEXT}, ${LOCKED_NOTE}` : cue.percent == null ? "tidak pasti" : `${cue.percent} persen, ${cue.label}`
+                }`}
                 className={cn(
                   "relative flex min-w-0 flex-col items-center rounded-[12px] bg-white px-1 pb-3 pt-3 text-center shadow-card transition-[transform,box-shadow] duration-200 ease-out hover:-translate-y-0.5",
                   isSelected && !test && "ring-2 ring-primary",
@@ -84,14 +86,29 @@ export function TrainDiagram2D({ test = false }: { test?: boolean } = {}) {
                 )}
                 <span className="whitespace-nowrap text-[13px] font-semibold text-muted"><span className="hidden 2xl:inline">Gerbong </span><span className="2xl:hidden">G</span>{car.carId}</span>
                 <span className="h-4 text-[11.5px] font-bold tracking-wide text-primary">{WOMEN_CARS.has(car.carId) ? "WANITA" : ""}</span>
-                <span className="num mt-0.5 text-[clamp(20px,2vw,34px)] leading-none" style={{ color: textColor }}>
-                  {cue.percent == null ? "—" : cue.saturated ? "≥75%" : percent(car.occupancyRatio)}
-                </span>
-                <StatusGlyph level={cue.level} size="md" layout="col" className="mt-2" />
+                {cue.locked ? (
+                  <div className="mt-1 flex flex-col items-center text-center" data-locked>
+                    <StatusGlyph level={null} size="md" layout="col" text={false} />
+                    <span className="mt-1 text-[13px] font-bold leading-tight" style={{ color: "#5B6478" }}>
+                      Tidak pasti
+                    </span>
+                    <span className="text-[11.5px] font-semibold leading-tight" style={{ color: "#5B6478" }}>
+                      tidak disarankan
+                    </span>
+                    <span className="mt-1 hidden text-[10.5px] leading-tight text-faint lg:block">{LOCKED_NOTE}</span>
+                  </div>
+                ) : (
+                  <>
+                    <span className="num mt-0.5 text-[clamp(20px,2vw,34px)] leading-none" style={{ color: textColor }}>
+                      {cue.percent == null ? "—" : percent(car.occupancyRatio)}
+                    </span>
+                    <StatusGlyph level={cue.level} size="md" layout="col" className="mt-2" />
+                  </>
+                )}
                 <div className="mt-2 h-1.5 w-[80%] overflow-hidden rounded-full bg-tint">
                   <div
                     className="h-full origin-left rounded-full transition-transform duration-500 ease-out"
-                    style={{ transform: `scaleX(${Math.min(1, car.occupancyRatio)})`, background: color }}
+                    style={{ transform: `scaleX(${cue.level == null ? 0 : Math.min(1, car.occupancyRatio)})`, background: color }}
                   />
                 </div>
               </button>

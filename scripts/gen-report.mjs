@@ -109,9 +109,128 @@ ${r.byFactor.map((f) => `| ${f.factor} | ${f.value} | ${f.n} | ${d(f.mae)} |`).j
 - Semua ini simulasi; angka di sini bukan akurasi di kereta sungguhan.
 
 Berkas: \`docs/generalization/result.json\`, \`docs/generalization/result.csv\`.
-${guardSection()}`;
+${guardSection()}${caseSection()}`;
 writeFileSync(resolve(ROOT, "docs/GENERALIZATION.md"), md);
 console.log("✓ docs/GENERALIZATION.md");
+
+/* ───────── Bagian 3: kasus Padat yang lolos pengaman ───────── */
+function caseSection() {
+  let C, T, c;
+  try {
+    const L = (f) => {
+      const j = JSON.parse(readFileSync(resolve(ROOT, "docs/generalization", f), "utf8"));
+      return j.rows ?? j;
+    };
+    C = L("raw_calib.json");
+    T = L("raw_test.json");
+    c = JSON.parse(readFileSync(resolve(ROOT, "docs/generalization/compare.json"), "utf8"));
+  } catch {
+    return "";
+  }
+  const g = c.guard;
+  const ff = (x) => {
+    const v = x.raw.camCoverage.map((cv, i) => (x.raw.camConfidence[i] >= 0.5 ? 1 - cv : null)).filter((z) => z != null);
+    return v.length ? Math.min(...v) : null;
+  };
+  // gerbong Padat (aslinya ≥ 70%) terbaca yang lolos kedua ambang pengaman di seed uji
+  const leak = T.filter((x) => x.usable && x.truth >= 70 && !(ff(x) < g.minFreeFloor || x.measured / 100 >= g.maxDensity));
+  if (leak.length === 0) return "";
+  const x = leak.sort((a, b) => a.measured / a.truth - b.measured / b.truth)[0];
+  const ratio = x.measured / x.truth;
+  const free = ff(x);
+  // Pembanding: gerbong kalibrasi yang aslinya Padat tetapi < 100% (70–99%), terbaca.
+  const pad = C.filter((r) => r.usable && r.truth >= 70 && r.truth < 100);
+  const mean = (a) => a.reduce((s2, v) => s2 + v, 0) / a.length;
+  const grp = (key, fn) => {
+    const m = {};
+    for (const r of pad) (m[fn(r)] ??= []).push(r.measured / r.truth);
+    return Object.entries(m).map(([k, a]) => ({ k, n: a.length, r: mean(a) }));
+  };
+  const own = (key, fn) => fn(x);
+  const F = [
+    ["Palet pakaian", "palette", (r) => r.palette, (v) => VAL[v] ?? v],
+    ["Cahaya", "light", (r) => r.light, (v) => VAL[v] ?? v],
+    ["Sebaran", "spread", (r) => r.spread, (v) => v],
+    ["Tata letak", "layout", (r) => r.layout, (v) => v],
+    ["Tinggi kamera", "camHeight", (r) => (r.camHeight >= 2.4 ? "≥ 2,4 m" : "< 2,4 m"), (v) => v],
+    ["Kemiringan kamera", "tilt", (r) => (Math.abs(r.tilt) >= 3 ? "miring ≥ 3°" : "miring < 3°"), (v) => v],
+    ["Barang bawaan", "luggage", (r) => (r.luggage >= 0.15 ? "≥ 0,15" : "< 0,15"), (v) => v],
+  ];
+  const all = mean(pad.map((r) => r.measured / r.truth));
+  const rowsF = F.map(([label, key, fn, show]) => {
+    const gs = grp(key, fn).sort((a, b) => a.r - b.r);
+    const mine = gs.find((q) => q.k === own(key, fn));
+    const raw = key === "camHeight" ? `${d(x.camHeight, 2)} m` : key === "tilt" ? `${d(x.tilt)}°` : key === "luggage" ? d(x.luggage, 2) : show(x[key]);
+    const verdict = mine.r < all - 0.02 ? "**menurunkan bacaan**" : mine.r > all + 0.02 ? "tidak (justru menaikkan)" : "netral";
+    return `| ${label} | ${raw} | ${d(mine.r, 2)} (n=${mine.n}) | ${gs.map((q) => `${show(q.k)} ${d(q.r, 2)}`).join(" · ")} | ${verdict} |`;
+  });
+  const below = pad.filter((r) => r.measured / r.truth <= ratio).length;
+  const padLow = pad.filter((r) => r.measured / 100 < g.maxDensity);
+  const padLeak = padLow.filter((r) => !(ff(r) < g.minFreeFloor));
+  const camRows = x.raw.camCoverage
+    .map((cv, i) => `| CAM ${i + 1} | ${pct(cv)} | ${d(1 - cv, 2)} | ${pct(x.raw.camReadable[i])} | ${d(x.raw.camConfidence[i], 2)} |`)
+    .join("\n");
+  return `
+---
+
+# Bagian 3 · Kasus gerbong ${d(x.truth)}% yang terbaca ${d(x.measured)}%
+
+${leak.length === 1 ? "Satu-satunya gerbong Padat" : `Yang terburuk dari ${leak.length} gerbong Padat`} di seed uji yang lolos kedua ambang: seed ${x.seed}. Semua ${c.sesudah.danger.total} rekomendasi
+berbahaya "sesudah" di Bagian 2 berasal dari gerbong ini. **Ambang tidak diubah; seed uji hanya dibaca untuk
+penjelasan ini.** Semua angka di bawah dihitung dari \`raw_test.json\` dan \`raw_calib.json\` oleh \`scripts/gen-report.mjs\`.
+
+**Kondisi skenario:** ${x.passengers} penumpang (kebenaran ${d(x.truth)}%), tata letak ${x.layout}, kamera ${d(x.camHeight, 2)} m,
+miring ${d(x.tilt)}°, cahaya ${VAL[x.light] ?? x.light}, palet pakaian ${VAL[x.palette] ?? x.palette}, barang bawaan ${d(x.luggage, 2)},
+sebaran ${x.spread}. Terbaca **${d(x.measured)}%** dengan keyakinan **${d(x.confidence, 2)}** (jadi dianggap pasti, bukan
+TIDAK PASTI). Rasio terbaca/kebenaran ${d(ratio, 2)}.
+
+| Kamera | Lantai tertutup | Lantai bebas | Piksel terbaca | Keyakinan |
+| --- | --- | --- | --- | --- |
+${camRows}
+
+Lantai tertutup gabungan ${pct(x.raw.coverage)}; lantai bebas zona terpadat ${d(free, 3)}.
+
+## Faktor penyebab
+
+Pembanding: ${pad.length} gerbong kalibrasi yang aslinya Padat tetapi di bawah 100% (70–99%) dan terbaca. Angka = rata-rata
+rasio terbaca/kebenaran (rata-rata semua: ${d(all, 2)}). Ini perbandingan satu faktor sekaligus, bukan model sebab-akibat.
+
+| Faktor | Nilai di kasus ini | Rasio kelompok kasus | Semua kelompok | Ikut menurunkan? |
+| --- | --- | --- | --- | --- |
+${rowsF.join("\n")}
+
+Bacaan:
+
+1. **Pakaian terang adalah faktor terkuat.** Kelompok palet terang punya rasio terendah. Dugaan mekanismenya (belum
+   diuji terpisah): lantai kabin abu-abu muda (#a9a49a) dan segmentasi membandingkan tiap piksel dengan acuan lantai
+   kosong, sehingga bagian baju putih/abu muda yang terkena bayangan dari atas mirip lantai dan tidak dihitung
+   "tertutup". Pada cahaya siang (bukan silau)
+   tidak ada piksel jenuh yang menandai area itu "tak terbaca": piksel terbaca tetap ${pct(Math.min(...x.raw.camReadable))}–${pct(Math.max(...x.raw.camReadable))}
+   dan keyakinan tetap tinggi. Kamera salah dengan yakin.
+2. **Sebaran merata** membuat tidak ada zona yang jenuh: tiap kamera masih melihat ${pct(Math.min(...x.raw.camCoverage.map((v) => 1 - v)))}–${pct(Math.max(...x.raw.camCoverage.map((v) => 1 - v)))} lantai bebas.
+3. Kamera tinggi (${d(x.camHeight, 2)} m) dan barang bawaan sedikit (${d(x.luggage, 2)}) sedikit menurunkan bacaan: orang tampak lebih
+   kecil dan tidak ada koper yang ikut menutup lantai. Cahaya siang dan kemiringan ${d(x.tilt)}° bukan penyebab (kelompoknya
+   tidak lebih rendah dari rata-rata).
+4. Rasio ${d(ratio, 2)} masih di dalam sebaran kalibrasi (${below} dari ${pad.length} gerbong kalibrasi 70–99% punya rasio ≤ itu), jadi ini bukan
+   kegagalan aneh: kamera piksel memang meremehkan gerbong padat, dan kasus ini berada di ujung bawahnya.
+
+## Kenapa kedua ambang tidak menangkapnya
+
+- **Ambang kepadatan (≥ ${d(g.maxDensity, 2)}):** terbaca ${d(x.measured / 100, 3)}, di bawah ambang. Ambang ini dipilih dari
+  pembacaan terendah gerbong yang aslinya **≥ 100%**. Gerbong ${d(x.truth)}% memang Padat, tetapi tidak ≥ 100%; dengan rasio
+  ${d(ratio, 2)} ia jatuh ke ${d(x.measured)}%. Di seed kalibrasi pun ada ${padLow.length} gerbong 70–99% yang terbaca di bawah ambang ini
+  (${padLeak.length} di antaranya lolos kedua ambang). Batasnya diketahui sejak kalibrasi.
+- **Ambang lantai bebas (< ${d(g.minFreeFloor, 2)}):** lantai bebas zona terpadat ${d(free, 3)}, di atas ambang. Ambang ini menangkap
+  kejenuhan, yaitu lantai yang hampir habis di satu zona. Dengan ${x.passengers} penumpang yang tersebar merata dan pakaian yang
+  sebagian terbaca sebagai lantai, tidak ada zona yang mendekati jenuh.
+- Agar kasus ini tertangkap, ambang kepadatan harus ≤ ${d(x.measured / 100, 3)} atau ambang lantai bebas > ${d(free, 3)}. Itu
+  **tidak dilakukan** karena berarti menyetel ulang dengan melihat seed uji. Grid di seed kalibrasi (Bagian 2) sudah
+  menunjukkan harga ambang seketat itu: bahaya nol baru tercapai bila hampir semua gerbong di atas 30% dikunci.
+
+Langkah yang jujur berikutnya (belum dikerjakan): uji kamera nyata dengan pakaian terang di lantai terang, dan fitur
+yang tidak bergantung pada warna (misalnya tepi/tekstur atau hitungan kepala) sebagai sinyal kedua.
+`;
+}
 
 /* ───────── Bagian 2: status, rekomendasi berbahaya, pengaman saturasi ───────── */
 function guardSection() {
@@ -168,7 +287,7 @@ Karena (b) > 0, pengaman saturasi ditambahkan.
 
 ## Pengaman saturasi
 
-Gerbong dikunci minimal Padat (dilaporkan "≥75%") dan **tidak pernah direkomendasikan** bila lantai bebas yang
+Gerbong dikunci (di metrik ini dihitung sebagai kelas Padat) dan **tidak pernah direkomendasikan** bila lantai bebas yang
 terlihat di zona kamera terpadat < **${d(c.guard.minFreeFloor, 2)}** ATAU kepadatan terdeteksi ≥ **${d(c.guard.maxDensity, 2)}**.
 Selain itu \`bestCar\` dan mesin saran dasbor tidak lagi memilih gerbong berstatus Padat.
 
@@ -229,6 +348,20 @@ ${cm(S)}
    ${f3(B.f1Macro)} → ${f3(S.f1Macro)}). Di seed kalibrasi ada gerbong ≥ 100% yang terbaca hanya ${d(sel.minMeasured * 100)}%, jadi
    kamera tidak bisa membedakan "Sedang" dari "≥ 100% yang terbaca rendah"; pengaman memilih aman dan mengunci
    keduanya. ${S.confusion[0][2]} gerbong yang aslinya Lega ikut terkunci Padat (tidak berbahaya, tetapi menyia-nyiakan ruang).
+
+## Catatan tampilan: "terkunci" ditampilkan sebagai Tidak pasti
+
+Sejak putaran 3, gerbong yang terkunci pengaman **tidak lagi ditampilkan "≥75%"**. Di aplikasi (Lab Kamera, dasbor
+2D/3D, Isyarat Peron layar dan LED, Ruang Kendali) gerbong itu tampil **"Tidak pasti · tidak disarankan"** dengan
+warna tidak pasti (#8A93A8), ikon status tidak pasti, dan teks kecil "lantai tertutup, kamera tidak bisa memastikan";
+LED-nya tiga segmen abu-abu yang diam. Alasannya: pembacaan kamera di atas ambang tidak cukup untuk menyebut angka
+atau kelas yang pasti (gerbong ≥ 100% bisa terbaca serendah ${d(sel.minMeasured * 100)}%).
+
+**Metrik di bagian ini tidak diubah.** Evaluasi tetap menghitung gerbong terkunci sebagai kelas Padat
+(\`src/cabin/genEval.ts\`, semantik dibekukan), dan \`compare.json\` dihitung ulang dengan hasil identik. Untuk
+"rekomendasi berbahaya" tampilan baru tidak mengubah apa pun: gerbong terkunci tetap tidak pernah jadi \`bestCar\`
+atau tujuan saran, dan papan di posisi gerbong terkunci tetap menunjuk gerbong Lega terdekat seperti papan di posisi
+gerbong Padat sebelumnya.
 
 Berkas: \`raw_calib.json\` (seed kalibrasi), \`raw_test.json\` (seed uji, data mentah), \`guard_selection.json\`
 (pemilihan ambang), \`compare.json\` (tabel di atas). Skrip: \`scripts/gen-run.mjs\` → \`gen-guard.mjs\` →

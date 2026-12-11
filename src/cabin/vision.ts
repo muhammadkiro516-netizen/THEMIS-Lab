@@ -1,3 +1,4 @@
+import { LOCK_DENSITY, LOCK_FREE_FLOOR } from "@/lib/constants";
 import { CABIN, CAMERAS, HALF_L, HALF_W, isStandingFloor } from "@/cabin/layout";
 
 /**
@@ -298,7 +299,7 @@ export interface SatGuard {
   maxDensity: number;
 }
 /** Dipilih oleh scripts/gen-guard.mjs dari 32 gerbong ≥100% di seed kalibrasi 0–199 (lihat guard_selection.json). */
-export const SAT_GUARD: SatGuard = { minFreeFloor: 0.47, maxDensity: 0.41 };
+export const SAT_GUARD: SatGuard = { minFreeFloor: LOCK_FREE_FLOOR, maxDensity: LOCK_DENSITY };
 
 /** Lantai bebas terlihat di zona kamera terpadat (kamera yakin saja); 1 bila tidak ada. */
 export function zoneFreeFloor(camCoverage: number[], camConfidence: number[]): number {

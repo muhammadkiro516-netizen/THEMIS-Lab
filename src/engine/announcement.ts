@@ -1,3 +1,4 @@
+import { isLocked } from "@/engine/platformCue";
 import type { Announcement, RedistributionResult } from "@/types";
 import { WOMEN_CARS } from "@/lib/constants";
 
@@ -30,19 +31,29 @@ export function generateAnnouncement(
   const womenId = WOMEN_CARS.has(to) ? " Gerbong tujuan khusus penumpang wanita." : "";
   const womenEn = WOMEN_CARS.has(to) ? " This is a women-only carriage." : "";
 
+  // Gerbong asal yang terkunci pengaman saturasi tidak disebut "padat": kamera tidak bisa memastikan.
+  const locked = isLocked(redistribution.fromOccupancy);
   const label = redistribution.fromOccupancy >= 0.7 ? "padat" : "cukup ramai";
   const labelEn = redistribution.fromOccupancy >= 0.7 ? "crowded" : "fairly busy";
-  const textId =
-    `Perhatian, Bapak dan Ibu penumpang. Gerbong ${from} ${label}. ` +
-    `Silakan beralih ke gerbong ${to}, tersisa sekitar ${free} persen ruang kosong.` +
-    womenId +
-    ` Terima kasih.`;
+  const textId = locked
+    ? `Perhatian, Bapak dan Ibu penumpang. Untuk kenyamanan, penumpang di gerbong ${from} dapat beralih ke gerbong ${to}, ` +
+      `tersisa sekitar ${free} persen ruang kosong.` +
+      womenId +
+      ` Terima kasih.`
+    : `Perhatian, Bapak dan Ibu penumpang. Gerbong ${from} ${label}. ` +
+      `Silakan beralih ke gerbong ${to}, tersisa sekitar ${free} persen ruang kosong.` +
+      womenId +
+      ` Terima kasih.`;
 
-  const textEn =
-    `Attention, passengers. Carriage ${from} is ${labelEn}. ` +
-    `Please move to carriage ${to}, about ${free} percent of the space is still free.` +
-    womenEn +
-    ` Thank you.`;
+  const textEn = locked
+    ? `Attention, passengers. For more space, passengers in carriage ${from} may move to carriage ${to}, ` +
+      `about ${free} percent of the space is still free.` +
+      womenEn +
+      ` Thank you.`
+    : `Attention, passengers. Carriage ${from} is ${labelEn}. ` +
+      `Please move to carriage ${to}, about ${free} percent of the space is still free.` +
+      womenEn +
+      ` Thank you.`;
 
   return {
     type: "REDISTRIBUTION",

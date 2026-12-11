@@ -1,5 +1,5 @@
 import { seeded } from "@/lib/shot";
-import { bestCar, cueFor, levelFor, recommendable, signTarget, type CarCue, type CueLevel } from "@/engine/platformCue";
+import { CUE_LABEL, bestCar, levelFor, recommendable, signTarget, type CarCue, type CueLevel } from "@/engine/platformCue";
 import { SATURATION_FLOOR, satGuardTrips, zoneFreeFloor, type SatGuard } from "@/cabin/vision";
 import type { GenRow } from "@/cabin/generalization";
 
@@ -36,13 +36,22 @@ export function evalCar(r: GenRow, mode: Mode, guard?: SatGuard): EvalCar {
     satGuardTrips(zoneFreeFloor(r.raw.camCoverage, r.raw.camConfidence), r.measured / 100, guard);
   const saturated = r.saturated || locked;
   const measured = saturated && r.usable ? Math.max(SATURATION_FLOOR * 100, r.measured) : r.measured;
-  const cue = cueFor(measured / 100, r.confidence, { carId: 0, saturated });
-  return { seed: r.seed, truth: r.truth, measured, usable: r.usable, saturated, locked, level: cue.level };
+  // Semantik metrik DIBEKUKAN (Bagian 2 GENERALIZATION.md): gerbong jenuh/terkunci = kelas Padat.
+  // Tampilan aplikasi menunjukkannya sebagai "Tidak pasti · tidak disarankan", tetapi metrik tidak berubah.
+  const level: CueLevel | null = !r.usable ? null : saturated ? 3 : levelFor(measured / 100);
+  return { seed: r.seed, truth: r.truth, measured, usable: r.usable, saturated, locked, level };
 }
 
 const toCue = (c: EvalCar, carId: number): CarCue => ({
-  ...cueFor(c.measured / 100, c.usable ? 1 : 0, { carId, saturated: c.saturated }),
+  carId,
   level: c.level,
+  label: c.level == null ? "TIDAK PASTI" : CUE_LABEL[c.level],
+  segments: c.level ?? 0,
+  icons: c.level ?? 0,
+  percent: c.level == null ? null : Math.round(c.measured),
+  saturated: c.saturated,
+  locked: false,
+  stale: false,
 });
 
 /** bestCar lama: persen terendah di antara cue yang pasti, Padat pun boleh. */

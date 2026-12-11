@@ -124,3 +124,31 @@ lebih lemah bisa berbeda (render adaptif tetap aktif). Skrip ukur ada di catatan
   awal); run awal tetap ditampilkan sebagai kolom sendiri. PALING LEGA dan saran papan diuji pada 1000 rangkaian acak
   berisi 10 skenario uji (seed 2026), karena uji generalisasi mengukur satu gerbong per skenario.
 - Screenshot 09, 10, 11, lab_sebelum_sesudah diperbarui.
+
+## Putaran 3 · gerbong terkunci tampil "Tidak pasti · tidak disarankan" (11 Des 2026)
+
+- **Tidak ada lagi "≥75%".** Gerbong yang terkunci pengaman saturasi tampil "Tidak pasti · tidak disarankan", warna
+  token tidak pasti #8A93A8, ikon status tidak pasti, teks kecil "lantai tertutup, kamera tidak bisa memastikan"
+  (`LOCKED_TEXT` / `LOCKED_NOTE` di `src/engine/platformCue.ts`; `StatusGlyph` dapat prop `locked` dan `note`).
+  Berlaku di Lab Kamera (kartu hasil, chip gerbong, langkah pipeline), dasbor 2D (kotak gerbong, deret gerbong, KPI,
+  banner saran, panel detail/kamera/saran), 3D (lantai status dan kulit gerbong abu-abu tanpa denyut merah, label
+  gerbong, papan peron 3D, LED pintu 3D), Isyarat Peron (layar PID, legenda, papan per posisi, LED: tiga segmen
+  abu-abu diam, "Bacakan"), dan Ruang Kendali (diagram lintas, tooltip, kartu operator, layar PKD, deret gerbong).
+- **Ambang tetap ketat, tidak disetel ulang** (`LOCK_FREE_FLOOR` 0,47 dan `LOCK_DENSITY` 0,41 di `src/lib/constants.ts`).
+  Gerbong terkunci tidak pernah direkomendasikan: `bestCar`, `signTarget`, `rankTargets` (dasbor, Lab, Ruang Kendali)
+  hanya memilih gerbong < 0,41. Papan di posisi gerbong terkunci tetap menunjuk gerbong Lega terdekat.
+- Keputusan: kunci berlaku di seluruh aplikasi, bukan hanya di Lab. Gerbong simulasi tidak punya piksel, jadi hanya
+  kriteria kepadatan (≥ 0,41) yang berlaku; Lab memakai kedua kriteria (`fuse()` di `VisionDriver.tsx`, angka internal
+  gerbong terkunci dijaga ≥ 0,41 agar semua mesin membacanya sebagai terkunci).
+- **Akibat yang terlihat (dicatat jujur):** status Sedang praktis hilang (Sedang tinggal 40%, di atasnya terkunci).
+  Skenario "Jam Sibuk" dan "Darurat" memperlihatkan 10 gerbong "Tidak pasti" dan tidak ada saran; Ruang Kendali di
+  pagi hari jarang punya kartu tindakan karena hampir tidak ada gerbong Lega sebagai tujuan. Screenshot dasbor dan
+  layar peron (03, 05, 06, 07, 18) kini memakai skenario "Tidak Merata" agar Lega dan terkunci tampil berdampingan.
+- Pengumuman di kereta tidak menyebut gerbong asal yang terkunci "padat" (kamera tidak bisa memastikan); naskah
+  peron tetap menyebut gerbong yang masih lega.
+- Uji 2D/3D: jawaban soal selalu < 0,41 agar angkanya tetap tampil; gerbong pengecoh ≥ 0,41 tampil "Tidak pasti".
+- Metrik `docs/GENERALIZATION.md` **tidak berubah**: evaluasi tetap menghitung gerbong terkunci sebagai kelas Padat
+  (`genEval.ts`, semantik dibekukan; `compare.json` dihitung ulang dan identik). Ditambah catatan tampilan dan
+  **Bagian 3**: faktor penyebab kasus 77,5% → 37,7% (seed 10185) dan kenapa kedua ambang tidak menangkapnya.
+- `jiti` masuk devDependencies (2.7.0) agar skrip analisis (`gen-compare.mjs`, `gen-guard.mjs`) bisa diulang.
+- Mode shot: `?scenario=` kini juga mengambil ulang snapshot isyarat peron; layar peron menerima `?pos=1..10`.

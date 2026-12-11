@@ -6,7 +6,7 @@ import { useJourney, useSnapshotCues } from "@/store/useJourney";
 import { useViewPrefs } from "@/store/useViewPrefs";
 import { WOMEN_CARS, TOTAL_CARS } from "@/lib/constants";
 import { CUE } from "@/lib/theme";
-import { bestCar, type CarCue } from "@/engine/platformCue";
+import { LOCKED_NOTE, bestCar, type CarCue } from "@/engine/platformCue";
 import { stationAt } from "@/engine/stations";
 
 /**
@@ -107,10 +107,19 @@ function drawBoard(ctx: CanvasRenderingContext2D, cue: CarCue | undefined, carId
   ctx.font = "700 44px 'Barlow', sans-serif";
   ctx.fillStyle = col;
   ctx.fillText(cue?.label ?? "TIDAK PASTI", 334, 186);
-  ctx.font = "600 30px 'IBM Plex Mono', monospace";
-  ctx.fillStyle = "rgba(255,255,255,0.8)";
-  const pct = cue?.percent == null ? "—" : cue.saturated ? "≥75%" : `${cue.percent}%`;
-  ctx.fillText(pct + (cue?.stale ? " · perkiraan" : ""), 334, 226);
+  if (cue?.locked) {
+    ctx.font = "700 28px 'Barlow', sans-serif";
+    ctx.fillStyle = CUE.uncertain;
+    ctx.fillText("TIDAK DISARANKAN", 334, 220);
+    ctx.font = "500 20px 'Barlow', sans-serif";
+    ctx.fillStyle = "rgba(255,255,255,0.75)";
+    ctx.fillText(LOCKED_NOTE, 220, 246);
+  } else {
+    ctx.font = "600 30px 'IBM Plex Mono', monospace";
+    ctx.fillStyle = "rgba(255,255,255,0.8)";
+    const pct = cue?.percent == null ? "—" : `${cue.percent}%`;
+    ctx.fillText(pct + (cue?.stale ? " · perkiraan" : ""), 334, 226);
+  }
   if (best) {
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(W - 200, 14, 186, 34);
@@ -133,7 +142,7 @@ function Board({ carId, cue, best, disabled }: { carId: number; cue: CarCue | un
   }, []);
   useEffect(() => () => tex.dispose(), [tex]);
   // gambar ulang HANYA bila isi papan berubah
-  const key = `${cue?.level}|${cue?.percent}|${cue?.stale}|${cue?.saturated}|${best}|${disabled}`;
+  const key = `${cue?.level}|${cue?.percent}|${cue?.stale}|${cue?.locked}|${best}|${disabled}`;
   useEffect(() => {
     const draw = () => {
       drawBoard(ctx, cue, carId, best, disabled);
@@ -183,7 +192,9 @@ function DoorLeds({ cues, frozen }: { cues: CarCue[]; frozen: boolean }) {
   const ref = useRef<THREE.InstancedMesh>(null);
   const col = useMemo(() => new THREE.Color(), []);
   const off = useMemo(() => new THREE.Color(CUE.off), []);
-  const hasUnsure = cues.some((c) => c.level == null);
+  // Hanya "tidak pasti" karena kamera (keyakinan rendah) yang berdenyut; gerbong terkunci tetap abu-abu diam.
+  const hasUnsure = cues.some((c) => c.level == null && !c.locked);
+  const grey = useMemo(() => new THREE.Color(CUE.uncertain), []);
   const reduced = useMemo(reducedMotion, []);
 
   // matriks statis — dihitung sekali
@@ -219,7 +230,8 @@ function DoorLeds({ cues, frozen }: { cues: CarCue[]; frozen: boolean }) {
       const lit = new THREE.Color(levelColor(level));
       for (let d = 0; d < DOOR_OFFSETS.length * LED_SIDE_Z.length; d++) {
         for (let k = 0; k < 3; k++) {
-          if (level == null) col.setRGB(0.85, 0.87, 0.92).multiplyScalar(0.25 + 0.45 * pulse);
+          if (cue?.locked) col.copy(grey);
+          else if (level == null) col.setRGB(0.85, 0.87, 0.92).multiplyScalar(0.25 + 0.45 * pulse);
           else if (k < level) col.copy(lit);
           else col.copy(off);
           mesh.setColorAt(i++, col);
@@ -230,7 +242,7 @@ function DoorLeds({ cues, frozen }: { cues: CarCue[]; frozen: boolean }) {
   };
 
   // warna diperbarui hanya saat cue berubah
-  const key = cues.map((c) => c.level ?? "x").join("");
+  const key = cues.map((c) => (c.locked ? "k" : c.level ?? "x")).join("");
   useLayoutEffect(() => paint(0.6), [key]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // denyut 1 Hz untuk "tidak pasti" — mati saat DWELL (dibekukan) & reduced-motion

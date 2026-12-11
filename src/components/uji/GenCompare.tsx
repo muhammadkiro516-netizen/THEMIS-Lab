@@ -71,7 +71,8 @@ export function GenCompare() {
       </div>
       <p className="mt-2 max-w-[860px] text-[15px] leading-relaxed text-muted">
         {data.sesudah.n} skenario acak dengan seed uji {data.seeds[0]}–{data.seeds[1]} (sama dengan uji awal). Ambang
-        pengaman dipilih hanya dari seed kalibrasi 0–199: gerbong dikunci minimal Padat dan tidak pernah direkomendasikan
+        pengaman dipilih hanya dari seed kalibrasi 0–199: gerbong dikunci (di tabel ini dihitung kelas Padat; di aplikasi
+        tampil "Tidak pasti · tidak disarankan") dan tidak pernah direkomendasikan
         bila lantai bebas di zona kamera terpadat &lt; {dec(data.guard.minFreeFloor, 2)} atau kepadatan terukur ≥{" "}
         {dec(data.guard.maxDensity, 2)}. PALING LEGA dan saran papan diuji pada {data.trains.count} rangkaian acak berisi{" "}
         {data.trains.cars} skenario uji.
@@ -171,7 +172,9 @@ export function GenCompare() {
           ({after.danger.padatAsLega} gerbong, muncul berulang di banyak rangkaian acak) — pembacaannya di bawah kedua
           ambang, jadi tidak tertangkap. Status Sedang hampir
           hilang (F1 Sedang {dec(before.f1[1], 2)} → {dec(after.f1[1], 2)}): kamera tidak bisa membedakan gerbong Sedang
-          dari gerbong ≥100% yang terbaca rendah, jadi keduanya dikunci Padat.
+          dari gerbong ≥100% yang terbaca rendah, jadi keduanya dikunci. Faktor penyebab gerbong Padat yang lolos (pakaian
+          terang, sebaran merata, kamera tinggi, sedikit barang bawaan) dijelaskan di docs/GENERALIZATION.md Bagian 3;
+          ambang tidak disetel ulang di seed uji.
         </div>
       </div>
     </main>

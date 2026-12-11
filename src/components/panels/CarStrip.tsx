@@ -1,8 +1,8 @@
 import { Female } from "@/components/icons/Female";
 import { useThemisStore } from "@/store/useThemisStore";
-import { DENSITY_COLOR, DENSITY_TEXT, percent } from "@/lib/format";
+import { DENSITY_COLOR, DENSITY_TEXT, UNSURE_COLOR, percent } from "@/lib/format";
 import { StatusGlyph } from "@/components/ui/StatusGlyph";
-import { levelFor } from "@/engine/platformCue";
+import { cueFor } from "@/engine/platformCue";
 import { WOMEN_CARS } from "@/lib/constants";
 import { cn } from "@/lib/cn";
 
@@ -14,13 +14,16 @@ export function CarStrip() {
   const selectCar = useThemisStore((s) => s.selectCar);
   const hoverCar = useThemisStore((s) => s.hoverCar);
   const redistribution = useThemisStore((s) => s.redistribution);
+  const conf = useThemisStore((s) => s.confidence);
+  const sat = useThemisStore((s) => s.saturated);
 
   return (
     <div className="card rounded-xl p-1.5" data-tour="strip">
       <div className="scrollbar-slim flex items-stretch gap-1.5 overflow-x-auto pt-2.5">
         {cars.map((car) => {
-          const color = DENSITY_COLOR[car.densityIndicator];
-          const textColor = DENSITY_TEXT[car.densityIndicator];
+          const cue = cueFor(car.occupancyRatio, conf[car.carId] ?? 0.92, { carId: car.carId, saturated: sat[car.carId] });
+          const color = cue.level == null ? UNSURE_COLOR : DENSITY_COLOR[car.densityIndicator];
+          const textColor = cue.level == null ? "#5B6478" : DENSITY_TEXT[car.densityIndicator];
           const selected = selectedCarId === car.carId;
           const active = selected || hoveredCarId === car.carId;
           const isSource = redistribution?.fromCarId === car.carId;
@@ -44,18 +47,18 @@ export function CarStrip() {
                 {WOMEN_CARS.has(car.carId) && <Female className="h-3 w-3 text-primary" />}
               </div>
               <div className="num text-[20px] leading-tight" style={{ color: textColor }}>
-                {percent(car.occupancyRatio)}
+                {cue.percent == null ? "—" : percent(car.occupancyRatio)}
               </div>
               <div className="mt-0.5 h-1 w-full overflow-hidden rounded-full bg-tint">
-                <div className="h-full origin-left rounded-full transition-transform duration-500 ease-out" style={{ transform: `scaleX(${Math.min(1, car.occupancyRatio)})`, background: color }} />
+                <div className="h-full origin-left rounded-full transition-transform duration-500 ease-out" style={{ transform: `scaleX(${cue.level == null ? 0 : Math.min(1, car.occupancyRatio)})`, background: color }} />
               </div>
-              <StatusGlyph level={levelFor(car.occupancyRatio)} size="xs" className="mt-1" />
+              <StatusGlyph level={cue.level} locked={cue.locked} size="xs" className="mt-1" />
               {(isSource || isTarget) && (
                 <span
                   className="absolute -top-2.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full px-1.5 text-label font-semibold text-on-accent"
                   style={{ background: isSource ? DENSITY_COLOR.RED : DENSITY_COLOR.GREEN }}
                 >
-                  {isSource ? "Padat" : "Tujuan"}
+                  {isSource ? "Asal" : "Tujuan"}
                 </span>
               )}
             </button>

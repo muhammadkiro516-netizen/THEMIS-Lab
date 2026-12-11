@@ -2,7 +2,9 @@ import { MousePointerClick, ScanLine, X, DoorOpen, DoorClosed, HeartPulse, Trend
 import { motion } from "motion/react";
 import type { ReactNode } from "react";
 import { useThemisStore, useSelectedCar } from "@/store/useThemisStore";
-import { DENSITY_COLOR, DENSITY_TEXT, DENSITY_LABEL, percent } from "@/lib/format";
+import { DENSITY_COLOR, DENSITY_TEXT, DENSITY_LABEL, UNSURE_COLOR, percent } from "@/lib/format";
+import { isLocked } from "@/engine/platformCue";
+import { StatusGlyph } from "@/components/ui/StatusGlyph";
 import { riskLabel } from "@/engine/risk";
 import { ACTION_LABEL } from "@/engine/cales";
 import { MiniBar, StatusPill } from "@/components/ui/KpiCard";
@@ -15,6 +17,7 @@ export function CarDetailPanel() {
   const cales = useThemisStore((s) => s.cales);
   const selectCar = useThemisStore((s) => s.selectCar);
   const openLab = useCabinLab((s) => s.openLab);
+  const saturated = useThemisStore((s) => s.saturated);
 
   if (!car) {
     return (
@@ -26,7 +29,8 @@ export function CarDetailPanel() {
     );
   }
 
-  const color = DENSITY_COLOR[car.densityIndicator];
+  const locked = isLocked(car.occupancyRatio, saturated[car.carId]);
+  const color = locked ? UNSURE_COLOR : DENSITY_COLOR[car.densityIndicator];
   const textColor = DENSITY_TEXT[car.densityIndicator];
   const door = doorStates[car.carId];
   const c = cales[car.carId];
@@ -56,6 +60,9 @@ export function CarDetailPanel() {
       </header>
 
       <div className="space-y-3 px-4 py-3">
+        {locked ? (
+          <StatusGlyph level={null} locked note size="md" />
+        ) : (
         <div className="flex items-end justify-between">
           <div>
             <div className="num text-display leading-none" style={{ color: textColor }}>
@@ -67,6 +74,7 @@ export function CarDetailPanel() {
           </div>
           <StatusPill label={DENSITY_LABEL[car.densityIndicator]} color={color} pulse={car.densityIndicator === "RED"} />
         </div>
+        )}
 
         <div className="grid grid-cols-2 gap-2 text-label">
           <Stat label="Skor okupansi spasial" value={percent(car.spatialOccupancyScore)} />

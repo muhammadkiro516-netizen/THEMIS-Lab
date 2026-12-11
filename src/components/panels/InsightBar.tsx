@@ -3,6 +3,7 @@ import { useCabinLab } from "@/cabin/useCabinLab";
 import { AnimatePresence, motion } from "motion/react";
 import { useThemisStore } from "@/store/useThemisStore";
 import { DENSITY_TEXT, passengersToMove, percent } from "@/lib/format";
+import { LOCKED_NOTE, isLocked } from "@/engine/platformCue";
 import { cn } from "@/lib/cn";
 import { useAdviceGate } from "@/store/useJourney";
 import { HoldCard } from "@/components/panels/HoldCard";
@@ -18,7 +19,8 @@ export function InsightBar({ className }: { className?: string }) {
   const setPanelTab = useThemisStore((s) => s.setPanelTab);
   const openLab = useCabinLab((s) => s.openLab);
   const gate = useAdviceGate();
-  const key = !gate.allowed ? "hold" : r ? `${r.fromCarId}-${r.toCarId}` : "ok";
+  const lockedCount = useThemisStore((s) => s.cars.filter((c) => isLocked(c.occupancyRatio, s.saturated[c.carId])).length);
+  const key = !gate.allowed ? "hold" : r ? `${r.fromCarId}-${r.toCarId}` : lockedCount > 0 ? `lock-${lockedCount}` : "ok";
 
   if (!gate.allowed) {
     return (
@@ -60,9 +62,27 @@ export function InsightBar({ className }: { className?: string }) {
                 Saran
               </span>
               <p className="text-body text-ink">
-                <b style={{ color: DENSITY_TEXT.RED }}>Gerbong {r.fromCarId}</b> terlalu padat ({percent(r.fromOccupancy)}).{" "}
+                {isLocked(r.fromOccupancy) ? (
+                  <>
+                    <b className="text-muted">Gerbong {r.fromCarId}</b> tidak pasti · tidak disarankan ({LOCKED_NOTE}).{" "}
+                  </>
+                ) : (
+                  <>
+                    <b style={{ color: DENSITY_TEXT.RED }}>Gerbong {r.fromCarId}</b> terlalu padat ({percent(r.fromOccupancy)}).{" "}
+                  </>
+                )}
                 Arahkan ±{passengersToMove(r.fromOccupancy, r.toOccupancy)} penumpang ke{" "}
                 <b style={{ color: DENSITY_TEXT.GREEN }}>Gerbong {r.toCarId}</b> ({percent(r.toOccupancy)}).
+              </p>
+            </>
+          ) : lockedCount > 0 ? (
+            <>
+              <span className="mt-0.5 flex shrink-0 items-center gap-1 rounded-full bg-[#8A93A8] px-2 py-0.5 text-label font-semibold text-white">
+                Tidak pasti
+              </span>
+              <p className="text-body text-ink">
+                {lockedCount} gerbong tidak pasti · tidak disarankan ({LOCKED_NOTE}).{" "}
+                <span className="text-muted">Belum ada gerbong lega yang bisa disarankan.</span>
               </p>
             </>
           ) : (
