@@ -111,6 +111,12 @@ if (want("05")) {
   await open(page, "#/dashboard?shot=1&scenario=peak_hour&phase=RUNNING&view=3d&focus=peron&ok=1", 6500);
   await shot(page, "05_dasbor_3d_preset_peron.png");
 }
+// 23 pratinjau kamera realtime (dasbor 3D, tampak kereta) + potongan panel
+if (want("23")) {
+  await open(page, "#/dashboard?shot=1&scenario=peak_hour&phase=RUNNING&view=3d", 7000);
+  await shot(page, "23_pratinjau_kamera.png");
+  await page.locator('[data-preview="cabin"]').screenshot({ path: `${OUT}/23b_pratinjau_kamera_panel.png` });
+}
 
 // 18 mode pengumuman (panel saran dengan kedua mode)
 if (want("18")) {
