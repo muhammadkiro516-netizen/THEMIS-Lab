@@ -64,6 +64,10 @@ interface ThemisState {
   tourStep: number | null;
   /** Okupansi yang ditimpa hasil kamera di Lab Kamera (carId → rasio). */
   overrides: Record<number, number>;
+  /** Keyakinan kamera per gerbong (dari Lab Kamera; bawaan simulasi 0,92). */
+  confidence: Record<number, number>;
+  /** Kamera jenuh per gerbong (lapor ≥75%). */
+  saturated: Record<number, boolean>;
 
   setScenario: (s: ScenarioName) => void;
   selectCar: (carId: number | null) => void;
@@ -77,6 +81,7 @@ interface ThemisState {
   setPanelTab: (t: PanelTab) => void;
   setTourStep: (n: number | null) => void;
   setOverride: (carId: number, ratio: number | null) => void;
+  setCameraMeta: (carId: number, confidence: number | null, saturated?: boolean) => void;
   clearOverrides: () => void;
 }
 
@@ -117,6 +122,8 @@ export const useThemisStore = create<ThemisState>((set, get) => ({
   panelTab: "reko",
   tourStep: null,
   overrides: {},
+  confidence: {},
+  saturated: {},
 
   setScenario: (scenario) => {
     const def = SCENARIOS[scenario];
@@ -132,6 +139,8 @@ export const useThemisStore = create<ThemisState>((set, get) => ({
     set({
       scenario,
       overrides: {},
+      confidence: {},
+      saturated: {},
       cars,
       warnings: generateWarnings(cars, TRAIN_ID),
       recommendation: buildRecommendation(cars),
@@ -191,9 +200,22 @@ export const useThemisStore = create<ThemisState>((set, get) => ({
       doorStates: buildDoorStates(cars, redistribution),
     });
   },
+  setCameraMeta: (carId, conf, sat = false) => {
+    const confidence = { ...get().confidence };
+    const saturated = { ...get().saturated };
+    if (conf == null) {
+      delete confidence[carId];
+      delete saturated[carId];
+    } else {
+      if (Math.abs((confidence[carId] ?? -1) - conf) < 0.02 && (saturated[carId] ?? false) === sat) return;
+      confidence[carId] = conf;
+      saturated[carId] = sat;
+    }
+    set({ confidence, saturated });
+  },
   clearOverrides: () => {
-    if (Object.keys(get().overrides).length === 0) return;
-    set({ overrides: {} });
+    if (Object.keys(get().overrides).length === 0 && Object.keys(get().confidence).length === 0) return;
+    set({ overrides: {}, confidence: {}, saturated: {} });
   },
   hoverCar: (hoveredCarId) => set({ hoveredCarId }),
   toggleLive: () => set({ isLive: !get().isLive }),

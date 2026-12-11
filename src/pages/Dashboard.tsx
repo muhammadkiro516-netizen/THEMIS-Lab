@@ -18,11 +18,13 @@ import { useThemisStore } from "@/store/useThemisStore";
 import { useDashboardToasts } from "@/hooks/useDashboardToasts";
 import { useIsSmall } from "@/lib/useIsSmall";
 import { BRAND } from "@/lib/theme";
-import { SIMULATION_TICK_MS, ANNOUNCE_MIN_GAP_MS } from "@/lib/constants";
+import { SIMULATION_TICK_MS } from "@/lib/constants";
+import { useJourneyDriver } from "@/store/useJourney";
+import { useAutoAnnouncer } from "@/store/useVoice";
+import { isShotMode, markReady } from "@/lib/shot";
 import { prefetchVariants } from "@/three/models";
 import { CabinLab } from "@/cabin/CabinLab";
 import { useCabinLab } from "@/cabin/useCabinLab";
-import type { Announcement } from "@/types";
 
 /**
  * Alur baca dashboard (atas → bawah):
@@ -32,8 +34,7 @@ import type { Announcement } from "@/types";
  *   4. Pilih gerbong          (CarStrip) → detail di panel kanan
  */
 export function Dashboard() {
-  const [voiceEnabled, setVoiceEnabled] = useState(false);
-  const [firstRun] = useState(() => !localStorage.getItem(TOUR_KEY));
+  const [firstRun] = useState(() => !isShotMode() && !localStorage.getItem(TOUR_KEY));
   const step = useThemisStore((s) => s.step);
   const isLive = useThemisStore((s) => s.isLive);
   const viewMode = useThemisStore((s) => s.viewMode);
@@ -65,42 +66,19 @@ export function Dashboard() {
     return () => clearTimeout(id);
   }, [firstRun, sceneReady, setTourStep]);
 
-  // Voice announcement: dipisah dari laju data. Dicek berkala, tetapi hanya
-  // diucapkan bila isi pengumuman berubah DAN sudah lewat jeda minimum.
+  // Mesin fase perjalanan (zona diam) + pengumuman suara mode Otomatis.
+  useJourneyDriver(!isLive);
+  useAutoAnnouncer();
+
+  // Penanda siap untuk skrip screenshot.
   useEffect(() => {
-    if (!voiceEnabled) return;
-    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
-    const synth = window.speechSynthesis;
-    let lastKey = "";
-    let lastAt = 0;
-
-    const tryAnnounce = () => {
-      const current = useThemisStore.getState().announcement;
-      if (!current) return;
-      const key = `${current.fromCarId}>${current.toCarId}:${current.textId}`;
-      if (key === lastKey) return;
-      const now = Date.now();
-      if (lastAt !== 0 && now - lastAt < ANNOUNCE_MIN_GAP_MS) return;
-      lastKey = key;
-      lastAt = now;
-      speakAnnouncement(synth, current);
-    };
-
-    tryAnnounce();
-    const id = window.setInterval(tryAnnounce, 1500);
-    return () => {
-      window.clearInterval(id);
-      synth.cancel();
-    };
-  }, [voiceEnabled]);
+    markReady(viewMode === "2d" || sceneReady);
+    return () => markReady(false);
+  }, [viewMode, sceneReady]);
 
   return (
     <div className="flex min-h-dvh flex-col gap-2.5 bg-canvas p-2.5 lg:h-dvh lg:overflow-hidden">
-      <Header
-        voiceEnabled={voiceEnabled}
-        onToggleVoice={() => setVoiceEnabled((v) => !v)}
-        onHelp={() => setTourStep(0)}
-      />
+      <Header onHelp={() => setTourStep(0)} />
 
       <div className="flex min-h-0 flex-1 flex-col gap-2.5 lg:flex-row">
         {!small && <LeftPanel />}
@@ -139,62 +117,10 @@ export function Dashboard() {
         <RightPanel withStatus={small} />
       </div>
 
-      <Toaster position={small ? "top-center" : "bottom-right"} theme="light" options={{ fill: BRAND.ink }} />
+      {!isShotMode() && <Toaster position={small ? "top-center" : "bottom-right"} theme="light" options={{ fill: BRAND.ink }} />}
       <Tour firstRun={firstRun} />
       {labOpen && <CabinLab />}
     </div>
   );
 }
 
-/** Ucapkan pengumuman dua bahasa: chime, Indonesia, lalu Inggris. */
-function speakAnnouncement(synth: SpeechSynthesis, current: Announcement) {
-  synth.cancel();
-
-  const pickVoice = (prefix: string) =>
-    synth.getVoices().find((v) => v.lang?.toLowerCase().startsWith(prefix)) ?? null;
-
-  const idU = new SpeechSynthesisUtterance(current.textId ?? current.text);
-  idU.lang = "id-ID";
-  idU.rate = 1;
-  const idVoice = pickVoice("id");
-  if (idVoice) idU.voice = idVoice;
-
-  const enU = new SpeechSynthesisUtterance(current.textEn ?? current.text);
-  enU.lang = "en-US";
-  enU.rate = 0.98;
-  const enVoice = pickVoice("en");
-  if (enVoice) enU.voice = enVoice;
-
-  // Ucapkan versi Inggris setelah versi Indonesia selesai.
-  idU.onend = () => synth.speak(enU);
-
-  playTrainChime();
-  window.setTimeout(() => synth.speak(idU), 900);
-}
-
-/** Chime dua nada menjelang pengumuman — meniru pengeras suara KRL. */
-function playTrainChime() {
-  if (typeof window === "undefined") return;
-  const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-  if (!AC) return;
-  try {
-    const ctx = new AC();
-    const now = ctx.currentTime;
-    [587.33, 440].forEach((freq, i) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = "sine";
-      osc.frequency.value = freq;
-      const start = now + i * 0.42;
-      gain.gain.setValueAtTime(0.0001, start);
-      gain.gain.exponentialRampToValueAtTime(0.16, start + 0.04);
-      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.5);
-      osc.connect(gain).connect(ctx.destination);
-      osc.start(start);
-      osc.stop(start + 0.55);
-    });
-    setTimeout(() => ctx.close(), 1600);
-  } catch {
-    /* AudioContext diblokir — abaikan. */
-  }
-}

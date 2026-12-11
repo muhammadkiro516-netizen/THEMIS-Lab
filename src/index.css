@@ -11,7 +11,8 @@
    Motif         : garis kuning keselamatan (safety) — tipis, sebagai pembatas.
    Warna status  : low / mid / high / unsure — HANYA untuk data kepadatan,
                    selalu disertai label. Varian *-ink untuk teks di latar terang.
-   3 font        : display (Plus Jakarta Sans) · sans (Inter) · mono (JetBrains Mono)
+   3 font        : sans/display (Barlow, rambu transportasi) · num (Barlow Semi
+                   Condensed, angka besar) · mono (IBM Plex Mono, nilai teknis kecil)
    3 ukuran font : display · body · label
    Palet & skala bawaan Tailwind sengaja direset agar tidak ada warna/ukuran
    di luar sistem yang bisa dipakai.
@@ -68,9 +69,10 @@
   --color-high-ink: #d0180f;
 
   /* Font */
-  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-display: "Barlow", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Barlow", ui-sans-serif, system-ui, sans-serif;
+  --font-num: "Barlow Semi Condensed", "Barlow", ui-sans-serif, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
 
   /* 3 ukuran font */
   --text-display: clamp(1.75rem, 1.1rem + 2.6vw, 3.5rem);
@@ -92,6 +94,7 @@ body {
 
 body {
   margin: 0;
+  font-weight: 500;
   background: var(--color-canvas);
   color: var(--color-ink);
   font-family: var(--font-sans);
@@ -109,12 +112,11 @@ h3 {
   background: color-mix(in oklab, var(--brand-accent) 25%, white);
 }
 
-/* Label kecil uppercase ala referensi (mono) */
+/* Label kecil judul bagian: huruf kalimat, tanpa kapital berjarak lebar */
 .eyebrow {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: var(--text-label);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-weight: 600;
   color: var(--color-faint);
 }
 
@@ -127,19 +129,24 @@ h3 {
 
 /* Angka besar: papan informasi stasiun */
 .num {
-  font-family: var(--font-display);
-  font-weight: 800;
+  font-family: var(--font-num);
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.01em;
 }
 .tnum {
   font-variant-numeric: tabular-nums;
 }
 
-/* Garis kuning keselamatan (motif tipis) */
+/* Garis kuning keselamatan (motif tipis, polos): kuning → transparan */
 .safety-line {
-  background: repeating-linear-gradient(90deg, var(--color-safety) 0 18px, transparent 18px 24px);
-  height: 2px;
+  background: linear-gradient(
+    90deg,
+    color-mix(in oklab, var(--color-safety) 55%, transparent),
+    color-mix(in oklab, var(--color-safety) 35%, transparent) 60%,
+    transparent
+  );
+  height: 1px;
 }
 
 /* Tombol aksi utama: oranye sinyal, teks gelap, tekan terasa */
@@ -358,4 +365,58 @@ h3 {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Kilat halus satu kali (nilai chip gerbong berubah) */
+@keyframes flash-once {
+  0% { opacity: 0.55; }
+  100% { opacity: 0; }
+}
+.animate-flash-once {
+  animation: flash-once 600ms ease-out 1 forwards;
+}
+
+/* Bingkai oranye thumbnail kamera aktif (berdenyut halus) */
+@keyframes ring-pulse {
+  0%, 100% { box-shadow: 0 0 0 2px var(--color-accent), 0 0 0 4px rgb(255 106 19 / 0); }
+  50% { box-shadow: 0 0 0 2px var(--color-accent), 0 0 12px 3px rgb(255 106 19 / 0.45); }
+}
+.ring-active-pulse {
+  animation: ring-pulse 1.6s ease-in-out infinite;
+}
+
+/* Monitor berkedip lalu padam (Listrik padam) */
+@keyframes monitor-off {
+  0% { opacity: 0; }
+  15% { opacity: 0.85; }
+  30% { opacity: 0.2; }
+  45% { opacity: 0.9; }
+  100% { opacity: 0.92; }
+}
+.animate-monitor-off {
+  animation: monitor-off 400ms ease-out 1 forwards;
+}
+
+/* Denyut LED tidak pasti 1 Hz */
+@keyframes led-pulse {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 0.8; }
+}
+.animate-led-pulse {
+  animation: led-pulse 1s ease-in-out infinite;
+}
+
+/* Fokus keyboard selalu terlihat */
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* Arsir: area tertutup (diagonal) & tak terbaca (titik) — aman buta warna */
+.hatch {
+  background-image: repeating-linear-gradient(135deg, rgb(0 0 0 / 0.35) 0 1.5px, transparent 1.5px 5px);
+}
+.dots {
+  background-image: radial-gradient(rgb(0 0 0 / 0.45) 1px, transparent 1.2px);
+  background-size: 4px 4px;
 }

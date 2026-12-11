@@ -128,6 +128,8 @@ export function VisionDriver() {
     refKey: "",
     gen: 0,
     refNext: -1, // kamera berikutnya untuk bingkai acuan (−1 = selesai)
+    refHoldUntil: 0,
+    lastMeta: 0, // tunggu transisi cahaya 400 ms selesai sebelum merekam acuan
     refReady: [-1, -1, -1, -1], // generasi acuan yang sudah tersedia per kamera
     refsGot: 0,
     lastActive: 0,
@@ -252,6 +254,7 @@ export function VisionDriver() {
       s.refKey = key;
       s.gen++;
       s.refNext = 0;
+      s.refHoldUntil = now + 480;
       s.refsGot = 0;
       s.results = [null, null, null, null];
     }
@@ -261,7 +264,7 @@ export function VisionDriver() {
     const heavyFrame = dtMs > Math.max(20, s.frameDt * 1.4);
     if (s.refNext >= 0) {
       const g = crowdGroupRef.current;
-      if (g && !heavyFrame) {
+      if (g && !heavyFrame && now >= s.refHoldUntil) {
         const c = s.refNext;
         const gen = s.gen;
         g.visible = false;
@@ -382,9 +385,16 @@ export function VisionDriver() {
       boarded: crowd.boarded,
       alighted: crowd.alighted,
       transferred: crowd.transferred,
+      transferring: crowd.agents.reduce((n, a) => n + (a.state === "transfer" ? 1 : 0), 0),
       usable,
       saturated,
     });
+
+    // Keyakinan & status jenuh kamera ikut ke dasbor (Isyarat Peron: "tidak pasti").
+    if (now - s.lastMeta > 1000) {
+      s.lastMeta = now;
+      useThemisStore.getState().setCameraMeta(lab.carId, confidence, usable && saturated);
+    }
 
     // 4) Mode kendali manual: angka kamera dipakai dasbor (bila yakin).
     //    Hanya bila angkanya berubah ≥0,5 poin: setiap override menghitung

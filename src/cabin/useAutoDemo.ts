@@ -3,6 +3,7 @@ import { useCabinLab } from "@/cabin/useCabinLab";
 import { crowdRef } from "@/cabin/shared";
 import { CAPACITY } from "@/cabin/layout";
 import { useThemisStore } from "@/store/useThemisStore";
+import { useJourney } from "@/store/useJourney";
 
 /**
  * Demo otomatis ±70 detik: menjalankan seluruh cerita AI di satu gerbong
@@ -71,9 +72,11 @@ function steps(): DemoStep[] {
     },
     {
       title: "8 · Saran dijalankan",
-      text: "Kondisi normal kembali. Petugas menerima saran: sebagian penumpang pindah lewat sambungan. Kamera mengukur gerbong ini makin lega.",
+      text: "Kondisi normal kembali. Kereta sedang berjalan di antara stasiun, jadi saran aktif. Sebagian penumpang pindah lewat sambungan; kamera mengukur gerbong ini makin lega.",
       dur: 15000,
       run: () => {
+        // Saran hanya boleh saat kereta berjalan (bukan zona diam).
+        useJourney.getState().jumpTo("RUNNING");
         lab().setLighting("day");
         lab().setActiveCam(0);
         window.setTimeout(() => {

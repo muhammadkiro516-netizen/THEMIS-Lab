@@ -11,7 +11,10 @@ import { SATURATION_FLOOR, calibrate } from "@/cabin/vision";
 import { useAutoDemo } from "@/cabin/useAutoDemo";
 import { useThemisStore } from "@/store/useThemisStore";
 import { classifyOccupancy } from "@/engine/density";
-import { DENSITY_COLOR, DENSITY_LABEL, UNSURE_COLOR, passengersToMove, percent } from "@/lib/format";
+import { DENSITY_COLOR, DENSITY_LABEL, UNSURE_COLOR, dec, passengersToMove, percent } from "@/lib/format";
+import { StatusGlyph } from "@/components/ui/StatusGlyph";
+import { levelFor } from "@/engine/platformCue";
+import { useAdviceGate } from "@/store/useJourney";
 import { BRAND, CONTROL } from "@/lib/theme";
 import { cn } from "@/lib/cn";
 
@@ -24,9 +27,9 @@ const LIGHT_ICON: Record<Lighting, typeof Sun> = {
 };
 
 const LAYERS: { id: FeedLayer; label: string }[] = [
-  { id: "scan", label: "AI scan" },
-  { id: "mask", label: "Segmentasi" },
-  { id: "raw", label: "Mentah" },
+  { id: "scan", label: "Scan" },
+  { id: "mask", label: "Lantai" },
+  { id: "raw", label: "Asli" },
 ];
 
 /**
@@ -101,9 +104,9 @@ export function CabinLab() {
 /* Bagian kecil                                                        */
 /* ------------------------------------------------------------------ */
 
-/** Label kecil uppercase (mono) — gaya papan informasi. */
+/** Judul bagian kecil — huruf kalimat, tanpa kapital berjarak lebar. */
 function Eyebrow({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cn("font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-white/60", className)}>{children}</div>;
+  return <div className={cn("text-[13px] font-semibold leading-tight text-white/70", className)}>{children}</div>;
 }
 
 /** Ikon "i": penjelasan panjang dipindah ke tooltip. */
@@ -119,7 +122,7 @@ function InfoTip({ text }: { text: string }) {
 }
 
 /** Angka beranimasi 300 ms saat berubah (menulis langsung ke DOM, tanpa render ulang). */
-function TweenNumber({ value, format }: { value: number; format: (v: number) => string }) {
+export function TweenNumber({ value, format, ms = 350 }: { value: number; format: (v: number) => string; ms?: number }) {
   const ref = useRef<HTMLSpanElement>(null);
   const shown = useRef(value);
   const fmt = useRef(format);
@@ -136,7 +139,7 @@ function TweenNumber({ value, format }: { value: number; format: (v: number) => 
     const t0 = performance.now();
     let raf = 0;
     const step = (now: number) => {
-      const p = Math.min(1, (now - t0) / 300);
+      const p = Math.min(1, (now - t0) / ms);
       const e = 1 - Math.pow(1 - p, 3); // ease-out
       shown.current = from + (to - from) * e;
       el.textContent = fmt.current(shown.current);
@@ -157,7 +160,7 @@ function Seg({ value, onChange, options }: { value: string; onChange: (v: string
           key={o.id}
           onClick={() => onChange(o.id)}
           className={cn(
-            "rounded-[7px] px-2.5 py-1 font-mono text-[10.5px] font-bold uppercase tracking-wide transition-colors duration-150",
+            "rounded-[7px] px-2.5 py-1 text-[12.5px] font-semibold transition-colors duration-150",
             value === o.id ? "bg-white text-cr-bg" : "text-white/65 hover:text-white",
           )}
         >
@@ -185,11 +188,11 @@ function LabHeader() {
         <ArrowLeft size={14} /> Dasbor
       </button>
       <div className="min-w-0 flex-1">
-        <h1 className="flex items-baseline gap-2 font-display text-[17px] font-extrabold uppercase leading-tight tracking-[0.04em]">
+        <h1 className="flex items-baseline gap-2 font-display text-[19px] font-bold leading-tight">
           Lab Kamera &amp; AI
-          <span className="num rounded-[6px] bg-white px-1.5 text-[15px] leading-snug text-cr-bg">G{String(carId).padStart(2, "0")}</span>
+          <span className="num rounded-[6px] bg-white px-1.5 text-[16px] leading-snug text-cr-bg">G{String(carId).padStart(2, "0")}</span>
         </h1>
-        <p className="truncate font-mono text-[11px] text-white/60">4 kamera fisheye · okupansi dari piksel</p>
+        <p className="truncate text-[12.5px] text-white/65">4 kamera fisheye · okupansi dihitung dari piksel</p>
       </div>
 
       <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Pilih gerbong">
@@ -203,15 +206,17 @@ function LabHeader() {
               key={c.carId}
               onClick={() => setCar(c.carId)}
               title={`Gerbong ${c.carId}: ${percent(c.occupancyRatio)} · ${DENSITY_LABEL[c.densityIndicator]}`}
+              aria-label={`Gerbong ${c.carId}, ${percent(c.occupancyRatio)}, ${DENSITY_LABEL[c.densityIndicator]}`}
               aria-pressed={active}
               className={cn(
-                "relative flex w-[50px] flex-col items-center overflow-visible rounded-[8px] px-1 pb-1 pt-1.5 transition-colors duration-150",
-                active ? "bg-cr-raise" : "bg-cr-panel hover:bg-cr-raise",
+                "relative flex w-[50px] flex-col items-center overflow-visible rounded-[8px] px-1 pb-1 pt-1.5 transition-[transform,background-color] duration-200 ease-out",
+                active ? "-translate-y-0.5 bg-cr-raise shadow-[0_6px_14px_-8px_rgba(255,106,19,0.8)]" : "bg-cr-panel hover:bg-cr-raise",
               )}
             >
-              {active && <span className="absolute inset-x-1.5 top-0 h-[3px] rounded-b-full bg-accent" />}
-              <span className={cn("font-mono text-[10px] font-bold", active ? "text-white" : "text-white/55")}>G{c.carId}</span>
-              <span className="tnum font-mono text-[12px] font-bold leading-tight" style={{ color: col }}>
+              <ChipFlash value={Math.round(c.occupancyRatio * 100)} color={col} />
+              {active && <span className="absolute inset-x-1.5 bottom-0 h-[3px] rounded-t-full bg-accent" />}
+              <span className={cn("font-mono text-[10.5px] font-semibold", active ? "text-white" : "text-white/60")}>G{c.carId}</span>
+              <span className="num text-[15px] leading-tight" style={{ color: col }}>
                 {percent(c.occupancyRatio)}
               </span>
               <span className="mt-0.5 h-[3px] w-full overflow-hidden rounded-full bg-white/10">
@@ -219,14 +224,14 @@ function LabHeader() {
               </span>
               {(isFrom || isTo) && (
                 <span
-                  className="absolute -top-2 rounded-[4px] px-1 font-mono text-[9.5px] font-bold uppercase leading-tight text-cr-bg"
+                  className="absolute -top-2 rounded-[4px] px-1 text-[10px] font-bold leading-tight text-cr-bg"
                   style={{ background: isFrom ? DENSITY_COLOR.RED : DENSITY_COLOR.GREEN }}
                 >
                   {isFrom ? "asal" : "tujuan"}
                 </span>
               )}
               {overrides[c.carId] != null && (
-                <span className="absolute -bottom-2 rounded-[4px] bg-white px-1 font-mono text-[9.5px] font-bold uppercase leading-tight text-cr-bg">
+                <span className="absolute -bottom-2 rounded-[4px] bg-white px-1 text-[10px] font-bold leading-tight text-cr-bg">
                   kamera
                 </span>
               )}
@@ -234,10 +239,31 @@ function LabHeader() {
           );
         })}
       </div>
-      <span className="rounded-[6px] border border-safety/70 px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-safety">
+      <span className="rounded-[6px] bg-safety/10 px-2 py-1 text-[12px] font-semibold text-safety">
         Digital twin · data simulasi
       </span>
     </header>
+  );
+}
+
+/** Kilat halus satu kali di chip saat nilainya berubah. */
+function ChipFlash({ value, color }: { value: number; color: string }) {
+  const prev = useRef(value);
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    if (prev.current !== value) {
+      prev.current = value;
+      setN((k) => k + 1);
+    }
+  }, [value]);
+  if (n === 0) return null;
+  return (
+    <span
+      key={n}
+      aria-hidden
+      className="animate-flash-once pointer-events-none absolute inset-0 rounded-[8px]"
+      style={{ background: color, opacity: 0 }}
+    />
   );
 }
 
@@ -254,14 +280,14 @@ function SceneOverlay({ demo }: { demo: ReturnType<typeof useAutoDemo> }) {
   return (
     <>
       <div className="pointer-events-none absolute left-3 top-3 z-[60] flex flex-col items-start gap-1.5">
-        <span className="rounded-[6px] bg-cr-bg/85 px-2 py-1 font-mono text-[10px] uppercase tracking-wider text-white/75">
-          Seret: putar · klik kubah: pilih CAM
+        <span className="rounded-[6px] bg-cr-bg/85 px-2 py-1 text-[12px] text-white/80">
+          Seret untuk memutar · klik kubah untuk memilih kamera
         </span>
         {showHeat && (
-          <div className="flex gap-2.5 rounded-[6px] bg-cr-bg/85 px-2 py-1 font-mono text-[10px] text-white/85">
-            <Legend c={DENSITY_COLOR.GREEN} label="lantai terlihat" />
-            <Legend c={DENSITY_COLOR.RED} label="tertutup" />
-            <Legend c={UNSURE_COLOR} label="tak terbaca" />
+          <div className="flex gap-2.5 rounded-[6px] bg-cr-bg/85 px-2 py-1 text-[12px] text-white/85">
+            <Legend c={DENSITY_COLOR.GREEN} label="Lantai terlihat" />
+            <Legend c={DENSITY_COLOR.RED} label="Tertutup" pattern="hatch" />
+            <Legend c={UNSURE_COLOR} label="Tak terbaca" pattern="dots" />
           </div>
         )}
       </div>
@@ -282,25 +308,28 @@ function SceneOverlay({ demo }: { demo: ReturnType<typeof useAutoDemo> }) {
           className="btn-cr inline-flex items-center gap-1.5 rounded-[10px] px-3 py-2 text-label font-semibold"
         >
           <span className={cn("h-2 w-2 rounded-full", showHeat ? "bg-low" : "bg-white/30")} />
-          Peta lantai {showHeat ? "ON" : "OFF"}
+          Peta lantai: {showHeat ? "nyala" : "mati"}
         </button>
       </div>
       {demo.current && <DemoCaption demo={demo} />}
       {inside != null && (
-        <div className="pointer-events-none absolute bottom-3 left-3 z-[60] flex items-stretch overflow-hidden rounded-[8px] bg-cr-bg/90 font-mono text-[11px]">
+        <div className="pointer-events-none absolute bottom-3 left-3 z-[60] flex items-stretch overflow-hidden rounded-[8px] bg-cr-bg/90 text-[12.5px]">
           <span className="flex items-baseline gap-1.5 px-2.5 py-1.5">
-            <span className="text-white/60">di kabin</span>
-            <b className="tnum text-[13px] text-white">{inside}</b>
+            <span className="text-white/65">Di kabin</span>
+            <b className="num text-[16px] text-white">
+              <TweenNumber value={inside} format={(v) => `${Math.round(v)}`} />
+            </b>
+            <span className="text-white/65">org</span>
           </span>
           <span className="flex items-baseline gap-1 border-l border-white/10 px-2.5 py-1.5 text-white/80">
-            naik <b className="tnum text-low">+{boarded}</b>
+            naik <b className="num text-[15px] text-low">+{boarded}</b>
           </span>
           <span className="flex items-baseline gap-1 border-l border-white/10 px-2.5 py-1.5 text-white/80">
-            turun <b className="tnum text-white">−{alighted}</b>
+            turun <b className="num text-[15px] text-white">−{alighted}</b>
           </span>
           {!!transferred && (
             <span className="flex items-baseline gap-1 border-l border-white/10 px-2.5 py-1.5 text-white/80">
-              pindah <b className="tnum text-accent">{transferred}</b>
+              pindah <b className="num text-[15px] text-accent">{transferred}</b>
             </span>
           )}
         </div>
@@ -309,10 +338,10 @@ function SceneOverlay({ demo }: { demo: ReturnType<typeof useAutoDemo> }) {
   );
 }
 
-function Legend({ c, label }: { c: string; label: string }) {
+function Legend({ c, label, pattern }: { c: string; label: string; pattern?: "hatch" | "dots" }) {
   return (
     <span className="flex items-center gap-1">
-      <span className="inline-block h-2 w-2 rounded-[2px]" style={{ background: c }} />
+      <span className={cn("inline-block h-2.5 w-2.5 rounded-[2px]", pattern)} style={{ backgroundColor: c }} />
       {label}
     </span>
   );
@@ -345,12 +374,12 @@ function DemoCaption({ demo }: { demo: ReturnType<typeof useAutoDemo> }) {
           <span className="w-1 shrink-0 bg-accent" />
           <div className="flex-1 px-4 py-3">
             <div className="flex items-center justify-between gap-3">
-              <span className="font-display text-[15px] font-extrabold text-white">{cur.title}</span>
-              <span className="tnum font-mono text-[10px] font-bold uppercase tracking-wider text-white/60">
+              <span className="font-display text-[16px] font-bold text-white">{cur.title}</span>
+              <span className="tnum font-mono text-[11px] text-white/60">
                 langkah {(demo.step ?? 0) + 1}/{demo.total}
               </span>
             </div>
-            <p className="mt-1 text-[13px] leading-snug text-white/85">{cur.text}</p>
+            <p className="mt-1 text-[14px] leading-snug text-white/90">{cur.text}</p>
           </div>
         </div>
         <div className="h-1 bg-white/10">
@@ -386,6 +415,8 @@ function Controls() {
 
   const canMove = r != null && r.fromCarId === carId;
   const k = r ? passengersToMove(r.fromOccupancy, r.toOccupancy) : 0;
+  const moving = useCabinLab((s) => s.stats?.transferring ?? 0);
+  const { allowed, holdText } = useAdviceGate();
 
   return (
     <div className="grid gap-3 rounded-[12px] bg-cr-panel p-3 xl:grid-cols-[1.1fr_1fr]">
@@ -394,16 +425,18 @@ function Controls() {
           <div>
             <Eyebrow>Penumpang di gerbong</Eyebrow>
             <div className="mt-0.5 flex items-baseline gap-2">
-              <span className="num text-[28px] leading-none">{count}</span>
-              <span className="tnum font-mono text-[11px] text-white/60">/ 200 · {percent(count / CAPACITY)}</span>
+              <span className="num text-[34px] leading-none">
+                <TweenNumber value={count} format={(v) => `${Math.round(v)}`} />
+              </span>
+              <span className="tnum text-[13px] text-white/65">org / 200 · {percent(count / CAPACITY)}</span>
             </div>
           </div>
           {mode === "manual" ? (
-            <button onClick={() => setMode("follow")} className="text-label font-semibold text-accent hover:underline">
+            <button onClick={() => setMode("follow")} className="text-[13px] font-semibold text-accent hover:underline">
               Ikuti skenario dasbor
             </button>
           ) : (
-            <span className="font-mono text-[10px] uppercase tracking-wider text-white/55">ikut skenario dasbor</span>
+            <span className="text-[12.5px] text-white/60">Mengikuti skenario dasbor</span>
           )}
         </div>
         <div className="mt-2 flex items-center gap-1.5">
@@ -426,12 +459,12 @@ function Controls() {
             <RotateCcw size={13} />
           </StepBtn>
         </div>
-        <p className="mt-1.5 text-[11px] leading-snug text-white/60">
+        <p className="mt-1.5 text-[12.5px] leading-snug text-white/65">
           {mode === "manual"
             ? usable
               ? "Angka kamera dikirim ke dasbor tiap detik."
               : "Keyakinan < 0,5: tidak dikirim ke dasbor."
-            : "Geser untuk menaikkan / menurunkan penumpang."}
+            : "Geser untuk menambah atau mengurangi penumpang."}
         </p>
       </div>
 
@@ -448,7 +481,7 @@ function Controls() {
                 title={LIGHTING_META[l].hint}
                 aria-pressed={active}
                 className={cn(
-                  "flex flex-col items-center gap-0.5 rounded-[8px] px-1 py-1.5 text-center text-[10.5px] font-semibold leading-tight transition-colors duration-150",
+                  "flex flex-col items-center gap-0.5 rounded-[8px] px-1 py-1.5 text-center text-[12px] font-semibold leading-tight transition-[transform,background-color,color] duration-150 ease-out active:translate-y-px",
                   active ? "bg-white text-cr-bg" : "bg-cr-raise text-white/80 hover:text-white",
                 )}
               >
@@ -460,18 +493,27 @@ function Controls() {
         </div>
         <div className="mt-2 flex items-center gap-2.5">
           <button
-            disabled={!canMove}
+            disabled={!canMove || !allowed}
+            title={!allowed ? holdText : undefined}
             onClick={() => r && requestTransfer(k, r.toCarId > carId ? 1 : -1, r.toCarId)}
             className="btn-signal inline-flex shrink-0 items-center gap-1.5 rounded-[10px] px-3 py-2 text-label"
           >
             Jalankan saran <ArrowRight size={13} />
           </button>
-          <span className="font-mono text-[11px] leading-snug text-white/70">
-            {canMove && r
-              ? `±${k} org → G${r.toCarId} lewat sambungan`
-              : r
-                ? `Saran: G${r.fromCarId} → G${r.toCarId} (buka G${r.fromCarId})`
-                : "Kereta seimbang"}
+          <span className="text-[12.5px] leading-snug text-white/75">
+            {moving > 0 ? (
+              <span className="font-semibold text-accent">
+                ±<TweenNumber value={moving} format={(v) => `${Math.round(v)}`} /> org berpindah
+              </span>
+            ) : !allowed ? (
+              holdText
+            ) : canMove && r ? (
+              `±${k} org → G${r.toCarId} lewat sambungan`
+            ) : r ? (
+              `Saran: G${r.fromCarId} → G${r.toCarId} (buka G${r.fromCarId})`
+            ) : (
+              "Kereta seimbang"
+            )}
           </span>
         </div>
       </div>
@@ -500,7 +542,7 @@ function FloorCard() {
     <div className="rounded-[12px] bg-cr-panel p-3">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-1.5">
-          <Eyebrow className="text-white/80">Denah lantai · gabungan 4 kamera</Eyebrow>
+          <Eyebrow className="text-white/85">Denah lantai · gabungan 4 kamera</Eyebrow>
           <InfoTip text="Bingkai fisheye diluruskan ke bidang lantai lewat model lensa, lalu disambung per zona kamera." />
         </div>
         <Seg
@@ -515,6 +557,14 @@ function FloorCard() {
       <div className="rounded-[8px] bg-black p-1.5">
         <FloorMap view={view} />
       </div>
+      {view === "occ" && (
+        <div className="mt-1.5 flex flex-wrap gap-3 text-[12px] text-white/75">
+          <Legend c={DENSITY_COLOR.GREEN} label="Lantai terlihat" />
+          <Legend c={DENSITY_COLOR.RED} label="Tertutup (arsir)" pattern="hatch" />
+          <Legend c={UNSURE_COLOR} label="Tak terbaca (titik)" pattern="dots" />
+          <span className="ml-auto text-white/55">Arahkan kursor ke denah untuk detail</span>
+        </div>
+      )}
     </div>
   );
 }
@@ -529,6 +579,7 @@ function FeedCard() {
   const perCam = useCabinLab((s) => s.stats?.perCam);
   const carId = useCabinLab((s) => s.carId);
   const cam = perCam?.[activeCam];
+  const lighting = useCabinLab((s) => s.lighting);
   const clockRef = useRef<HTMLSpanElement>(null);
   useEffect(() => {
     const tick = () => {
@@ -562,10 +613,10 @@ function FeedCard() {
     <div className="rounded-[14px] bg-black p-2">
       {/* Monitor utama */}
       <div className="mb-2 flex items-center justify-between gap-2 px-1">
-        <div className="flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-wider">
+        <div className="flex items-center gap-2 text-[13px] font-semibold">
           <span className="h-2 w-2 animate-pulse rounded-full bg-high" />
           <span>
-            Live · <span className="text-accent">CAM {activeCam + 1}</span> · G{String(carId).padStart(2, "0")}
+            <span className="font-bold tracking-wide">LIVE</span> · <span className="font-mono font-semibold text-accent">CAM {activeCam + 1}</span> · G{String(carId).padStart(2, "0")}
           </span>
         </div>
         <Seg value={layer} onChange={(v) => setLayer(v as FeedLayer)} options={LAYERS} />
@@ -584,21 +635,24 @@ function FeedCard() {
             <FisheyeFeed cam={activeCam} />
           </motion.div>
         </AnimatePresence>
-        <span ref={clockRef} className="tnum absolute right-2.5 top-2.5 rounded-[5px] bg-black/70 px-1.5 py-0.5 font-mono text-[10px] text-white/85" />
+        {lighting === "blackout" && (
+          <span key="off" aria-hidden className="animate-monitor-off pointer-events-none absolute inset-0 bg-black" style={{ opacity: 0 }} />
+        )}
+        <span ref={clockRef} className="tnum absolute right-2.5 top-2.5 rounded-[5px] bg-black/70 px-1.5 py-0.5 font-mono text-[11px] text-white/85" />
         {cam && (
-          <div className="absolute bottom-2.5 left-2.5 right-2.5 flex items-end justify-between gap-2 font-mono text-[10px]">
+          <div className="absolute bottom-2.5 left-2.5 right-2.5 flex items-end justify-between gap-2 text-[11.5px]">
             <span className="whitespace-nowrap rounded-[6px] bg-black/75 px-2 py-1 leading-tight">
-              Lantai tertutup <b className="tnum text-[12px] text-white">{percent(cam.coverage)}</b>
+              Lantai tertutup <b className="num text-[15px] text-white">{percent(cam.coverage)}</b>
               <br />
-              <span className="text-white/70">
-                terbaca {percent(cam.readable)} · cahaya {cam.meanLuma.toFixed(2)}
+              <span className="font-mono text-[10.5px] text-white/70">
+                terbaca {percent(cam.readable)} · cahaya {dec(cam.meanLuma)}
               </span>
             </span>
             <span
-              className="tnum whitespace-nowrap rounded-[6px] px-2 py-1 font-bold"
+              className="tnum whitespace-nowrap rounded-[6px] px-2 py-1 font-mono font-semibold"
               style={cam.confidence < 0.5 ? { background: UNSURE_COLOR, color: CONTROL.bg } : { background: "rgba(0,0,0,0.75)" }}
             >
-              keyakinan {cam.confidence.toFixed(2)}
+              keyakinan {dec(cam.confidence)}
             </span>
           </div>
         )}
@@ -613,18 +667,19 @@ function FeedCard() {
               key={i}
               onClick={() => setActiveCam(i)}
               aria-pressed={active}
+              aria-label={`Kamera ${i + 1}`}
               className={cn(
-                "relative overflow-hidden rounded-[8px] bg-cr-panel text-left transition-transform duration-150 active:translate-y-px",
-                active ? "ring-2 ring-accent" : "opacity-80 hover:opacity-100",
+                "relative overflow-hidden rounded-[8px] bg-cr-panel text-left transition-[transform,opacity] duration-200 ease-out active:translate-y-px",
+                active ? "ring-active-pulse -translate-y-0.5" : "opacity-80 hover:opacity-100",
               )}
             >
               <FisheyeFeed cam={i} size={110} hud={false} />
               {blink[i] > 0 && (
                 <span key={blink[i]} aria-hidden className="animate-blink-once pointer-events-none absolute inset-0 rounded-[8px] bg-high/25 ring-2 ring-inset ring-high" style={{ opacity: 0 }} />
               )}
-              <div className="flex items-center justify-between px-1.5 py-1 font-mono text-[10px] font-bold">
-                <span className={active ? "text-accent" : "text-white/70"}>CAM {i + 1}</span>
-                <span className="tnum" style={{ color: unsure ? UNSURE_COLOR : "#fff" }}>
+              <div className="flex items-center justify-between px-1.5 py-1 text-[11px] font-semibold">
+                <span className={cn("font-mono", active ? "text-accent" : "text-white/70")}>CAM {i + 1}</span>
+                <span className="num text-[13px]" style={{ color: unsure ? UNSURE_COLOR : "#fff" }}>
                   {c ? (unsure ? "?" : percent(c.coverage)) : "…"}
                 </span>
               </div>
@@ -648,7 +703,7 @@ function ResultCard() {
   const stats = useCabinLab((s) => s.stats);
   const history = useCabinLab((s) => s.history);
   if (!stats) {
-    return <div className="rounded-[12px] bg-cr-panel p-4 font-mono text-[11px] text-white/65">Merekam acuan lantai kosong…</div>;
+    return <div className="rounded-[12px] bg-cr-panel p-4 text-[13px] text-white/70">Merekam acuan lantai kosong…</div>;
   }
   const cls = classifyOccupancy(stats.measured);
   const col = stats.usable ? DENSITY_COLOR[cls] : UNSURE_COLOR;
@@ -661,20 +716,18 @@ function ResultCard() {
       <div className="flex items-start justify-between gap-3">
         <div>
           <div className="flex items-center gap-1.5">
-            <Eyebrow className="text-white/80">Okupansi terukur kamera</Eyebrow>
+            <Eyebrow className="text-white/85">Okupansi terukur kamera</Eyebrow>
             <InfoTip text="Dihitung dari piksel bingkai kamera. Kebenaran simulasi = jumlah penumpang 3D ÷ 200, hanya untuk mengukur selisih." />
           </div>
           <div className="mt-1 flex items-center gap-2">
-            <span className="num text-[44px] leading-[0.95]" style={{ color: col }}>
+            <span className="num text-[52px] leading-[0.95]" style={{ color: col }}>
               {!stats.usable ? "—" : sat ? `≥${percent(SATURATION_FLOOR)}` : <TweenNumber value={stats.measured} format={(v) => percent(v)} />}
             </span>
-            <div className="flex flex-col items-start gap-1">
-              <span className="rounded-[5px] px-1.5 py-0.5 text-label font-extrabold uppercase leading-tight text-cr-bg" style={{ background: col }}>
-                {stats.usable ? DENSITY_LABEL[cls] : "Tidak pasti"}
-              </span>
+            <div className="flex flex-col items-start gap-1.5">
+              <StatusGlyph level={stats.usable ? levelFor(stats.measured) : null} tone="dark" size="sm" upper />
               {sat && (
                 <span
-                  className="rounded-[5px] bg-white/10 px-1.5 py-0.5 font-mono text-[10px] font-bold text-white/85"
+                  className="rounded-[5px] bg-white/10 px-1.5 py-0.5 text-[11.5px] font-semibold text-white/85"
                   title="Lantai hampir habis tertutup: kelas Padat pasti, angka persis tidak"
                 >
                   kamera jenuh
@@ -682,10 +735,11 @@ function ResultCard() {
               )}
             </div>
           </div>
+          <p className="mt-1 text-[11.5px] leading-snug text-white/55">Dihitung dari piksel kamera, bukan dari jumlah penumpang simulasi.</p>
         </div>
-        <dl className="grid grid-cols-[auto_auto] gap-x-2 text-right font-mono text-[11px] leading-relaxed">
+        <dl className="grid shrink-0 grid-cols-[auto_auto] gap-x-2 text-right font-mono text-[11.5px] leading-relaxed">
           <dt className="text-white/60">simulasi</dt>
-          <dd className="tnum font-bold text-white">{percent(stats.truth)}</dd>
+          <dd className="tnum font-semibold text-white">{percent(stats.truth)}</dd>
           {!stats.usable ? (
             <>
               <dt className="text-white/60">selisih</dt>
@@ -699,13 +753,13 @@ function ResultCard() {
           ) : (
             <>
               <dt className="text-white/60">selisih</dt>
-              <dd className={cn("tnum font-bold", err <= 10 ? "text-low" : "text-mid")}>
-                {err.toFixed(1)} <span className="font-normal text-white/50">/ ≤10</span>
+              <dd className={cn("tnum font-semibold", err <= 10 ? "text-low" : "text-mid")}>
+                {dec(err, 1)} <span className="font-normal text-white/50">poin</span>
               </dd>
             </>
           )}
           <dt className="text-white/60">keyakinan</dt>
-          <dd className="tnum font-bold text-white">{stats.confidence.toFixed(2)}</dd>
+          <dd className="tnum font-semibold text-white">{dec(stats.confidence)}</dd>
         </dl>
       </div>
 
@@ -713,7 +767,7 @@ function ResultCard() {
 
       <div
         className={cn(
-          "mt-2 flex items-center gap-2 rounded-[8px] px-2.5 py-1.5 text-[12px] font-semibold leading-snug",
+          "mt-2 flex items-center gap-2 rounded-[8px] px-2.5 py-1.5 text-[13px] font-semibold leading-snug",
           stats.usable ? "bg-low/10 text-low" : "bg-unsure/15 text-white/90",
         )}
       >
@@ -759,14 +813,14 @@ const Spark = memo(function Spark({ history }: { history: { measured: number; tr
         <path d={line("truth")} fill="none" stroke={CONTROL.idle} strokeWidth={1.6} strokeDasharray="5 4" />
         <path d={line("measured")} fill="none" stroke={BRAND.accent} strokeWidth={2.4} />
       </svg>
-      <div className="flex gap-3 font-mono text-[10px] text-white/60">
+      <div className="flex gap-3 text-[11.5px] text-white/60">
         <span className="flex items-center gap-1">
           <span className="h-0.5 w-3 bg-accent" /> kamera
         </span>
         <span className="flex items-center gap-1">
           <span className="h-0.5 w-3" style={{ background: CONTROL.idle }} /> simulasi
         </span>
-        <span className="ml-auto">60 dtk · garis 40% / 70%</span>
+        <span className="ml-auto">60 dtk · batas 40% dan 70%</span>
       </div>
     </div>
   );
@@ -781,7 +835,7 @@ function PipelineCard() {
       n: "01",
       title: "Tangkap bingkai fisheye",
       detail: "Kamera plafon 180°, 224×224 px, dirender dari kabin 3D",
-      value: stats ? `${stats.captureMs.toFixed(1)} ms` : "…",
+      value: stats ? `${dec(stats.captureMs, 1)} ms` : "…",
     },
     {
       n: "02",
@@ -793,7 +847,7 @@ function PipelineCard() {
       n: "03",
       title: "Segmentasi lantai",
       detail: "Banding dengan acuan gerbong kosong, buang derau, tandai piksel jenuh/gelap. Berjalan di Web Worker.",
-      value: stats ? `${stats.processMs.toFixed(1)} ms` : "…",
+      value: stats ? `${dec(stats.processMs, 1)} ms` : "…",
     },
     {
       n: "04",
@@ -811,19 +865,19 @@ function PipelineCard() {
   return (
     <div className="rounded-[12px] bg-cr-panel p-3">
       <div className="mb-1.5 flex items-center justify-between">
-        <Eyebrow className="text-white/80">Pipeline visi · di browser</Eyebrow>
-        {stats && <span className="tnum font-mono text-[10px] text-white/60">{stats.fps.toFixed(0)} fps kamera aktif</span>}
+        <Eyebrow className="text-white/85">Pipeline visi · di browser</Eyebrow>
+        {stats && <span className="tnum font-mono text-[11px] text-white/60">{stats.fps.toFixed(0)} fps kamera aktif</span>}
       </div>
       <ol>
         {steps.map((s) => (
           <li key={s.n} title={s.detail} className="flex items-center gap-2.5 border-t border-white/[0.06] py-1 first:border-t-0">
-            <span className="font-mono text-[10px] font-bold text-white/45">{s.n}</span>
-            <span className="min-w-0 flex-1 truncate text-[12px] font-semibold text-white/90">{s.title}</span>
-            <span className="tnum shrink-0 font-mono text-[11px] font-bold text-white">{s.value}</span>
+            <span className="font-mono text-[11px] text-white/45">{s.n}</span>
+            <span className="min-w-0 flex-1 truncate text-[13px] font-semibold text-white/90">{s.title}</span>
+            <span className="tnum shrink-0 font-mono text-[11.5px] font-medium text-white">{s.value}</span>
           </li>
         ))}
       </ol>
-      <p className="mt-1.5 font-mono text-[10.5px] leading-snug text-white/60">
+      <p className="mt-1.5 text-[12px] leading-snug text-white/60">
         Tanpa wajah: hanya angka per gerbong. Langkah 03 di produksi: <span className="text-white/85">YOLOv8-seg (masih dilatih)</span>.
       </p>
     </div>

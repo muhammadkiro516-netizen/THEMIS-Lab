@@ -22,10 +22,10 @@ export function OccupancyChart() {
               <stop offset="100%" stopColor={BRAND.primary} stopOpacity={0.02} />
             </linearGradient>
           </defs>
-          <XAxis dataKey="t" tick={{ fill: tint(BRAND.ink, 0.44), fontSize: 12, fontFamily: "JetBrains Mono" }} axisLine={false} tickLine={false} minTickGap={24} />
+          <XAxis dataKey="t" tick={{ fill: tint(BRAND.ink, 0.44), fontSize: 12, fontFamily: "IBM Plex Mono" }} axisLine={false} tickLine={false} minTickGap={24} />
           <YAxis
             domain={[0, 100]}
-            tick={{ fill: tint(BRAND.ink, 0.44), fontSize: 12, fontFamily: "JetBrains Mono" }}
+            tick={{ fill: tint(BRAND.ink, 0.44), fontSize: 12, fontFamily: "IBM Plex Mono" }}
             axisLine={false}
             tickLine={false}
             width={34}

@@ -168,6 +168,8 @@ export interface Station {
   name: string;
   code: string;
   distanceKm: number;
+  /** Posisi gerbong yang sejajar tangga/akses peron (1..10). */
+  stairsAt?: number[];
 }
 
 export interface HistoryRecord {

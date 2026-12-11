@@ -15,7 +15,7 @@ export function Panel({ title, icon, action, children, className, bodyClassName 
     <section className={cn("card rounded-xl", className)}>
       {(title || action) && (
         <header className="flex items-center justify-between gap-2 px-4 pb-1 pt-3">
-          <div className="flex items-center gap-2 font-display text-[13px] font-bold uppercase tracking-[0.06em] text-ink">
+          <div className="flex items-center gap-2 font-display text-[15px] font-bold text-ink">
             {icon && <span className="text-primary">{icon}</span>}
             <span>{title}</span>
           </div>

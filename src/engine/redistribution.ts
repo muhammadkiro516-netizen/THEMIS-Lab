@@ -50,26 +50,34 @@ export function analyze(
   return globalAnalysis(allCarData);
 }
 
-/** Gerbong tujuan terdekat yang cukup lebih lengang (utamakan yang <70%). */
+/**
+ * Skor gerbong tujuan — SATU rumus untuk pilihan terbaik dan alternatif,
+ * sehingga peringkat selalu urut menurun:
+ *   skor = 0,5 (masih nyaman, <70%) + 0,35 × ruang kosong − 0,06 × jarak gerbong
+ * Gerbong dekat yang nyaman hampir selalu menang (orang tidak perlu berjalan
+ * jauh); gerbong yang jauh lebih kosong bisa menang bila selisihnya besar.
+ */
+export function targetScore(source: { carId: number }, target: { carId: number; occupancyRatio: number }): number {
+  const comfortable = target.occupancyRatio < TARGET_MAX_OCCUPANCY ? 0.5 : 0;
+  const free = 1 - Math.min(1, target.occupancyRatio);
+  const dist = Math.abs(target.carId - source.carId);
+  return round4(comfortable + 0.35 * free - 0.06 * dist);
+}
+
+/** Calon tujuan (cukup lebih lengang), diurutkan dari skor tertinggi. */
+export function rankTargets<T extends CarLike>(cars: T[], source: CarLike): { car: T; score: number }[] {
+  return cars
+    .filter(
+      (c) =>
+        c.carId !== source.carId &&
+        source.occupancyRatio - c.occupancyRatio >= REDISTRIBUTION_MIN_DIFF,
+    )
+    .map((car) => ({ car, score: targetScore(source, car) }))
+    .sort((a, b) => b.score - a.score || a.car.occupancyRatio - b.car.occupancyRatio);
+}
+
 function pickNearestTarget(cars: CarLike[], source: CarLike): CarLike | null {
-  const emptier = cars.filter(
-    (c) =>
-      c.carId !== source.carId &&
-      source.occupancyRatio - c.occupancyRatio >= REDISTRIBUTION_MIN_DIFF,
-  );
-  if (emptier.length === 0) return null;
-
-  // Tier 1: masih di bawah 70%. Tier 2: padat banget → pakai yang relatif sepi.
-  const comfortable = emptier.filter((c) => c.occupancyRatio < TARGET_MAX_OCCUPANCY);
-  const pool = comfortable.length > 0 ? comfortable : emptier;
-
-  pool.sort((a, b) => {
-    const da = Math.abs(a.carId - source.carId);
-    const db = Math.abs(b.carId - source.carId);
-    if (da !== db) return da - db; // terdekat lebih dulu
-    return a.occupancyRatio - b.occupancyRatio; // lalu paling sepi
-  });
-  return pool[0];
+  return rankTargets(cars, source)[0]?.car ?? null;
 }
 
 function buildRecommendation(from: CarLike, to: CarLike): RedistributionResult {
@@ -81,10 +89,10 @@ function buildRecommendation(from: CarLike, to: CarLike): RedistributionResult {
     fromOccupancy: round4(from.occupancyRatio),
     toOccupancy: round4(to.occupancyRatio),
     occupancyDiff: round4(diff),
-    confidence: round4(Math.min(0.95, diff)),
+    confidence: targetScore(from, to),
     reason: `Gerbong ${from.carId} (${pct(from.occupancyRatio)}) -> gerbong ${to.carId} (${pct(
       to.occupancyRatio,
-    )}, terdekat & <70%)`,
+    )}, skor tertinggi)`,
   };
 }
 
@@ -107,7 +115,7 @@ function globalAnalysis(cars: CarLike[]): RedistributionResult | null {
     fromOccupancy: round4(most.occupancyRatio),
     toOccupancy: round4(target.occupancyRatio),
     occupancyDiff: round4(diff),
-    confidence: round4(Math.min(0.95, diff)),
+    confidence: targetScore(most, target),
     reason: `Ketimpangan terdeteksi: gerbong ${most.carId} (${pct(
       most.occupancyRatio,
     )}) -> gerbong terdekat ${target.carId} (${pct(target.occupancyRatio)}, <70%)`,

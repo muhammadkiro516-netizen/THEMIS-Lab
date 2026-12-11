@@ -83,12 +83,33 @@ export function CabinCanvas() {
 function CabinLights() {
   const lighting = useCabinLab((s) => s.lighting);
   const p = LIGHT_PRESET[lightKey(lighting)];
+  const amb = useRef<THREE.AmbientLight>(null);
+  const hemi = useRef<THREE.HemisphereLight>(null);
+  const d1 = useRef<THREE.DirectionalLight>(null);
+  const d2 = useRef<THREE.DirectionalLight>(null);
+  const warm = useMemo(() => new THREE.Color(), []);
+  // Transisi cahaya 400 ms (bukan berganti tiba-tiba). Pipeline visi menunggu
+  // transisi selesai sebelum merekam acuan lantai kosong (VisionDriver).
+  useFrame((_, dt) => {
+    const k = Math.min(1, dt / 0.13); // ±95% dalam 400 ms
+    warm.set(p.warm);
+    if (amb.current) {
+      amb.current.intensity += (p.amb - amb.current.intensity) * k;
+      amb.current.color.lerp(warm, k);
+    }
+    if (hemi.current) hemi.current.intensity += (p.hemi - hemi.current.intensity) * k;
+    if (d1.current) {
+      d1.current.intensity += (p.dir - d1.current.intensity) * k;
+      d1.current.color.lerp(warm, k);
+    }
+    if (d2.current) d2.current.intensity += (p.dir * 0.35 - d2.current.intensity) * k;
+  });
   return (
     <>
-      <ambientLight intensity={p.amb} color={p.warm} />
-      <hemisphereLight args={["#ffffff", "#7b7f8c", p.hemi]} />
-      <directionalLight position={[4, 10, 6]} intensity={p.dir} color={p.warm} />
-      <directionalLight position={[-6, 6, -8]} intensity={p.dir * 0.35} color="#dfe6ff" />
+      <ambientLight ref={amb} intensity={p.amb} color={p.warm} />
+      <hemisphereLight ref={hemi} args={["#ffffff", "#7b7f8c", p.hemi]} />
+      <directionalLight ref={d1} position={[4, 10, 6]} intensity={p.dir} color={p.warm} />
+      <directionalLight ref={d2} position={[-6, 6, -8]} intensity={p.dir * 0.35} color="#dfe6ff" />
     </>
   );
 }
@@ -117,10 +138,13 @@ function CabinShell() {
     return { floor, wall, endWall, win, door, seat, seatPri, seatBase, steel, strap, rack, lamp };
   }, []);
 
-  useEffect(() => {
-    mats.win.color.setScalar(p.window);
-    mats.lamp.color.setScalar(Math.min(1, p.strip));
-  }, [mats, p.window, p.strip]);
+  useFrame((_, dt) => {
+    const k = Math.min(1, dt / 0.13);
+    const w = mats.win.color.r + (p.window - mats.win.color.r) * k;
+    mats.win.color.setScalar(w);
+    const l = mats.lamp.color.r + (Math.min(1, p.strip) - mats.lamp.color.r) * k;
+    mats.lamp.color.setScalar(l);
+  });
 
   // Gantungan tangan (instanced) sepanjang rel di atas bangku.
   const straps = useMemo(() => {
@@ -589,8 +613,39 @@ function CameraRigs() {
   );
 
   const proj = useMemo(() => new THREE.Vector3(), []);
+  // Denyut lembut di kubah kamera aktif (halo oranye).
+  const halos = useRef<(THREE.Mesh | null)[]>([null, null, null, null]);
+  const haloMat = useMemo(
+    () =>
+      CAMERAS.map(
+        () =>
+          new THREE.MeshBasicMaterial({
+            color: BRAND.accent,
+            transparent: true,
+            opacity: 0,
+            depthWrite: false,
+            blending: THREE.AdditiveBlending,
+            toneMapped: false,
+          }),
+      ),
+    [],
+  );
+  const reduced = useMemo(
+    () => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches,
+    [],
+  );
   useFrame((state) => {
     const t = state.clock.elapsedTime;
+    halos.current.forEach((h, i) => {
+      if (!h) return;
+      const on = i === activeCam;
+      const pulse = reduced ? 0.5 : 0.5 + 0.5 * Math.sin(t * 3.2);
+      const m = haloMat[i];
+      m.opacity += ((on ? 0.35 + 0.45 * pulse : 0) - m.opacity) * 0.15;
+      const sc = on ? 1 + 0.35 * pulse : 1;
+      h.scale.setScalar(sc);
+      h.visible = m.opacity > 0.01;
+    });
     // Label CAM: proyeksikan titik di atas kubah ke layar.
     const { width, height } = state.size;
     CAMERAS.forEach((cam, i) => {
@@ -635,6 +690,18 @@ function CameraRigs() {
             <mesh position={[0, -0.04, 0]} layers={HELPER_LAYER}>
               <sphereGeometry args={[0.075, 16, 10, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2]} />
               <meshStandardMaterial color="#0b0f1c" metalness={0.6} roughness={0.15} />
+            </mesh>
+            <mesh
+              ref={(m) => {
+                halos.current[i] = m;
+              }}
+              rotation={[-Math.PI / 2, 0, 0]}
+              position={[0, -0.05, 0]}
+              layers={HELPER_LAYER}
+              material={haloMat[i]}
+              renderOrder={7}
+            >
+              <ringGeometry args={[0.14, 0.24, 32]} />
             </mesh>
             <mesh
               layers={HELPER_LAYER}

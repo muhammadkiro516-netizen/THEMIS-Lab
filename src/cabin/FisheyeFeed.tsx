@@ -173,7 +173,7 @@ export const FisheyeFeed = memo(function FisheyeFeed({ cam, size = 440, hud = tr
       ctx.strokeStyle = "rgba(255,255,255,0.5)";
       ctx.stroke();
       ctx.fillStyle = "rgba(255,255,255,0.55)";
-      ctx.font = `600 ${Math.round(W / 42)}px 'JetBrains Mono', monospace`;
+      ctx.font = `600 ${Math.round(W / 42)}px 'IBM Plex Mono', monospace`;
       ctx.fillText("30°", c + (30 / 90) * c * 0.72, c - (30 / 90) * c * 0.72);
       ctx.fillText("60°", c + (60 / 90) * c * 0.72, c - (60 / 90) * c * 0.72);
     };

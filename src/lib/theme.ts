@@ -53,3 +53,17 @@ export const SCENE = {
   hemiGround: tint(BRAND.primary, 0.22),
   fill: tint(BRAND.primary, 0.25),
 } as const;
+
+/**
+ * Token Isyarat Peron (layar peron, papan per gerbong, bar LED pintu).
+ * Dasbor dan Lab tetap memakai palet status `DENSITY_COLOR`.
+ */
+export const CUE = {
+  lega: "#2BB3A3",
+  sedang: "#F2B33D",
+  padat: "#E5484D",
+  off: "#2A3142",
+  pidBg: "#0D1220",
+  pidTile: "#151B2C",
+  uncertain: "#8A93A8",
+} as const;

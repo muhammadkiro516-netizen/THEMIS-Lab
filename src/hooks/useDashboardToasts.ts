@@ -3,6 +3,9 @@ import { sileo } from "sileo";
 import { useThemisStore } from "@/store/useThemisStore";
 import { SCENARIOS } from "@/engine/scenarios";
 import { countByDensity } from "@/engine/simulation";
+import { useJourney } from "@/store/useJourney";
+import { adviceAllowed } from "@/engine/journey";
+import { isShotMode } from "@/lib/shot";
 
 const THROTTLE_MS = 8000;
 
@@ -18,8 +21,11 @@ export function useDashboardToasts() {
     let last = 0;
     const canFire = () => Date.now() - last > THROTTLE_MS;
 
+    if (isShotMode()) return;
     return useThemisStore.subscribe((s, prev) => {
       if (s.tourStep != null) return;
+      // Zona diam: tidak ada toast saran (antrean dibuang, bukan ditunda).
+      const quiet = !adviceAllowed(useJourney.getState().j);
 
       if (s.scenario !== prev.scenario) {
         const def = SCENARIOS[s.scenario];
@@ -30,7 +36,7 @@ export function useDashboardToasts() {
 
       const r = s.redistribution;
       const pr = prev.redistribution;
-      if (r && (r.fromCarId !== pr?.fromCarId || r.toCarId !== pr?.toCarId) && canFire()) {
+      if (!quiet && r && (r.fromCarId !== pr?.fromCarId || r.toCarId !== pr?.toCarId) && canFire()) {
         last = Date.now();
         sileo.action({
           title: "Saran baru",

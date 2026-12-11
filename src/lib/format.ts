@@ -84,3 +84,19 @@ export function carCode(carId: number): string {
 export function passengersToMove(fromOcc: number, toOcc: number): number {
   return Math.max(1, Math.round(((fromOcc - toOcc) / 2) * CAPACITY_PER_CAR));
 }
+
+/** Angka desimal gaya Indonesia: 0.97 → "0,97". */
+export function dec(value: number, digits = 2): string {
+  return value.toFixed(digits).replace(".", ",");
+}
+
+/** Persen gaya Indonesia dengan koma desimal: 0.627 → "62,7%". */
+export function pctId(value: number, digits = 0): string {
+  return `${dec(value * 100, digits)}%`;
+}
+
+/** "1:05" — hitung mundur menit:detik. */
+export function mmss(sec: number): string {
+  const s = Math.max(0, Math.ceil(sec));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+}

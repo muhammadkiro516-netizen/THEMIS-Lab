@@ -4,6 +4,8 @@ import { AnimatePresence, motion } from "motion/react";
 import { useThemisStore } from "@/store/useThemisStore";
 import { DENSITY_TEXT, passengersToMove, percent } from "@/lib/format";
 import { cn } from "@/lib/cn";
+import { useAdviceGate } from "@/store/useJourney";
+import { HoldCard } from "@/components/panels/HoldCard";
 
 /**
  * Satu kalimat yang menjawab "apa yang harus dilakukan sekarang?" —
@@ -15,7 +17,24 @@ export function InsightBar({ className }: { className?: string }) {
   const focusCamera = useThemisStore((s) => s.focusCamera);
   const setPanelTab = useThemisStore((s) => s.setPanelTab);
   const openLab = useCabinLab((s) => s.openLab);
-  const key = r ? `${r.fromCarId}-${r.toCarId}` : "ok";
+  const gate = useAdviceGate();
+  const key = !gate.allowed ? "hold" : r ? `${r.fromCarId}-${r.toCarId}` : "ok";
+
+  if (!gate.allowed) {
+    return (
+      <div className={cn("card flex flex-col gap-2 rounded-xl px-2 py-2 sm:flex-row sm:items-center", className)} data-tour="insight">
+        <HoldCard className="flex-1 bg-transparent py-1.5" />
+        {r && (
+          <button
+            onClick={() => openLab(r.fromCarId)}
+            className="btn-signal mr-2 inline-flex shrink-0 items-center gap-1.5 self-start rounded-[10px] px-3.5 py-2 text-label sm:self-center"
+          >
+            <ScanLine size={14} /> Lihat di kamera
+          </button>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div
@@ -32,7 +51,7 @@ export function InsightBar({ className }: { className?: string }) {
           initial={{ opacity: 0, y: 4 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -4 }}
-          transition={{ duration: 0.2 }}
+          transition={{ duration: 0.2, ease: "easeOut" }}
           className="flex min-w-0 items-start gap-3"
         >
           {r ? (

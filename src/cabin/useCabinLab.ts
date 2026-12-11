@@ -33,6 +33,8 @@ export interface LabStats {
   boarded: number;
   alighted: number;
   transferred: number;
+  /** Penumpang yang masih berjalan ke gerbong tujuan. */
+  transferring: number;
   usable: boolean;
   saturated: boolean;
 }
@@ -91,6 +93,9 @@ export const useCabinLab = create<CabinLabState>((set, get) => ({
   toggleHeat: () => set({ showHeat: !get().showHeat }),
   publish: (stats) => {
     const now = performance.now();
+    labPerf.captureMs = stats.captureMs;
+    labPerf.processMs = stats.processMs;
+    labPerf.at = Date.now();
     const h = get().history;
     const last = h[h.length - 1];
     const history =
@@ -120,3 +125,6 @@ export const visionBus = {
   version: 0,
   hasRef: false,
 };
+
+/** Angka kinerja terakhir pipeline visi (untuk panel Sistem dasbor). */
+export const labPerf = { captureMs: 0, processMs: 0, at: 0 };

@@ -1,8 +1,5 @@
+import { rankTargets } from "@/engine/redistribution";
 import {
-  BALANCE_WEIGHT,
-  DISTANCE_WEIGHT,
-  OCCUPANCY_WEIGHT,
-  RECO_CONFIDENCE_BOOST,
   RECO_CONFIDENCE_CEILING,
   RECO_MAX,
   RECO_MIN_IMBALANCE,
@@ -12,13 +9,11 @@ import {
 import type { CarOccupancy, Recommendation, RecommendationItem } from "@/types";
 
 /**
- * `GET /api/v1/recommendation` scoring — mirrors the backend endpoint.
+ * Daftar saran (pilihan terbaik + alternatif).
  *
- *   score      = (1 - targetOcc) * 0.55
- *              + balance        * 0.30
- *              - |carDelta| * 0.5 * 0.15
- *   balance    = 1 - |targetOcc - congestionAvg|
- *   confidence = min(0.97, score + 0.3)
+ * Skor memakai `targetScore` dari engine redistribusi (satu rumus untuk
+ * semua), jadi urutan skor selalu menurun. Nilai ini SKOR, bukan keyakinan
+ * kamera; keyakinan kamera ditampilkan terpisah.
  */
 export function buildRecommendation(cars: CarOccupancy[]): Recommendation | null {
   if (cars.length < 2) return null;
@@ -30,28 +25,17 @@ export function buildRecommendation(cars: CarOccupancy[]): Recommendation | null
   const congestionAvg =
     cars.reduce((sum, c) => sum + c.occupancyRatio, 0) / cars.length;
 
-  const candidates = cars
-    .filter(
-      (c) =>
-        c.carId !== source.carId &&
-        source.occupancyRatio - c.occupancyRatio >= RECO_MIN_IMBALANCE,
-    )
-    .map((c) => {
-      const occScore = 1 - c.occupancyRatio;
-      const balanceMetric = 1 - Math.abs(c.occupancyRatio - congestionAvg);
-      const distancePenalty = Math.abs(c.carId - source.carId) * 0.5 * DISTANCE_WEIGHT;
-      const score =
-        occScore * OCCUPANCY_WEIGHT + balanceMetric * BALANCE_WEIGHT - distancePenalty;
-      return { car: c, score };
-    })
-    .sort((a, b) => b.score - a.score)
+  // Rumus skor yang sama dengan engine redistribusi → peringkat 1 selalu
+  // skor tertinggi dan sama dengan saran di 3D, pintu, dan pengumuman.
+  const candidates = rankTargets(cars, source)
+    .filter(({ car }) => source.occupancyRatio - car.occupancyRatio >= RECO_MIN_IMBALANCE)
     .slice(0, RECO_MAX);
 
   if (candidates.length === 0) return null;
 
   const recommendations: RecommendationItem[] = candidates.map(({ car, score }, i) => {
     const isWomenPriority = WOMEN_CARS.has(car.carId);
-    const confidence = Math.min(RECO_CONFIDENCE_CEILING, Math.max(0, score) + RECO_CONFIDENCE_BOOST);
+    const confidence = Math.min(RECO_CONFIDENCE_CEILING, Math.max(0, score));
     return {
       action: "REDISTRIBUTION",
       fromCarId: source.carId,

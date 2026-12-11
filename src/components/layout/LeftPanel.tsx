@@ -3,8 +3,9 @@ import { Panel } from "@/components/ui/Panel";
 import { KpiCard } from "@/components/ui/KpiCard";
 import { OccupancyChart } from "@/components/panels/OccupancyChart";
 import { CountUp } from "@/components/ext/reactbits/CountUp";
-import { DENSITY_TEXT } from "@/lib/format";
-import { useThemisStore, useStation, useTrainSummary } from "@/store/useThemisStore";
+import { DENSITY_TEXT, dec } from "@/lib/format";
+import { useStation, useTrainSummary } from "@/store/useThemisStore";
+import { useJourney } from "@/store/useJourney";
 import { TOTAL_CAMERAS } from "@/lib/constants";
 import { cn } from "@/lib/cn";
 
@@ -12,7 +13,8 @@ import { cn } from "@/lib/cn";
 export function StatusContent() {
   const summary = useTrainSummary();
   const station = useStation();
-  const nextStation = useThemisStore((s) => s.nextStation);
+  const nextStation = useJourney((s) => s.nextStation);
+  const direction = useJourney((s) => s.j.direction);
 
   return (
     <>
@@ -41,7 +43,7 @@ export function StatusContent() {
             <MapPin size={16} className="text-primary" />
             <div>
               <div className="text-body font-semibold text-ink">{station.name}</div>
-              <div className="text-label text-faint">{station.distanceKm.toFixed(1)} km · arah Bogor</div>
+              <div className="text-label text-faint">{dec(station.distanceKm, 1)} km · arah {direction > 0 ? "Bogor" : "Jakarta Kota"}</div>
             </div>
           </div>
           <button
