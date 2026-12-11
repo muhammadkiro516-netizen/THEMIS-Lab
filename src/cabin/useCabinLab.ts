@@ -39,6 +39,10 @@ export interface LabStats {
   saturated: boolean;
   /** Dikunci oleh pengaman saturasi (bukan jenuh ≥87% biasa). */
   guarded: boolean;
+  /** Fusi beban (simulasi): beban terbaca dalam persen; null bila sakelar mati. */
+  load: number | null;
+  /** Dikunci karena beban ≥ ambang fusi. */
+  fused: boolean;
 }
 
 interface CabinLabState {
@@ -54,6 +58,9 @@ interface CabinLabState {
   history: HistorySample[];
   transferReq: { k: number; dir: 1 | -1; toCarId: number; nonce: number } | null;
   resetNonce: number;
+  /** Sakelar "Fusi beban (simulasi)" — bawaan MATI. */
+  fusion: boolean;
+  toggleFusion: () => void;
 
   openLab: (carId: number) => void;
   close: () => void;
@@ -82,6 +89,8 @@ export const useCabinLab = create<CabinLabState>((set, get) => ({
   history: [],
   transferReq: null,
   resetNonce: 0,
+  fusion: false,
+  toggleFusion: () => set({ fusion: !get().fusion }),
 
   openLab: (carId) =>
     set({ open: true, carId, mode: "follow", lighting: "day", stats: null, history: [], activeCam: 0, transferReq: null }),

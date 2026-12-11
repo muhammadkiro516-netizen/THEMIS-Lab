@@ -1,5 +1,6 @@
 import { ShieldAlert } from "lucide-react";
 import data from "@/data/genCompare.json";
+import fusion from "@/data/genFusion.json";
 import { dec } from "@/lib/format";
 import { cn } from "@/lib/cn";
 
@@ -9,12 +10,15 @@ import { cn } from "@/lib/cn";
  * tidak ada angka yang ditulis tangan di sini.
  */
 type Col = (typeof data)["sebelum"];
-const COLS: { key: "runAwal" | "sebelum" | "sesudah" | "baru"; title: string; sub: string }[] = [
+type Key = "runAwal" | "sebelum" | "sesudah" | "baru" | "fusi";
+const COLS: { key: Key; title: string; sub: string }[] = [
   { key: "runAwal", title: "Run awal", sub: "11 Des, logika lama" },
   { key: "sebelum", title: "Sebelum", sub: "run ulang, logika lama" },
   { key: "sesudah", title: "Ambang ketat", sub: `putaran 3 · kepadatan ≥ ${dec(data.guard.maxDensity, 2)}` },
   { key: "baru", title: "Ambang baru", sub: `putaran 4 · kepadatan ≥ ${dec(data.guardBaru.maxDensity, 2)}` },
+  { key: "fusi", title: "+ Fusi beban", sub: `simulasi · sensor beban belum diuji nyata · beban ≥ ${fusion.threshold}%` },
 ];
+const COL_DATA: Record<Key, Col> = { ...data, fusi: fusion.denganFull as unknown as Col };
 
 const ge100 = (c: Col) => c.danger.ge100AsLega + c.danger.bestGe100 + c.danger.signGe100;
 const pts = (v: number | null) => (v == null ? "–" : `${dec(v, 1)} poin`);
@@ -54,16 +58,17 @@ const METRICS: Metric[] = [
   { label: "Bias di gerbong ≥100%", help: "Rata-rata hasil − kebenaran, semua gerbong ≥100% yang terbaca", value: (c) => `${signed(c.biasGe100)} (n=${c.nGe100})`, num: (c) => (c.biasGe100 == null ? null : Math.abs(c.biasGe100)) },
   { label: "Skenario TIDAK PASTI", value: (c) => `${c.unsure} dari ${c.n}` },
   { label: "Gerbong dikunci pengaman", value: (c) => String(c.locked) },
+  { label: "Gerbong dikunci fusi beban", value: (c) => String((c as Col & { fused?: number }).fused ?? 0) },
 ];
 
 const CLASSES = ["Lega", "Sedang", "Padat"];
 
 export function GenCompare() {
-  const cols = COLS.map((c) => ({ ...c, d: data[c.key] }));
+  const cols = COLS.map((c) => ({ ...c, d: COL_DATA[c.key] }));
   const before = data.sebelum;
   const after = data.baru;
   return (
-    <main className="mx-auto w-full max-w-[1100px] flex-1 px-4 py-6" data-shot="gen-compare">
+    <main className="mx-auto w-full max-w-[1320px] flex-1 px-4 py-6" data-shot="gen-compare">
       <div className="flex flex-wrap items-center gap-2">
         <h2 className="text-[24px] font-bold">Uji generalisasi kamera: sebelum vs sesudah pengaman saturasi</h2>
         <span className="rounded-[8px] bg-[#FFF4D6] px-2 py-1 text-[13px] font-bold text-[#7A4B00] ring-1 ring-[#F2C14E]">
@@ -82,12 +87,12 @@ export function GenCompare() {
       </p>
 
       <div className="mt-4 overflow-x-auto rounded-[14px] bg-white shadow-card">
-        <table className="w-full min-w-[900px] text-[15px]">
+        <table className="w-full min-w-[1080px] text-[15px]">
           <thead>
             <tr className="border-b border-line text-left">
               <th className="px-4 py-3 text-[14px] font-semibold text-muted">Ukuran</th>
               {cols.map((c) => (
-                <th key={c.key} className={cn("px-4 py-3", c.key === "baru" && "bg-tint")}>
+                <th key={c.key} className={cn("px-4 py-3", c.key === "baru" && "bg-tint", c.key === "fusi" && "bg-[#FFF4D6]")}>
                   <div className="text-[15px] font-bold">{c.title}</div>
                   <div className="text-[12px] font-medium text-muted">{c.sub}</div>
                 </th>
@@ -111,6 +116,7 @@ export function GenCompare() {
                       className={cn(
                         "tnum whitespace-nowrap px-4 py-2 font-mono text-[14px]",
                         c.key === "baru" && "bg-tint",
+                        c.key === "fusi" && "bg-[#FFF4D6]",
                         m.strong && "font-bold",
                         c.key === "baru" && better === true && "text-low-ink",
                         c.key === "baru" && better === false && "text-high-ink",
@@ -125,6 +131,13 @@ export function GenCompare() {
           </tbody>
         </table>
       </div>
+      <p className="mt-3 rounded-[10px] bg-[#FFF4D6] px-3 py-2 text-[13.5px] leading-snug text-[#5A3A00]">
+        <b>Fusi beban (simulasi · sensor beban belum diuji nyata).</b> Asumsi: beban terbaca = kebenaran × (1 + derau normal σ ={" "}
+        {dec(fusion.sigma, 2)}), jadi σ = 10% kapasitas pada gerbong penuh. Aturan: beban ≥ {fusion.threshold}% → gerbong dikunci minimal
+        Padat dan tidak pernah disarankan. Ambang dipilih hanya di seed kalibrasi (sapuan 75–150%: total bahaya terkecil, yang tertinggi).
+        Kasus seed {fusion.case10185.seed} (asli {dec(fusion.case10185.truth, 1)}%, kamera {dec(fusion.case10185.measured, 1)}%): beban
+        terbaca {dec(fusion.case10185.load, 1)}%, {fusion.case10185.dengan === 3 ? "tertangkap (dikunci Padat)" : `tidak tertangkap (di bawah ${fusion.threshold}%)`}.
+      </p>
       <p className="mt-2 text-[13px] text-muted">
         Hijau = lebih baik dari "Sebelum", merah = lebih buruk. Run ulang memakai seed yang sama: {data.repro.within1} dari{" "}
         {data.repro.n} skenario selisih ≤ 1 poin dari run awal.

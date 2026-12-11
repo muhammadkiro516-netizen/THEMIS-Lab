@@ -1,0 +1,173 @@
+{
+ "note": "SIMULASI · sensor beban belum diuji nyata. Beban = kebenaran × (1 + ε), ε ~ normal(0; 0,10). Ambang dari seed kalibrasi 0–199, di atas pengaman kamera SAT_GUARD.",
+ "generatedAt": "2026-12-11T13:50:16.880Z",
+ "sigma": 0.1,
+ "threshold": 93,
+ "calibBase": {
+  "ge100": 0,
+  "padatAsLega": 1,
+  "bestPadat": 6,
+  "signPadat": 56,
+  "signTotal": 3586,
+  "total": 63,
+  "f1Macro": 0.557,
+  "f1": [
+   0.874,
+   0,
+   0.798
+  ],
+  "mae": 15.6,
+  "biasGe100": -25.6,
+  "locked": 121,
+  "fused": 0,
+  "unsure": 32,
+  "confusion": [
+   [
+    38,
+    0,
+    2
+   ],
+   [
+    8,
+    0,
+    38
+   ],
+   [
+    1,
+    0,
+    81
+   ]
+  ]
+ },
+ "tanpa": {
+  "ge100": 0,
+  "padatAsLega": 1,
+  "bestPadat": 3,
+  "signPadat": 44,
+  "signTotal": 3374,
+  "total": 48,
+  "f1Macro": 0.631,
+  "f1": [
+   0.852,
+   0.176,
+   0.864
+  ],
+  "mae": 14.8,
+  "biasGe100": -26.9,
+  "locked": 91,
+  "fused": 0,
+  "unsure": 41,
+  "confusion": [
+   [
+    52,
+    0,
+    5
+   ],
+   [
+    12,
+    3,
+    16
+   ],
+   [
+    1,
+    0,
+    70
+   ]
+  ]
+ },
+ "dengan": {
+  "ge100": 0,
+  "padatAsLega": 1,
+  "bestPadat": 3,
+  "signPadat": 49,
+  "signTotal": 3887,
+  "total": 53,
+  "f1Macro": 0.637,
+  "f1": [
+   0.852,
+   0.176,
+   0.883
+  ],
+  "mae": 14.8,
+  "biasGe100": -26.9,
+  "locked": 91,
+  "fused": 55,
+  "unsure": 28,
+  "confusion": [
+   [
+    52,
+    0,
+    5
+   ],
+   [
+    12,
+    3,
+    16
+   ],
+   [
+    1,
+    0,
+    83
+   ]
+  ]
+ },
+ "case10185": {
+  "seed": 10185,
+  "truth": 77.5,
+  "measured": 37.7,
+  "load": 89.8,
+  "tanpa": 1,
+  "dengan": 1
+ },
+ "denganFull": {
+  "n": 200,
+  "unsure": 28,
+  "unsureByTruth": [
+   18,
+   9,
+   1
+  ],
+  "confusion": [
+   [
+    52,
+    0,
+    5
+   ],
+   [
+    12,
+    3,
+    16
+   ],
+   [
+    1,
+    0,
+    83
+   ]
+  ],
+  "f1": [
+   0.852,
+   0.176,
+   0.883
+  ],
+  "f1Macro": 0.637,
+  "mae": 11.6,
+  "maeAll": 22.6,
+  "maeUsable": 14.8,
+  "biasGe100": -26.9,
+  "nGe100": 34,
+  "ge100NotPadat": 0,
+  "locked": 91,
+  "fused": 55,
+  "danger": {
+   "padatAsLega": 1,
+   "ge100AsLega": 0,
+   "trains": 1000,
+   "bestPadat": 3,
+   "bestGe100": 0,
+   "signPadat": 49,
+   "signGe100": 0,
+   "signTotal": 3887,
+   "total": 53
+  }
+ }
+}

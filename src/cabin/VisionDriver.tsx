@@ -1,3 +1,4 @@
+import { fusionTrips, loadReading } from "@/cabin/fusion";
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
@@ -528,9 +529,15 @@ export function VisionDriver() {
     if (now - s.lastPublish < 250 || s.results.some((r) => !r)) return;
     s.lastPublish = now;
     const res = s.results as CamResult[];
-    const { coverage, confidence, saturated, guarded, measured, usable } = fuse(res);
+    const fz = fuse(res);
+    const { coverage, confidence, guarded, usable } = fz;
     const crowd = crowdRef.current;
     const inside = crowd.insideCount();
+    // Fusi beban (SIMULASI, sakelar Lab, bawaan mati): beban ≥ ambang → kunci, tidak pernah disarankan.
+    const load = lab.fusion ? loadReading(lab.carId * 1000 + inside, (inside / CAPACITY) * 100) : null;
+    const fused = load != null && fusionTrips(load);
+    const saturated = fz.saturated || fused;
+    const measured = fused ? Math.max(SATURATION_FLOOR, fz.measured) : fz.measured;
     lab.publish({
       measured,
       coverage,
@@ -548,6 +555,8 @@ export function VisionDriver() {
       usable,
       saturated,
       guarded: guarded && coverage < SATURATION_COVERAGE,
+      load,
+      fused,
     });
 
     // Keyakinan & status jenuh kamera ikut ke dasbor (Isyarat Peron: "tidak pasti").

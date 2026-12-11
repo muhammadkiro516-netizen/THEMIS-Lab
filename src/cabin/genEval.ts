@@ -2,6 +2,7 @@ import { seeded } from "@/lib/shot";
 import { CUE_LABEL, bestCar, levelFor, recommendable, signTarget, type CarCue, type CueLevel } from "@/engine/platformCue";
 import { SATURATION_FLOOR, satGuardTrips, zoneFreeFloor, type SatGuard } from "@/cabin/vision";
 import type { GenRow } from "@/cabin/generalization";
+import { fusionTrips, loadReading } from "@/cabin/fusion";
 
 /**
  * Evaluasi status & keamanan rekomendasi dari hasil uji generalisasi (fungsi murni).
@@ -24,22 +25,26 @@ export interface EvalCar {
   usable: boolean;
   saturated: boolean;
   locked: boolean; // dikunci oleh pengaman (sesudah saja)
+  /** Dikunci fusi sensor beban (simulasi): beban ≥ ambang → minimal Padat, tidak pernah disarankan. */
+  fused: boolean;
   level: CueLevel | null;
 }
 
-export function evalCar(r: GenRow, mode: Mode, guard?: SatGuard): EvalCar {
+export function evalCar(r: GenRow, mode: Mode, guard?: SatGuard, fusion?: number): EvalCar {
   const locked =
     mode === "sesudah" &&
     r.usable &&
     !!guard &&
     !!r.raw &&
     satGuardTrips(zoneFreeFloor(r.raw.camCoverage, r.raw.camConfidence), r.measured / 100, guard);
-  const saturated = r.saturated || locked;
+  const fused = fusion != null && fusionTrips(loadReading(r.seed, r.truth), fusion);
+  const saturated = r.saturated || locked || fused;
   const measured = saturated && r.usable ? Math.max(SATURATION_FLOOR * 100, r.measured) : r.measured;
   // Semantik metrik DIBEKUKAN (Bagian 2 GENERALIZATION.md): gerbong jenuh/terkunci = kelas Padat.
   // Tampilan aplikasi menunjukkannya sebagai "Tidak pasti · tidak disarankan", tetapi metrik tidak berubah.
-  const level: CueLevel | null = !r.usable ? null : saturated ? 3 : levelFor(measured / 100);
-  return { seed: r.seed, truth: r.truth, measured, usable: r.usable, saturated, locked, level };
+  // Fusi beban tetap mengunci walau kamera tidak pasti (sensor beban tidak bergantung kamera).
+  const level: CueLevel | null = fused ? 3 : !r.usable ? null : saturated ? 3 : levelFor(measured / 100);
+  return { seed: r.seed, truth: r.truth, measured, usable: r.usable, saturated, locked, fused, level };
 }
 
 const toCue = (c: EvalCar, carId: number): CarCue => ({
@@ -102,6 +107,7 @@ export interface EvalResult {
   /** Gerbong ≥100% yang terbaca (tidak "tidak pasti") tetapi statusnya bukan Padat. */
   ge100NotPadat: number;
   locked: number;
+  fused: number;
   danger: Danger;
 }
 
@@ -111,8 +117,8 @@ const r3 = (v: number) => Math.round(v * 1000) / 1000;
 export const TRAIN_SEED = 2026;
 export const TRAIN_COUNT = 1000;
 
-export function evaluate(rows: GenRow[], mode: Mode, guard?: SatGuard, trains = TRAIN_COUNT): EvalResult {
-  const cars = rows.map((r) => evalCar(r, mode, guard));
+export function evaluate(rows: GenRow[], mode: Mode, guard?: SatGuard, trains = TRAIN_COUNT, fusion?: number): EvalResult {
+  const cars = rows.map((r) => evalCar(r, mode, guard, fusion));
   const confusion = [0, 1, 2].map(() => [0, 0, 0]);
   const unsureByTruth = [0, 0, 0];
   for (const c of cars) {
@@ -190,6 +196,7 @@ export function evaluate(rows: GenRow[], mode: Mode, guard?: SatGuard, trains = 
     nGe100: ge100.length,
     ge100NotPadat: ge100.filter((c) => c.level !== 3).length,
     locked: cars.filter((c) => c.locked).length,
+    fused: cars.filter((c) => c.fused).length,
     danger,
   };
 }

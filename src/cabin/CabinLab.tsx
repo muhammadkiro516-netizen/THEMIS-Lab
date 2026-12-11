@@ -18,6 +18,7 @@ import { isLocked, levelFor } from "@/engine/platformCue";
 import { useAdviceGate } from "@/store/useJourney";
 import { BRAND, CONTROL } from "@/lib/theme";
 import { cn } from "@/lib/cn";
+import { FUSION_THRESHOLD } from "@/lib/constants";
 
 const LIGHT_ICON: Record<Lighting, typeof Sun> = {
   day: Sun,
@@ -789,6 +790,34 @@ function ResultCard() {
           }
         />
       </div>
+      <FusionToggle load={stats.load} fused={stats.fused} />
+    </div>
+  );
+}
+
+/** Sakelar "Fusi beban (simulasi)" — bawaan mati. Sensor beban belum diuji nyata. */
+function FusionToggle({ load, fused }: { load: number | null; fused: boolean }) {
+  const on = useCabinLab((s) => s.fusion);
+  const toggle = useCabinLab((s) => s.toggleFusion);
+  return (
+    <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px] text-white/80">
+      <button
+        role="switch"
+        aria-checked={on}
+        onClick={toggle}
+        className={cn("inline-flex items-center gap-1.5 rounded-[8px] px-2 py-1 font-semibold", on ? "bg-white text-[#0D1220]" : "bg-white/10")}
+      >
+        <span className={cn("h-2.5 w-2.5 rounded-full", on ? "bg-low" : "bg-white/40")} aria-hidden />
+        Fusi beban (simulasi) · {on ? "NYALA" : "MATI"}
+      </button>
+      {on && load != null && (
+        <span className="font-mono" data-testid="lab-load">
+          beban terbaca {dec(load, 0)}% · {fused ? `≥ ${FUSION_THRESHOLD}% → dikunci` : `di bawah ambang ${FUSION_THRESHOLD}%`}
+        </span>
+      )}
+      <span className="w-full text-[11px] text-white/50">
+        Simulasi: beban = kebenaran × (1 + derau normal σ = 0,10). Sensor beban belum diuji nyata.
+      </span>
     </div>
   );
 }

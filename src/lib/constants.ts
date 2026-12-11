@@ -74,3 +74,11 @@ export const SIMULATION_JITTER = 0.03;
 /** Jeda minimum antar pengumuman suara (agar kalimat tidak terpotong).
  *  Dipisah dari laju data — data visual boleh cepat, suara tetap tenang. */
 export const ANNOUNCE_MIN_GAP_MS = 18000;
+
+/**
+ * Fusi sensor beban (simulasi "bagaimana jika", sensor belum diuji nyata).
+ * σ derau relatif; ambang (persen kapasitas) dipilih di seed kalibrasi oleh scripts/gen-fusion.mjs:
+ * sapuan 75–150%, total rekomendasi berbahaya terkecil (0 untuk 75–93%), dipilih yang TERTINGGI.
+ */
+export const FUSION_SIGMA = 0.1;
+export const FUSION_THRESHOLD = 93;

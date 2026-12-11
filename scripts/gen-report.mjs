@@ -109,7 +109,7 @@ ${r.byFactor.map((f) => `| ${f.factor} | ${f.value} | ${f.n} | ${d(f.mae)} |`).j
 - Semua ini simulasi; angka di sini bukan akurasi di kereta sungguhan.
 
 Berkas: \`docs/generalization/result.json\`, \`docs/generalization/result.csv\`.
-${guardSection()}${caseSection()}${sweepSection()}`;
+${guardSection()}${caseSection()}${sweepSection()}${fusionSection()}${cctvSection()}`;
 writeFileSync(resolve(ROOT, "docs/GENERALIZATION.md"), md);
 console.log("✓ docs/GENERALIZATION.md");
 
@@ -446,4 +446,66 @@ Berkas: \`raw_calib.json\` (seed kalibrasi), \`raw_test.json\` (seed uji, data m
 (pemilihan ambang), \`compare.json\` (tabel di atas). Skrip: \`scripts/gen-run.mjs\` → \`gen-guard.mjs\` →
 \`gen-compare.mjs\` → \`gen-report.mjs\`. Tabel yang sama tampil di \`/#/uji?bagian=generalisasi\`.
 `;
+}
+
+function fusionSection() {
+  let f;
+  try {
+    f = JSON.parse(readFileSync(resolve(ROOT, "docs/generalization/fusion.json"), "utf8"));
+  } catch {
+    return "";
+  }
+  const g = (e) => e.ge100;
+  const row = (name, e) =>
+    `| ${name} | ${g(e)} | ${e.padatAsLega} | ${e.bestPadat} | ${e.signPadat} dari ${e.signTotal} | ${e.total} | ${d(e.f1Macro, 3)} | ${d(e.f1[1], 2)} | ${d(e.mae)} | ${e.biasGe100 > 0 ? "+" : ""}${d(e.biasGe100)} | ${e.locked} | ${e.fused} | ${e.unsure} |`;
+  const pick = [75, 80, 85, 90, 93, 94, 95, 100, 110, 120, 150].map((t) => f.sweep.find((x) => x.threshold === t)).filter(Boolean);
+  const c = f.case10185;
+  const lv = (l) => (l == null ? "tidak pasti" : ["", "Lega", "Sedang", "Padat"][l]);
+  return `
+
+## Bagian 5 · Fusi sensor beban (SIMULASI · sensor beban belum diuji nyata)
+
+Bagaimana jika gerbong juga punya sensor beban (misalnya dari suspensi)? Ini simulasi, bukan pengukuran.
+
+- **Asumsi:** beban terbaca = kebenaran × (1 + ε), ε ~ normal(0; σ = ${d(f.sigma, 2)}). Pada gerbong penuh (100% kapasitas)
+  simpangan bakunya 10% kapasitas. Derau diundi dari seed skenario, terpisah dari derau kamera.
+- **Aturan:** beban ≥ ambang → gerbong dikunci minimal Padat dan tidak pernah disarankan (juga bila kamera tidak pasti).
+  Dipasang di atas pengaman kamera (ambang baru Bagian 4).
+- **Ambang:** disapu 75–150% (langkah 1) HANYA di seed kalibrasi 0–199. Kriteria: 0 rekomendasi ke gerbong ≥100% dan total
+  rekomendasi berbahaya terkecil; bila sama, ambang TERTINGGI (paling sedikit mengunci). Terpilih **${f.threshold}%**.
+
+Cuplikan sapuan (seed kalibrasi; tanpa fusi: total berbahaya ${f.calibBase.total}, F1 makro ${d(f.calibBase.f1Macro, 3)}):
+
+| Ambang beban | ke ≥100% | Total berbahaya | F1 makro | Dikunci fusi |
+| --- | --- | --- | --- | --- |
+${pick.map((x) => `| ${x.threshold}% | ${x.ge100} | ${x.total} | ${d(x.f1Macro, 3)} | ${x.fused} |`).join("\n")}
+
+Total berbahaya di kalibrasi melompat dari 0 ke ${f.sweep.find((x) => x.threshold === f.threshold + 1)?.total} begitu ambang naik 1 poin
+di atas ${f.threshold}%: pilihan ini rapuh, karena hanya beberapa gerbong kalibrasi yang menentukannya.
+
+Seed uji 10000–10199, dijalankan sekali:
+
+| Kolom | ke ≥100% | Lega padahal Padat | PALING LEGA ke Padat | saran papan ke Padat | Total berbahaya | F1 makro | F1 Sedang | MAE terbaca | Bias ≥100% | Dikunci kamera | Dikunci fusi | Tidak pasti |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+${row("Tanpa fusi (ambang baru)", f.tanpa)}
+${row(`Dengan fusi (≥ ${f.threshold}%)`, f.dengan)}
+
+Kasus 77,5% → 37,7% (seed ${c.seed}): beban terbaca ${d(c.load)}%. ${c.dengan === 3 ? "Tertangkap: dikunci Padat." : `**Tidak tertangkap**: ${d(c.load)}% di bawah ambang ${f.threshold}%, status tetap ${lv(c.dengan)}.`}
+
+Apa adanya: dengan fusi, gerbong yang tadinya "tidak pasti" (kamera) tetapi beban tinggi jadi Padat, sehingga F1 Padat naik
+dan skenario tidak pasti turun (${f.tanpa.unsure} → ${f.dengan.unsure}). Karena lebih banyak gerbong yang statusnya pasti, papan
+lebih sering memberi saran (${f.tanpa.signTotal} → ${f.dengan.signTotal}), dan saran papan ke gerbong Padat ikut naik
+(${f.tanpa.signPadat} → ${f.dengan.signPadat}); total berbahaya ${f.tanpa.total} → ${f.dengan.total}. MAE dan bias tidak berubah
+karena fusi tidak mengubah angka kamera yang terbaca, hanya status dan kunci.
+`;
+}
+
+function cctvSection() {
+  let c;
+  try {
+    c = JSON.parse(readFileSync(resolve(ROOT, "docs/generalization/cctv2.json"), "utf8"));
+  } catch {
+    return "";
+  }
+  return c.markdown ?? "";
 }

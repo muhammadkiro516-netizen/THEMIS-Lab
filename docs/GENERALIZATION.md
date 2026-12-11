@@ -334,3 +334,49 @@ baru: pembacaannya jauh di bawah 0,80 dan lantai bebasnya di atas 0,47.
 | Ruang Kendali | simulasi armada (tanpa piksel) | tidak pernah | kamera bermasalah (keyakinan 0,45) |
 | Uji generalisasi | pipeline kamera, 200 skenario | ya, kedua syarat | keyakinan < 0,5 |
 | Uji 2D/3D | soal acak (tanpa piksel) | tidak pernah | – |
+
+
+## Bagian 5 · Fusi sensor beban (SIMULASI · sensor beban belum diuji nyata)
+
+Bagaimana jika gerbong juga punya sensor beban (misalnya dari suspensi)? Ini simulasi, bukan pengukuran.
+
+- **Asumsi:** beban terbaca = kebenaran × (1 + ε), ε ~ normal(0; σ = 0,10). Pada gerbong penuh (100% kapasitas)
+  simpangan bakunya 10% kapasitas. Derau diundi dari seed skenario, terpisah dari derau kamera.
+- **Aturan:** beban ≥ ambang → gerbong dikunci minimal Padat dan tidak pernah disarankan (juga bila kamera tidak pasti).
+  Dipasang di atas pengaman kamera (ambang baru Bagian 4).
+- **Ambang:** disapu 75–150% (langkah 1) HANYA di seed kalibrasi 0–199. Kriteria: 0 rekomendasi ke gerbong ≥100% dan total
+  rekomendasi berbahaya terkecil; bila sama, ambang TERTINGGI (paling sedikit mengunci). Terpilih **93%**.
+
+Cuplikan sapuan (seed kalibrasi; tanpa fusi: total berbahaya 63, F1 makro 0,557):
+
+| Ambang beban | ke ≥100% | Total berbahaya | F1 makro | Dikunci fusi |
+| --- | --- | --- | --- | --- |
+| 75% | 0 | 0 | 0,568 | 82 |
+| 80% | 0 | 0 | 0,568 | 73 |
+| 85% | 0 | 0 | 0,568 | 63 |
+| 90% | 0 | 0 | 0,566 | 53 |
+| 93% | 0 | 0 | 0,566 | 48 |
+| 94% | 0 | 63 | 0,560 | 46 |
+| 95% | 0 | 63 | 0,559 | 42 |
+| 100% | 0 | 63 | 0,558 | 33 |
+| 110% | 0 | 63 | 0,557 | 19 |
+| 120% | 0 | 63 | 0,557 | 6 |
+| 150% | 0 | 63 | 0,557 | 0 |
+
+Total berbahaya di kalibrasi melompat dari 0 ke 63 begitu ambang naik 1 poin
+di atas 93%: pilihan ini rapuh, karena hanya beberapa gerbong kalibrasi yang menentukannya.
+
+Seed uji 10000–10199, dijalankan sekali:
+
+| Kolom | ke ≥100% | Lega padahal Padat | PALING LEGA ke Padat | saran papan ke Padat | Total berbahaya | F1 makro | F1 Sedang | MAE terbaca | Bias ≥100% | Dikunci kamera | Dikunci fusi | Tidak pasti |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Tanpa fusi (ambang baru) | 0 | 1 | 3 | 44 dari 3374 | 48 | 0,631 | 0,18 | 14,8 | -26,9 | 91 | 0 | 41 |
+| Dengan fusi (≥ 93%) | 0 | 1 | 3 | 49 dari 3887 | 53 | 0,637 | 0,18 | 14,8 | -26,9 | 91 | 55 | 28 |
+
+Kasus 77,5% → 37,7% (seed 10185): beban terbaca 89,8%. **Tidak tertangkap**: 89,8% di bawah ambang 93%, status tetap Lega.
+
+Apa adanya: dengan fusi, gerbong yang tadinya "tidak pasti" (kamera) tetapi beban tinggi jadi Padat, sehingga F1 Padat naik
+dan skenario tidak pasti turun (41 → 28). Karena lebih banyak gerbong yang statusnya pasti, papan
+lebih sering memberi saran (3374 → 3887), dan saran papan ke gerbong Padat ikut naik
+(44 → 49); total berbahaya 48 → 53. MAE dan bias tidak berubah
+karena fusi tidak mengubah angka kamera yang terbaca, hanya status dan kunci.

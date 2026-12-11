@@ -194,6 +194,15 @@ if (want("11")) {
   await shot(page, "11_uji_generalisasi.png", { fullPage: true });
 }
 
+// 22 Uji generalisasi: kolom fusi beban (simulasi)
+if (want("22")) {
+  await open(page, "#/uji?bagian=generalisasi", 1200);
+  await page.evaluate(() => document.querySelector('[data-shot="gen-compare"] table')?.scrollIntoView({ block: "start" }));
+  await page.evaluate(() => window.scrollBy(0, -90));
+  await page.waitForTimeout(500);
+  await shot(page, "22_uji_fusi.png");
+}
+
 if (want("09") || want("10") || want("lab")) {
   await open(page, "#/dashboard?shot=1&scenario=peak_hour&lab=3&labn=120", 9000);
   if (want("09")) await shot(page, "09_lab_120_penumpang.png");
