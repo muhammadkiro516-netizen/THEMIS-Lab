@@ -8,7 +8,7 @@ export function Legend3D() {
 
   return (
     <div className="pointer-events-auto absolute bottom-3 left-3 z-50 flex flex-col items-start gap-2">
-      <div className="glass flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl px-3 py-2 shadow-card">
+      <div className="flex flex-wrap bg-white/95 items-center gap-x-3 gap-y-1 rounded-xl px-3 py-2 shadow-card">
         {DENSITY_ORDER.map((d) => (
           <span key={d} className="flex items-center gap-1.5 text-label text-ink">
             <span className="h-2.5 w-2.5 rounded-full" style={{ background: DENSITY_COLOR[d] }} />
@@ -17,13 +17,13 @@ export function Legend3D() {
           </span>
         ))}
         <span className="hidden items-center gap-1.5 text-label text-ink sm:flex">
-          <span className="h-0.5 w-5 rounded-full border-t-2 border-dashed border-accent" />
+          <span className="h-0.5 w-5 rounded-full bg-accent" />
           Saran pindah
         </span>
       </div>
       <button
         onClick={() => focusCamera({ kind: "default" })}
-        className="glass inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-label font-semibold text-primary shadow-card transition hover:bg-white"
+        className="inline-flex bg-white/95 items-center gap-1.5 rounded-full px-3 py-1.5 text-label font-semibold text-primary shadow-card transition hover:bg-white"
       >
         <RotateCcw size={13} /> Tampilan penuh
       </button>

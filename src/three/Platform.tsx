@@ -1,7 +1,7 @@
 import { useLayoutEffect, useMemo, useRef } from "react";
 import { Html } from "@react-three/drei";
 import * as THREE from "three";
-import { useStation } from "@/store/useThemisStore";
+import { useStation, useThemisStore } from "@/store/useThemisStore";
 import { BRAND, SCENE, tint } from "@/lib/theme";
 
 const TRACK_LENGTH = 58;
@@ -10,6 +10,7 @@ const SLEEPER_COUNT = Math.floor(TRACK_LENGTH / SLEEPER_SPACING);
 
 export function Platform() {
   const station = useStation();
+  const peronView = useThemisStore((s) => s.cameraFocus.kind === "peron");
 
   return (
     <group>
@@ -75,12 +76,14 @@ export function Platform() {
             <boxGeometry args={[3.6, 0.7, 0.08]} />
             <meshStandardMaterial color={BRAND.primary} metalness={0.2} roughness={0.5} />
           </mesh>
+          {!peronView && (
           <Html center position={[0, 0, 0.06]} distanceFactor={16} style={{ pointerEvents: "none" }}>
             <div className="whitespace-nowrap rounded bg-primary px-3 py-1 text-center font-display">
               <div className="text-body font-bold tracking-[0.2em] text-white">{station.name.toUpperCase()}</div>
               <div className="font-mono text-label tracking-[0.3em] text-white/70">STASIUN · {station.code}</div>
             </div>
           </Html>
+          )}
         </group>
       </group>
 

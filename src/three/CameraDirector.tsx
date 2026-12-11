@@ -76,6 +76,11 @@ function keysFor(f: CameraFocus, cam: Props["cam"], target: Props["target"]): Ca
       const dist = Math.max(12, span * 0.95);
       return [{ pos: v(mid + span * 0.12, 3.2 + dist * 0.38, dist), target: v(mid, 1.6, 0), dur: 1.6 }];
     }
+    case "peron": {
+      // Setinggi mata orang di peron (±1,6 m): 3–4 papan + kereta yang masuk.
+      const a = carX(3);
+      return [{ pos: v(a - 4.2, 1.25, -5.6), target: v(carX(5) + 1.5, 1.2, -2.6), dur: 1.8 }];
+    }
     default:
       return [def];
   }

@@ -3,6 +3,8 @@ import { useFrame } from "@react-three/fiber";
 import { Html, Line } from "@react-three/drei";
 import * as THREE from "three";
 import { useThemisStore } from "@/store/useThemisStore";
+import { useJourney } from "@/store/useJourney";
+import { adviceAllowed } from "@/engine/journey";
 import { carX } from "@/three/models";
 import { DENSITY_COLOR, passengersToMove } from "@/lib/format";
 import { BRAND } from "@/lib/theme";
@@ -23,7 +25,11 @@ const TO_COLOR = new THREE.Color(DENSITY_COLOR.GREEN);
  * (Penuh) ke gerbong tujuan (lebih sepi) di atas atap kereta.
  */
 export function RedistributionFlow() {
-  const redistribution = useThemisStore((s) => s.redistribution);
+  const liveRedistribution = useThemisStore((s) => s.redistribution);
+  // Saran hanya saat kereta berjalan; zona diam → panah saran disembunyikan.
+  const allowed = useJourney((s) => adviceAllowed(s.j));
+  const redistribution = allowed ? liveRedistribution : null;
+  const peronView = useThemisStore((s) => s.cameraFocus.kind === "peron");
   const selectedCarId = useThemisStore((s) => s.selectedCarId);
   const small = useIsSmall();
 
@@ -148,7 +154,7 @@ export function RedistributionFlow() {
         <meshBasicMaterial color={DENSITY_COLOR.GREEN} transparent opacity={0.5} toneMapped={false} side={THREE.DoubleSide} />
       </mesh>
 
-      {apex && redistribution && (
+      {apex && redistribution && !peronView && (
         <Html
           position={[apex.x, apex.y + 0.35, 0]}
           center

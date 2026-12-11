@@ -130,6 +130,8 @@ export function GlbCarriage({
   const isSource = redistribution?.fromCarId === car.carId;
   const isTarget = redistribution?.toCarId === car.carId;
   const small = useIsSmall();
+  // Preset kamera "Peron": label DOM disembunyikan agar papan peron terlihat.
+  const peronView = useThemisStore((s) => s.cameraFocus.kind === "peron");
   const emphasized = isSelected || isHovered || isSource || isTarget;
 
   doorRefs.current.length = template.doors.length;
@@ -202,6 +204,7 @@ export function GlbCarriage({
         </mesh>
       )}
 
+      {!peronView && (
       <Html
         position={[0, emphasized ? 1.9 : 1.55, 0]}
         center
@@ -214,6 +217,7 @@ export function GlbCarriage({
           expanded={emphasized && !(small && !isSelected && !isSource && !isTarget)}
         />
       </Html>
+      )}
     </group>
   );
 }

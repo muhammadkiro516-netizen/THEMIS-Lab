@@ -5,6 +5,7 @@ import { Train } from "@/three/Train";
 import { Platform } from "@/three/Platform";
 import { RedistributionFlow } from "@/three/RedistributionFlow";
 import { CameraDirector } from "@/three/CameraDirector";
+import { PlatformCues } from "@/three/PlatformCues";
 import { useThemisStore } from "@/store/useThemisStore";
 import { useCabinLab } from "@/cabin/useCabinLab";
 import { useIsSmall } from "@/lib/useIsSmall";
@@ -28,6 +29,9 @@ export function Scene() {
       frameloop={labOpen ? "never" : "always"}
       gl={{ antialias: !small, powerPreference: "high-performance" }}
       onPointerMissed={() => selectCar(null)}
+      onCreated={(st) => {
+        if (import.meta.env.DEV) (window as unknown as Record<string, unknown>).__scene = st.scene;
+      }}
       style={{ background: "transparent" }}
     >
       <color attach="background" args={[SCENE.sky]} />
@@ -43,7 +47,7 @@ export function Scene() {
         minDistance={8}
         maxDistance={80}
         minPolarAngle={0.3}
-        maxPolarAngle={Math.PI / 2 - 0.08}
+        maxPolarAngle={Math.PI / 2 - 0.02}
         enablePan={false}
       />
 
@@ -57,6 +61,7 @@ export function Scene() {
         <Platform />
         <Train />
         <RedistributionFlow />
+        <PlatformCues />
       </Suspense>
     </Canvas>
   );

@@ -43,6 +43,7 @@ export function Dashboard() {
   const small = useIsSmall();
   const sceneReady = useSceneReady();
   const labOpen = useCabinLab((s) => s.open);
+  const focusKind = useThemisStore((s) => s.cameraFocus.kind);
 
   useDashboardToasts();
 
@@ -104,7 +105,7 @@ export function Dashboard() {
               <TrainDiagram2D />
             )}
             <ViewToggle />
-            {viewMode === "3d" && (
+            {viewMode === "3d" && focusKind !== "peron" && (
               <div className="absolute right-3 top-3 z-50 hidden sm:block">
                 <CabinCameraPanel />
               </div>

@@ -18,7 +18,8 @@ export function levelColor(level: CueLevel | null, palette: Palette = "status"):
 
 /** Warna teks status yang kontras untuk latar terang/gelap. */
 export function levelTextColor(level: CueLevel | null, tone: Tone, palette: Palette = "status"): string {
-  if (tone === "dark") return levelColor(level, palette);
+  // Teks "PADAT" di latar PID memakai merah sedikit lebih terang agar kontras ≥ 4,5:1.
+  if (tone === "dark") return palette === "cue" && level === 3 ? "#F06367" : levelColor(level, palette);
   if (level == null) return "#5B6478";
   return DENSITY_TEXT[STATUS_BY_LEVEL[level]];
 }

@@ -10,6 +10,7 @@ import { generateAnnouncement } from "@/engine/announcement";
 import { generateWarnings } from "@/engine/warning";
 import { computeCales } from "@/engine/cales";
 import { stationAt, DEFAULT_STATION_INDEX } from "@/engine/stations";
+import { isShotMode, seeded } from "@/lib/shot";
 import type {
   Announcement,
   CalesMetrics,
@@ -36,7 +37,8 @@ export type CameraFocus =
   | { kind: "default" }
   | { kind: "sweep" }
   | { kind: "car"; carId: number }
-  | { kind: "pair"; from: number; to: number };
+  | { kind: "pair"; from: number; to: number }
+  | { kind: "peron" };
 
 export type PanelTab = "status" | "reko" | "detail" | "sistem";
 
@@ -87,6 +89,21 @@ interface ThemisState {
 
 const initialCars = buildCars(SCENARIOS[DEFAULT_SCENARIO].cars);
 
+const VIEW_KEY = "themis-view";
+/** Petugas memakai 2D (paling cepat dibaca) → bawaan "2d". 3D = alat rekayasa. */
+function loadView(): "2d" | "3d" {
+  try {
+    const v = localStorage.getItem(VIEW_KEY);
+    if (v === "3d" || v === "2d") return v;
+  } catch {
+    /* abaikan */
+  }
+  return "2d";
+}
+
+// Mode screenshot: jitter memakai seed tetap agar hasil sama tiap kali.
+const rng = isShotMode() ? seeded(37) : Math.random;
+
 function initialLog(): TimelineEvent[] {
   return [
     {
@@ -117,7 +134,7 @@ export const useThemisStore = create<ThemisState>((set, get) => ({
   tick: 0,
   tickMs: SIMULATION_TICK_MS,
   stationIndex: DEFAULT_STATION_INDEX,
-  viewMode: "3d",
+  viewMode: loadView(),
   cameraFocus: { kind: "sweep", nonce: 0 },
   panelTab: "reko",
   tourStep: null,
@@ -219,7 +236,14 @@ export const useThemisStore = create<ThemisState>((set, get) => ({
   },
   hoverCar: (hoveredCarId) => set({ hoveredCarId }),
   toggleLive: () => set({ isLive: !get().isLive }),
-  setViewMode: (viewMode) => set({ viewMode }),
+  setViewMode: (viewMode) => {
+    try {
+      localStorage.setItem(VIEW_KEY, viewMode);
+    } catch {
+      /* abaikan */
+    }
+    set({ viewMode });
+  },
 
   nextStation: () =>
     set((s) => ({ stationIndex: Math.min(15, s.stationIndex + 1) })),
@@ -236,7 +260,7 @@ export const useThemisStore = create<ThemisState>((set, get) => ({
       // tidak monoton, sehingga grafik & indikator terlihat dinamis.
       const drift =
         Math.sin((tick + i * 3) / 5) * 0.02 + Math.sin((tick + i * 7) / 11) * 0.015;
-      return jitter(base[i] + drift, SIMULATION_JITTER);
+      return jitter(base[i] + drift, SIMULATION_JITTER, rng);
     });
 
     const cars = buildCars(ratios);
