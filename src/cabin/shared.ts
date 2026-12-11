@@ -13,6 +13,9 @@ export const crowdRef: { current: Crowd } = { current: new Crowd() };
 /** Grup mesh penumpang — disembunyikan saat merekam bingkai acuan gerbong kosong. */
 export const crowdGroupRef: { current: THREE.Group | null } = { current: null };
 
+/** Grup koper/kursi roda uji generalisasi — ikut disembunyikan saat merekam acuan. */
+export const genPropsRef: { current: THREE.Group | null } = { current: null };
+
 export const LIGHT_PRESET: Record<
   "day" | "night" | "blackout",
   { amb: number; hemi: number; dir: number; strip: number; warm: string; window: number }

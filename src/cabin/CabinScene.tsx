@@ -23,6 +23,7 @@ import {
 } from "@/cabin/textures";
 import { useCabinLab, visionBus } from "@/cabin/useCabinLab";
 import { VisionDriver } from "@/cabin/VisionDriver";
+import { GenProps } from "@/cabin/GenProps";
 import { HELPER_LAYER, LIGHT_PRESET, camLabelRefs, crowdGroupRef, crowdRef, lightKey } from "@/cabin/shared";
 import { GX, GZ } from "@/cabin/vision";
 import { useThemisStore } from "@/store/useThemisStore";
@@ -56,6 +57,7 @@ export function CabinCanvas() {
       <CabinLights />
       <CabinShell />
       <CrowdMesh />
+      <GenProps />
       <CameraRigs />
       <TransferFlow />
       <HeatOverlay />

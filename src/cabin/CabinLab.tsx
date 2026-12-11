@@ -9,6 +9,7 @@ import { LIGHTING_META, useCabinLab, type FeedLayer, type Lighting } from "@/cab
 import { crowdRef } from "@/cabin/shared";
 import { SATURATION_FLOOR, calibrate } from "@/cabin/vision";
 import { useAutoDemo } from "@/cabin/useAutoDemo";
+import { GenButton, GenPanel } from "@/cabin/GenPanel";
 import { useThemisStore } from "@/store/useThemisStore";
 import { classifyOccupancy } from "@/engine/density";
 import { DENSITY_COLOR, DENSITY_LABEL, UNSURE_COLOR, dec, passengersToMove, percent } from "@/lib/format";
@@ -302,6 +303,7 @@ function SceneOverlay({ demo }: { demo: ReturnType<typeof useAutoDemo> }) {
           {demo.step == null ? <Play size={13} fill="currentColor" /> : <Square size={11} fill="currentColor" />}
           {demo.step == null ? "Demo otomatis (70 dtk)" : "Hentikan demo"}
         </button>
+        <GenButton disabled={demo.step != null} />
         <button
           onClick={toggleHeat}
           aria-pressed={showHeat}
@@ -312,6 +314,7 @@ function SceneOverlay({ demo }: { demo: ReturnType<typeof useAutoDemo> }) {
         </button>
       </div>
       {demo.current && <DemoCaption demo={demo} />}
+      <GenPanel />
       {inside != null && (
         <div className="pointer-events-none absolute bottom-3 left-3 z-[60] flex items-stretch overflow-hidden rounded-[8px] bg-cr-bg/90 text-[12.5px]">
           <span className="flex items-baseline gap-1.5 px-2.5 py-1.5">

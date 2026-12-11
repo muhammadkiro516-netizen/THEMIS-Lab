@@ -2,7 +2,9 @@ import { useEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { CAMERAS, CAPACITY } from "@/cabin/layout";
-import { crowdGroupRef, crowdRef, lightKey } from "@/cabin/shared";
+import { crowdGroupRef, crowdRef, genPropsRef, lightKey } from "@/cabin/shared";
+import { genBus } from "@/cabin/generalization";
+import { GX, GZ } from "@/cabin/vision";
 import { useCabinLab, visionBus, type Lighting } from "@/cabin/useCabinLab";
 import { FISH_SIZE, SATURATION_COVERAGE, SATURATION_FLOOR, THETA_MAX, calibrate, processFrame, type CamResult } from "@/cabin/vision";
 import type { FromWorker, ToWorker } from "@/cabin/vision.worker";
@@ -82,6 +84,59 @@ function fxFor(l: Lighting, cam: number, clean: boolean): CamFx {
   ][cam] as [number, number];
   const obstruct = !clean && l === "blocked" && cam === 1 ? 1 : 0;
   return { exposure, noise, glare, glarePos, obstruct };
+}
+
+/**
+ * Fusi 4 kamera (dipakai demo DAN uji generalisasi — satu-satunya jalur).
+ * Kalibrasi per zona lalu dirata-rata: kerumunan yang menumpuk di satu
+ * ujung gerbong tidak "teredam" oleh zona yang kosong.
+ */
+function fuse(res: CamResult[]) {
+  let wRead = 0;
+  let wOcc = 0;
+  let occSum = 0;
+  let occW = 0;
+  let confSum = 0;
+  for (let c = 0; c < res.length; c++) {
+    confSum += res[c].confidence;
+    // Kamera dengan keyakinan < 0,5 tidak ikut dihitung (zonanya abu-abu).
+    if (res[c].confidence < 0.5) continue;
+    const w = res[c].readable;
+    wRead += w;
+    wOcc += res[c].coverage * w;
+    occSum += calibrate(res[c].coverage) * w;
+    occW += w;
+  }
+  const coverage = wRead > 0 ? wOcc / wRead : 0;
+  const confidence = confSum / res.length;
+  const saturated = coverage >= SATURATION_COVERAGE;
+  const measured = occW > 0 ? (saturated ? Math.max(SATURATION_FLOOR, occSum / occW) : occSum / occW) : 0;
+  return { coverage, confidence, saturated, measured, usable: confidence >= 0.5 };
+}
+
+/** Gambar kecil 64×64 dari bingkai fisheye (baris WebGL dibalik). */
+function thumbOf(buf: Uint8Array): string {
+  if (typeof document === "undefined") return "";
+  const N = 64;
+  const cv = document.createElement("canvas");
+  cv.width = N;
+  cv.height = N;
+  const ctx = cv.getContext("2d");
+  if (!ctx) return "";
+  const img = ctx.createImageData(N, N);
+  for (let y = 0; y < N; y++)
+    for (let x = 0; x < N; x++) {
+      const sx = Math.floor((x / N) * FISH_SIZE);
+      const sy = FISH_SIZE - 1 - Math.floor((y / N) * FISH_SIZE);
+      const si = (sy * FISH_SIZE + sx) * 4;
+      const di = (y * N + x) * 4;
+      img.data[di] = buf[si];
+      img.data[di + 1] = buf[si + 1];
+      img.data[di + 2] = buf[si + 2];
+      img.data[di + 3] = 255;
+    }
+  ctx.putImageData(img, 0, 0);
+  return cv.toDataURL("image/png");
 }
 
 export function VisionDriver() {
@@ -211,9 +266,12 @@ export function VisionDriver() {
   }, []);
 
   /** Render satu kamera fisheye ke fishRT (tanpa membaca piksel). */
-  const render = (cam: number, fx: CamFx) => {
+  const render = (cam: number, fx: CamFx, pose?: { height: number; tilt: number; dir: number }) => {
     const [x, y, z] = CAMERAS[cam].position;
-    rig.cubeCam.position.set(x, y, z);
+    rig.cubeCam.position.set(x, pose ? pose.height : y, z);
+    // Uji generalisasi: kamera terpasang sedikit miring (pipeline tetap memakai kalibrasi nominal).
+    const t = pose ? (pose.tilt * Math.PI) / 180 : 0;
+    rig.cubeCam.rotation.set(t * Math.cos(pose?.dir ?? 0), 0, t * Math.sin(pose?.dir ?? 0));
     rig.cubeCam.updateMatrixWorld(true);
     rig.cubeCam.update(gl, scene);
     const u = rig.mat.uniforms;
@@ -238,10 +296,95 @@ export function VisionDriver() {
     return Promise.resolve();
   };
 
+  // ── Uji generalisasi: urutan tetap 4 acuan → 4 bingkai → fusi, pipeline sama ──
+  const gen = useRef({
+    sc: null as unknown,
+    phase: "ref" as "ref" | "frame",
+    cam: 0,
+    wait: 0,
+    pending: false,
+    refs: [0, 1, 2, 3].map(() => new Uint8Array(S2 * 4)),
+    masks: [0, 1, 2, 3].map(() => new Uint8Array(S2)),
+    cells: [new Float32Array(GX * GZ), new Float32Array(GX * GZ), new Float32Array(GX * GZ)] as const,
+    results: [] as CamResult[],
+    thumb: "",
+  });
+  const genFrame = (now: number) => {
+    const g = gen.current;
+    const sc = genBus.scenario;
+    if (!sc || !genBus.resolve) return;
+    if (g.sc !== sc) {
+      g.sc = sc;
+      g.phase = "ref";
+      g.cam = 0;
+      g.wait = 2; // dua bingkai: mesh penumpang/koper sudah diperbarui
+      g.results = [];
+      g.pending = false;
+    }
+    if (g.pending || now < genBus.holdUntil) return;
+    if (g.wait > 0) {
+      g.wait--;
+      return;
+    }
+    const pose = { height: sc.camHeight, tilt: sc.tilt, dir: sc.tiltDir };
+    const c = g.cam;
+    if (g.phase === "ref") {
+      const cg = crowdGroupRef.current;
+      const pg = genPropsRef.current;
+      if (cg) cg.visible = false;
+      if (pg) pg.visible = false;
+      render(c, fxFor(sc.light, c, true), pose);
+      if (cg) cg.visible = true;
+      if (pg) pg.visible = true;
+      g.pending = true;
+      readback(g.refs[c]).then(
+        () => {
+          g.pending = false;
+          if (g.sc !== sc) return;
+          g.cam++;
+          if (g.cam === CAMERAS.length) {
+            g.phase = "frame";
+            g.cam = 0;
+          }
+        },
+        () => {
+          g.pending = false;
+        },
+      );
+      return;
+    }
+    const fx = fxFor(sc.light, c, false);
+    render(c, fx, pose);
+    const buf = new Uint8Array(S2 * 4);
+    g.pending = true;
+    readback(buf).then(
+      () => {
+        g.pending = false;
+        if (g.sc !== sc) return;
+        g.results[c] = processFrame(c, buf, g.refs[c], g.masks[c], g.cells[0], g.cells[1], g.cells[2], fx.noise);
+        if (c === 0) g.thumb = thumbOf(buf);
+        g.cam++;
+        if (g.cam === CAMERAS.length) {
+          const f = fuse(g.results);
+          const done = genBus.resolve;
+          genBus.resolve = null;
+          done?.({ measured: f.measured, confidence: f.confidence, saturated: f.saturated, thumb: g.thumb });
+        }
+      },
+      () => {
+        g.pending = false;
+      },
+    );
+  };
+
   useFrame((_, delta) => {
     const lab = useCabinLab.getState();
     const s = state.current;
     const now = performance.now();
+    if (genBus.active) {
+      genFrame(now);
+      return;
+    }
     const dtMs = delta * 1000;
     // Kualitas adaptif: laptop lambat → kamera di-sampling lebih jarang,
     // animasi 3D tetap mulus.
@@ -348,30 +491,9 @@ export function VisionDriver() {
     if (now - s.lastPublish < 250 || s.results.some((r) => !r)) return;
     s.lastPublish = now;
     const res = s.results as CamResult[];
-    // Kalibrasi per zona lalu dirata-rata: kerumunan yang menumpuk di satu
-    // ujung gerbong tidak "teredam" oleh zona yang kosong.
-    let wRead = 0;
-    let wOcc = 0;
-    let occSum = 0;
-    let occW = 0;
-    let confSum = 0;
-    for (let c = 0; c < res.length; c++) {
-      confSum += res[c].confidence;
-      // Kamera dengan keyakinan < 0,5 tidak ikut dihitung (zonanya abu-abu).
-      if (res[c].confidence < 0.5) continue;
-      const w = res[c].readable;
-      wRead += w;
-      wOcc += res[c].coverage * w;
-      occSum += calibrate(res[c].coverage) * w;
-      occW += w;
-    }
-    const coverage = wRead > 0 ? wOcc / wRead : 0;
-    const confidence = confSum / res.length;
-    const saturated = coverage >= SATURATION_COVERAGE;
-    const measured = occW > 0 ? (saturated ? Math.max(SATURATION_FLOOR, occSum / occW) : occSum / occW) : 0;
+    const { coverage, confidence, saturated, measured, usable } = fuse(res);
     const crowd = crowdRef.current;
     const inside = crowd.insideCount();
-    const usable = confidence >= 0.5;
     lab.publish({
       measured,
       coverage,

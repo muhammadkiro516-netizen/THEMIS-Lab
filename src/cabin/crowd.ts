@@ -64,6 +64,8 @@ export class Crowd {
   boarded = 0;
   alighted = 0;
   transferred = 0;
+  /** Uji generalisasi: penumpang diam di posisi akhir (tanpa naik/turun/bergeser). */
+  frozen = false;
 
   /** Jumlah penumpang yang benar-benar berada di dalam kabin. */
   insideCount(): number {
@@ -117,6 +119,7 @@ export class Crowd {
   }
 
   update(dt: number) {
+    if (this.frozen) return;
     const active = this.activeCount();
     const diff = this.target - active;
     // Laju naik/turun sebanding selisih: lonjakan besar cepat terkejar,

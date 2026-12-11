@@ -71,6 +71,12 @@ export function Dashboard() {
   useJourneyDriver(!isLive);
   useAutoAnnouncer();
 
+  // Tautan langsung ke Lab Kamera: #/dashboard?lab=3 (dipakai skrip screenshot).
+  useEffect(() => {
+    const m = window.location.hash.match(/[?&]lab=(\d+)/);
+    if (m) useCabinLab.getState().openLab(Math.min(10, Math.max(1, Number(m[1]))));
+  }, []);
+
   // Penanda siap untuk skrip screenshot.
   useEffect(() => {
     markReady(viewMode === "2d" || sceneReady);
