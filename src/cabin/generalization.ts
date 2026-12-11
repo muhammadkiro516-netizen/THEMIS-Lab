@@ -79,8 +79,11 @@ export function makeScenario(seed: number): GenScenario {
   };
 }
 
-export function makeScenarios(n: number): GenScenario[] {
-  return Array.from({ length: n }, (_, i) => makeScenario(TEST_SEED0 + i));
+/** Seed kalibrasi: 0–999. Hanya dipakai untuk menentukan ambang, tidak pernah untuk melaporkan akurasi. */
+export const CALIB_SEED_MAX = 999;
+
+export function makeScenarios(n: number, seed0 = TEST_SEED0): GenScenario[] {
+  return Array.from({ length: n }, (_, i) => makeScenario(seed0 + i));
 }
 
 const SHIRT: Record<PaletteKind, number[]> = {
@@ -206,7 +209,17 @@ export interface GenRow {
   usable: boolean;
   /** Skenario jenuh yang ditangani benar (lapor jenuh & kebenaran ≥ 75%). */
   satOk: boolean;
+  /** Data mentah fusi (untuk pengaman saturasi): lantai tertutup gabungan & per kamera. */
+  raw?: GenRaw;
   thumb?: string;
+}
+
+export interface GenRaw {
+  /** Lantai tertutup ÷ lantai terbaca, gabungan kamera yang yakin (0..1). */
+  coverage: number;
+  camCoverage: number[];
+  camReadable: number[];
+  camConfidence: number[];
 }
 
 export function makeRow(sc: GenScenario, count: number, measured: number, confidence: number, saturated: boolean): GenRow {
@@ -356,6 +369,7 @@ export interface GenMeasure {
   confidence: number;
   saturated: boolean;
   thumb: string;
+  raw?: GenRaw;
 }
 
 /** Diisi oleh runner; dibaca VisionDriver & GenProps tiap bingkai (tanpa React). */

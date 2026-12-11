@@ -6,6 +6,7 @@ import { TrainDiagram2D } from "@/components/view/TrainDiagram2D";
 import { seeded, markReady } from "@/lib/shot";
 import { dec } from "@/lib/format";
 import { cn } from "@/lib/cn";
+import { GenCompare } from "@/components/uji/GenCompare";
 
 const Scene = lazy(() => import("@/three/Scene").then((m) => ({ default: m.Scene })));
 
@@ -103,6 +104,10 @@ export function median(xs: number[]): number | null {
 
 export function Uji() {
   const [stage, setStage] = useState<"intro" | "practice" | "test" | "done">("intro");
+  // Bagian halaman: uji 2D/3D (bawaan) atau hasil uji generalisasi kamera (#/uji?bagian=generalisasi).
+  const [bagian, setBagian] = useState<"uji" | "gen">(() =>
+    window.location.hash.includes("bagian=generalisasi") ? "gen" : "uji",
+  );
   const [inisial, setInisial] = useState("");
   const [sesi] = useState(() => `S${Date.now().toString(36).toUpperCase()}`);
   const plan = useMemo(() => makeSession([...sesi].reduce((a, c) => a * 31 + c.charCodeAt(0), 7) >>> 0), [sesi]);
@@ -164,7 +169,33 @@ export function Uji() {
         <a href="#/dashboard" className="inline-flex items-center gap-1.5 rounded-[10px] px-2.5 py-2 text-[14px] font-semibold hover:bg-tint">
           <ArrowLeft size={15} /> Dasbor
         </a>
-        <h1 className="text-[18px] font-bold">Uji 2D lawan 3D</h1>
+        <h1 className="text-[18px] font-bold">Uji</h1>
+        {stage === "intro" && (
+          <div className="flex gap-1 rounded-[12px] bg-tint p-1" role="tablist" aria-label="Bagian uji">
+            {(
+              [
+                ["uji", "2D lawan 3D"],
+                ["gen", "Generalisasi kamera"],
+              ] as const
+            ).map(([k, label]) => (
+              <button
+                key={k}
+                role="tab"
+                aria-selected={bagian === k}
+                onClick={() => {
+                  setBagian(k);
+                  window.history.replaceState(null, "", k === "gen" ? "#/uji?bagian=generalisasi" : "#/uji");
+                }}
+                className={cn(
+                  "rounded-[9px] px-3 py-1.5 text-[14px] font-semibold transition-colors",
+                  bagian === k ? "bg-primary text-white" : "text-muted hover:text-ink",
+                )}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        )}
         {q && (
           <span className="ml-auto text-[15px] font-semibold">
             {stage === "practice" ? `Latihan ${qi + 1} dari 2` : `Soal ${qi + 1} dari ${questions.length}`} · tampilan {q.mode}
@@ -172,7 +203,9 @@ export function Uji() {
         )}
       </header>
 
-      {stage === "intro" && (
+      {stage === "intro" && bagian === "gen" && <GenCompare />}
+
+      {stage === "intro" && bagian === "uji" && (
         <main className="mx-auto flex max-w-[640px] flex-1 flex-col justify-center gap-4 px-4 py-10">
           <h2 className="text-[28px] font-bold leading-tight">Mana yang lebih cepat dibaca petugas: 2D atau 3D?</h2>
           <p className="text-[16px] leading-relaxed text-muted">

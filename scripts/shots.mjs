@@ -2,7 +2,7 @@
 //   node scripts/shots.mjs            # build + preview :4173 + semua screenshot
 //   node scripts/shots.mjs --no-build # pakai dist/ yang sudah ada
 //   SHOTS=03,06 node scripts/shots.mjs --no-build   # sebagian saja
-// Hasil: docs/shots/final/*.png, docs/generalization/result.{json,csv}
+// Hasil: docs/shots/final/*.png
 import { spawn, execSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
 import { resolve, dirname } from "node:path";
@@ -175,7 +175,14 @@ if (want("12")) {
 }
 
 // 09–11 Lab Kamera
-if (want("09") || want("10") || want("11") || want("lab")) {
+// 11 Uji generalisasi: sebelum vs sesudah pengaman saturasi (data: src/data/genCompare.json).
+// Hasil uji awal (docs/generalization/result.json) TIDAK ditimpa; data baru dibuat scripts/gen-run.mjs.
+if (want("11")) {
+  await open(page, "#/uji?bagian=generalisasi", 1200);
+  await shot(page, "11_uji_generalisasi.png", { fullPage: true });
+}
+
+if (want("09") || want("10") || want("lab")) {
   await open(page, "#/dashboard?shot=1&scenario=peak_hour&lab=3&labn=120", 9000);
   if (want("09")) await shot(page, "09_lab_120_penumpang.png");
   if (want("10")) await shot(page, "10_lab_denah_lantai.png", { clip: await page.locator('[data-shot="denah"]').boundingBox() });
@@ -199,18 +206,6 @@ if (want("09") || want("10") || want("11") || want("lab")) {
       console.log("✓ lab_sebelum_sesudah.png");
       await cmp.context().close();
     }
-  }
-  if (want("11")) {
-    await page.getByRole("button", { name: /Uji generalisasi/ }).click();
-    await page.getByRole("button", { name: "Jalankan 200 skenario" }).click();
-    await page.waitForFunction(() => !!window.__genResult, null, { timeout: 8 * 60 * 1000, polling: 1000 });
-    await page.waitForTimeout(1200);
-    await shot(page, "11_uji_generalisasi.png");
-    const res = await page.evaluate(() => window.__genResult);
-    writeFileSync(resolve(GEN, "result.json"), JSON.stringify(res, null, 2));
-    const cols = Object.keys(res.rows[0]);
-    writeFileSync(resolve(GEN, "result.csv"), [cols.join(","), ...res.rows.map((r) => cols.map((c) => r[c]).join(","))].join("\n"));
-    console.log("✓ docs/generalization/result.json, result.csv");
   }
 }
 

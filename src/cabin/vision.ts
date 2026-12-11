@@ -283,6 +283,34 @@ export const SATURATION_COVERAGE = 0.87;
 /** Batas bawah okupansi yang masih pasti saat kamera jenuh. */
 export const SATURATION_FLOOR = 0.75;
 
+/**
+ * Pengaman saturasi. Kamera plafon MEREMEHKAN gerbong yang sangat padat
+ * (lihat docs/GENERALIZATION.md), jadi gerbong dikunci minimal Padat (≥75%)
+ * dan tidak pernah direkomendasikan bila:
+ *   - lantai bebas yang terlihat di zona kamera terpadat < minFreeFloor, ATAU
+ *   - kepadatan terukur ≥ maxDensity.
+ * Ambang dipilih HANYA dari seed kalibrasi 0–199 (scripts/gen-guard.mjs):
+ * syarat nol rekomendasi berbahaya untuk gerbong ≥100%, lalu F1 status tertinggi.
+ * Seed uji (10000+) tidak dipakai untuk memilih ambang.
+ */
+export interface SatGuard {
+  minFreeFloor: number;
+  maxDensity: number;
+}
+/** Dipilih oleh scripts/gen-guard.mjs dari 32 gerbong ≥100% di seed kalibrasi 0–199 (lihat guard_selection.json). */
+export const SAT_GUARD: SatGuard = { minFreeFloor: 0.47, maxDensity: 0.41 };
+
+/** Lantai bebas terlihat di zona kamera terpadat (kamera yakin saja); 1 bila tidak ada. */
+export function zoneFreeFloor(camCoverage: number[], camConfidence: number[]): number {
+  let m = 1;
+  for (let i = 0; i < camCoverage.length; i++) if (camConfidence[i] >= 0.5) m = Math.min(m, 1 - camCoverage[i]);
+  return m;
+}
+
+export function satGuardTrips(freeFloor: number, measured: number, g: SatGuard = SAT_GUARD): boolean {
+  return freeFloor < g.minFreeFloor || measured >= g.maxDensity;
+}
+
 export function calibrate(coverage: number): number {
   const c = clamp01(coverage);
   for (let i = 1; i < CALIBRATION.length; i++) {

@@ -6,7 +6,17 @@ import { crowdGroupRef, crowdRef, genPropsRef, lightKey } from "@/cabin/shared";
 import { genBus } from "@/cabin/generalization";
 import { GX, GZ } from "@/cabin/vision";
 import { useCabinLab, visionBus, type Lighting } from "@/cabin/useCabinLab";
-import { FISH_SIZE, SATURATION_COVERAGE, SATURATION_FLOOR, THETA_MAX, calibrate, processFrame, type CamResult } from "@/cabin/vision";
+import {
+  FISH_SIZE,
+  SATURATION_COVERAGE,
+  SATURATION_FLOOR,
+  THETA_MAX,
+  calibrate,
+  processFrame,
+  satGuardTrips,
+  zoneFreeFloor,
+  type CamResult,
+} from "@/cabin/vision";
 import type { FromWorker, ToWorker } from "@/cabin/vision.worker";
 
 const S2 = FISH_SIZE * FISH_SIZE;
@@ -109,9 +119,20 @@ function fuse(res: CamResult[]) {
   }
   const coverage = wRead > 0 ? wOcc / wRead : 0;
   const confidence = confSum / res.length;
-  const saturated = coverage >= SATURATION_COVERAGE;
-  const measured = occW > 0 ? (saturated ? Math.max(SATURATION_FLOOR, occSum / occW) : occSum / occW) : 0;
-  return { coverage, confidence, saturated, measured, usable: confidence >= 0.5 };
+  const rawMeasured = occW > 0 ? occSum / occW : 0;
+  // Jenuh lama (lantai tertutup ≥ 87%) ATAU pengaman saturasi (ambang dari seed kalibrasi).
+  const guarded =
+    occW > 0 &&
+    satGuardTrips(
+      zoneFreeFloor(
+        res.map((r) => r.coverage),
+        res.map((r) => r.confidence),
+      ),
+      rawMeasured,
+    );
+  const saturated = coverage >= SATURATION_COVERAGE || guarded;
+  const measured = saturated ? Math.max(SATURATION_FLOOR, rawMeasured) : rawMeasured;
+  return { coverage, confidence, saturated, guarded, measured, rawMeasured, usable: confidence >= 0.5 };
 }
 
 /** Gambar kecil 64×64 dari bingkai fisheye (baris WebGL dibalik). */
@@ -368,7 +389,21 @@ export function VisionDriver() {
           const f = fuse(g.results);
           const done = genBus.resolve;
           genBus.resolve = null;
-          done?.({ measured: f.measured, confidence: f.confidence, saturated: f.saturated, thumb: g.thumb });
+          // Uji mencatat hasil TANPA pengaman (logika lama); pengaman diterapkan di genEval
+          // dari data mentah, supaya sebelum vs sesudah dihitung dari tangkapan yang sama.
+          const satOld = f.coverage >= SATURATION_COVERAGE;
+          done?.({
+            measured: satOld ? Math.max(SATURATION_FLOOR, f.rawMeasured) : f.rawMeasured,
+            confidence: f.confidence,
+            saturated: satOld,
+            thumb: g.thumb,
+            raw: {
+              coverage: f.coverage,
+              camCoverage: g.results.map((r) => r.coverage),
+              camReadable: g.results.map((r) => r.readable),
+              camConfidence: g.results.map((r) => r.confidence),
+            },
+          });
         }
       },
       () => {
@@ -491,7 +526,7 @@ export function VisionDriver() {
     if (now - s.lastPublish < 250 || s.results.some((r) => !r)) return;
     s.lastPublish = now;
     const res = s.results as CamResult[];
-    const { coverage, confidence, saturated, measured, usable } = fuse(res);
+    const { coverage, confidence, saturated, guarded, measured, usable } = fuse(res);
     const crowd = crowdRef.current;
     const inside = crowd.insideCount();
     lab.publish({
@@ -510,6 +545,7 @@ export function VisionDriver() {
       transferring: crowd.agents.reduce((n, a) => n + (a.state === "transfer" ? 1 : 0), 0),
       usable,
       saturated,
+      guarded: guarded && coverage < SATURATION_COVERAGE,
     });
 
     // Keyakinan & status jenuh kamera ikut ke dasbor (Isyarat Peron: "tidak pasti").

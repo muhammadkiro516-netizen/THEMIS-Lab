@@ -1,8 +1,11 @@
 import { create } from "zustand";
+import { isShotMode } from "@/lib/shot";
 import { Crowd } from "@/cabin/crowd";
 import { crowdRef } from "@/cabin/shared";
 import { useCabinLab } from "@/cabin/useCabinLab";
 import {
+  CALIB_SEED_MAX,
+  TEST_SEED0,
   byFactor,
   genBus,
   makeRow,
@@ -23,7 +26,8 @@ interface GenState {
   finishedAt: number;
   cancelled: boolean;
   setOpen: (o: boolean) => void;
-  start: (n: number) => Promise<void>;
+  /** seed0: bawaan seed uji (10000). Seed < 1000 = seed kalibrasi. */
+  start: (n: number, seed0?: number) => Promise<void>;
   cancel: () => void;
 }
 
@@ -31,8 +35,12 @@ const LIGHT_ORDER = { day: 0, glare: 1, night: 2 } as const;
 
 /** Hasil terakhir untuk skrip Playwright (docs/generalization). */
 export function exportResult(rows: GenRow[]) {
+  const s0 = rows.length ? Math.min(...rows.map((r) => r.seed)) : TEST_SEED0;
   return {
-    note: "Uji generalisasi Lab Kamera THEMIS · data simulasi · seed uji mulai 10000 (kalibrasi 0–999)",
+    note:
+      s0 <= CALIB_SEED_MAX
+        ? "Lab Kamera THEMIS · data simulasi · SEED KALIBRASI (0–999) — hanya untuk menentukan ambang"
+        : "Uji generalisasi Lab Kamera THEMIS · data simulasi · seed uji mulai 10000 (kalibrasi 0–999)",
     generatedAt: new Date().toISOString(),
     summary: summarize(rows),
     byFactor: byFactor(rows),
@@ -51,10 +59,10 @@ export const useGen = create<GenState>((set, get) => ({
   cancelled: false,
   setOpen: (open) => set({ open }),
   cancel: () => set({ cancelled: true }),
-  start: async (n) => {
+  start: async (n, seed0 = TEST_SEED0) => {
     if (get().running) return;
     // Lampu dikelompokkan agar transisi cahaya (400 ms) hanya terjadi 2×; hasil tidak bergantung urutan.
-    const scs = makeScenarios(n).sort((a, b) => LIGHT_ORDER[a.light] - LIGHT_ORDER[b.light]);
+    const scs = makeScenarios(n, seed0).sort((a, b) => LIGHT_ORDER[a.light] - LIGHT_ORDER[b.light]);
     set({ running: true, total: n, done: 0, rows: [], cancelled: false, startedAt: performance.now(), finishedAt: 0 });
     genBus.active = true;
     const rows: GenRow[] = [];
@@ -86,7 +94,7 @@ export const useGen = create<GenState>((set, get) => ({
           }, 300);
         });
         if (!m) break;
-        rows.push({ ...makeRow(sc, p.count, m.measured, m.confidence, m.saturated), thumb: m.thumb });
+        rows.push({ ...makeRow(sc, p.count, m.measured, m.confidence, m.saturated), raw: m.raw, thumb: m.thumb });
         if (i % 4 === 3 || i === scs.length - 1) set({ done: rows.length, rows: [...rows] });
         await new Promise((r) => setTimeout(r, 0)); // beri napas ke browser
       }
@@ -102,3 +110,11 @@ export const useGen = create<GenState>((set, get) => ({
     }
   },
 }));
+
+// Kendali skrip (hanya mode ?shot=1): scripts/gen-run.mjs menjalankan seed kalibrasi & seed uji.
+if (typeof window !== "undefined" && isShotMode()) {
+  (window as unknown as Record<string, unknown>).__themisGen = (n: number, seed0: number) => {
+    (window as unknown as Record<string, unknown>).__genResult = undefined;
+    return useGen.getState().start(n, seed0);
+  };
+}

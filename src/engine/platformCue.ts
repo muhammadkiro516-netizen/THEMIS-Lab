@@ -72,12 +72,21 @@ export function cueFor(
   };
 }
 
-/** Gerbong dengan keterisian terendah di antara cue yang pasti. */
+/**
+ * Boleh dijadikan tujuan? Tidak untuk: tidak pasti, Padat, atau dikunci
+ * pengaman saturasi (kamera jenuh). Gerbong seperti itu tidak pernah
+ * direkomendasikan, berapa pun angka persennya.
+ */
+export function recommendable(c: CarCue): boolean {
+  return c.level != null && c.level < 3 && !c.saturated && c.percent != null;
+}
+
+/** Gerbong dengan keterisian terendah di antara cue yang boleh direkomendasikan; null bila tidak ada. */
 export function bestCar(cues: CarCue[]): number | null {
   let best: CarCue | null = null;
   for (const c of cues) {
-    if (c.level == null || c.percent == null) continue;
-    if (!best || c.percent < (best.percent ?? Infinity)) best = c;
+    if (!recommendable(c)) continue;
+    if (!best || (c.percent ?? Infinity) < (best.percent ?? Infinity)) best = c;
   }
   return best ? best.carId : null;
 }
@@ -89,25 +98,34 @@ export const MAX_SHIFT = 2;
  * Kalimat untuk papan di posisi gerbong `carId`.
  * Arah "depan" = menuju gerbong 1.
  */
+/** Gerbong tujuan yang disarankan papan di posisi `carId` (null = tidak menyarankan pindah). */
+export function signTarget(cues: CarCue[], carId: number): number | null {
+  const here = cues.find((c) => c.carId === carId);
+  if (!here || here.level == null || here.level === 1) return null;
+  let pick: CarCue | null = null;
+  for (const c of cues) {
+    if (c.level !== 1 || !recommendable(c)) continue;
+    const d = Math.abs(c.carId - carId);
+    if (d === 0 || d > MAX_SHIFT) continue;
+    if (
+      !pick ||
+      d < Math.abs(pick.carId - carId) ||
+      (d === Math.abs(pick.carId - carId) && (c.percent ?? Infinity) < (pick.percent ?? Infinity))
+    ) {
+      pick = c;
+    }
+  }
+  return pick ? pick.carId : null;
+}
+
 export function signAdvice(cues: CarCue[], carId: number): string {
   const here = cues.find((c) => c.carId === carId);
   if (!here || here.level == null) {
     return "Info gerbong ini tidak pasti. Tanyakan petugas peron.";
   }
   if (here.level === 1) return "Tunggu di sini.";
-  let pick: CarCue | null = null;
-  for (const c of cues) {
-    if (c.level !== 1 || c.percent == null) continue;
-    const d = Math.abs(c.carId - carId);
-    if (d === 0 || d > MAX_SHIFT) continue;
-    if (
-      !pick ||
-      d < Math.abs(pick.carId - carId) ||
-      (d === Math.abs(pick.carId - carId) && c.percent < (pick.percent ?? Infinity))
-    ) {
-      pick = c;
-    }
-  }
+  const target = signTarget(cues, carId);
+  const pick = target == null ? null : cues.find((c) => c.carId === target);
   if (!pick) {
     return "Semua gerbong dekat sini padat. Tunggu kereta berikutnya bila memungkinkan.";
   }

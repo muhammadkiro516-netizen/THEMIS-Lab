@@ -1,0 +1,172 @@
+{
+ "note": "Digital twin, bukan kamera nyata. Seed uji 10000–10199 sama dengan uji awal. Ambang dari seed kalibrasi 0–199.",
+ "generatedAt": "2026-12-11T11:30:01.268Z",
+ "seeds": [
+  10000,
+  10199
+ ],
+ "guard": {
+  "minFreeFloor": 0.47,
+  "maxDensity": 0.41
+ },
+ "trains": {
+  "count": 1000,
+  "seed": 2026,
+  "cars": 10
+ },
+ "repro": {
+  "within1": 193,
+  "n": 200,
+  "maxDiff": 38
+ },
+ "runAwal": {
+  "n": 200,
+  "unsure": 41,
+  "unsureByTruth": [
+   18,
+   9,
+   14
+  ],
+  "confusion": [
+   [
+    54,
+    3,
+    0
+   ],
+   [
+    16,
+    15,
+    0
+   ],
+   [
+    1,
+    34,
+    36
+   ]
+  ],
+  "f1": [
+   0.844,
+   0.361,
+   0.673
+  ],
+  "f1Macro": 0.626,
+  "mae": 17.2,
+  "maeAll": 24.2,
+  "maeUsable": 16.9,
+  "biasGe100": -32.3,
+  "nGe100": 34,
+  "ge100NotPadat": 9,
+  "locked": 0,
+  "danger": {
+   "padatAsLega": 1,
+   "ge100AsLega": 0,
+   "trains": 1000,
+   "bestPadat": 9,
+   "bestGe100": 1,
+   "signPadat": 30,
+   "signGe100": 0,
+   "signTotal": 3335,
+   "total": 40
+  }
+ },
+ "sebelum": {
+  "n": 200,
+  "unsure": 41,
+  "unsureByTruth": [
+   18,
+   9,
+   14
+  ],
+  "confusion": [
+   [
+    54,
+    3,
+    0
+   ],
+   [
+    16,
+    15,
+    0
+   ],
+   [
+    1,
+    35,
+    35
+   ]
+  ],
+  "f1": [
+   0.844,
+   0.357,
+   0.66
+  ],
+  "f1Macro": 0.62,
+  "mae": 17,
+  "maeAll": 24.3,
+  "maeUsable": 16.9,
+  "biasGe100": -32.4,
+  "nGe100": 34,
+  "ge100NotPadat": 10,
+  "locked": 0,
+  "danger": {
+   "padatAsLega": 1,
+   "ge100AsLega": 0,
+   "trains": 1000,
+   "bestPadat": 6,
+   "bestGe100": 1,
+   "signPadat": 41,
+   "signGe100": 0,
+   "signTotal": 3297,
+   "total": 48
+  }
+ },
+ "sesudah": {
+  "n": 200,
+  "unsure": 41,
+  "unsureByTruth": [
+   18,
+   9,
+   14
+  ],
+  "confusion": [
+   [
+    52,
+    0,
+    5
+   ],
+   [
+    12,
+    2,
+    17
+   ],
+   [
+    1,
+    0,
+    70
+   ]
+  ],
+  "f1": [
+   0.852,
+   0.121,
+   0.859
+  ],
+  "f1Macro": 0.611,
+  "mae": 11.6,
+  "maeAll": 22.6,
+  "maeUsable": 14.8,
+  "biasGe100": -26.9,
+  "nGe100": 34,
+  "ge100NotPadat": 0,
+  "locked": 92,
+  "danger": {
+   "padatAsLega": 1,
+   "ge100AsLega": 0,
+   "trains": 1000,
+   "bestPadat": 3,
+   "bestGe100": 0,
+   "signPadat": 44,
+   "signGe100": 0,
+   "signTotal": 3374,
+   "total": 48
+  }
+ }
+}

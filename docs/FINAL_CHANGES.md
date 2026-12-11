@@ -102,3 +102,25 @@ lebih lemah bisa berbeda (render adaptif tetap aktif). Skrip ukur ada di catatan
 - Uji generalisasi 200 skenario butuh ±1–2 menit dan menahan animasi Lab selama berjalan.
 - Hasil uji 2D/3D baru ada setelah orang sungguhan mengerjakannya; jangan mengutip angka sebelum ada data.
 - Suara pengumuman memakai suara browser; bila tidak ada suara Indonesia, panel memberi tahu.
+
+## Putaran 2 · status, rekomendasi berbahaya, pengaman saturasi (11 Des 2026)
+
+- Uji generalisasi dievaluasi ulang pada seed uji yang SAMA (10000–10199): confusion matrix 3×3 Lega/Sedang/Padat,
+  F1 makro, "rekomendasi berbahaya" (gerbong yang aslinya Padat/≥100% diberi Lega, jadi PALING LEGA, atau jadi tujuan
+  saran papan), jumlah TIDAK PASTI. Rincian dan angka: `docs/GENERALIZATION.md` Bagian 2. Bagian 1 tidak diubah.
+- **Pengaman saturasi** (`src/cabin/vision.ts`, `SAT_GUARD`): lantai bebas di zona kamera terpadat < 0,47 ATAU
+  kepadatan terukur ≥ 0,41 → status dikunci Padat (≥75%) dan gerbong tidak pernah direkomendasikan. Ambang = selubung
+  32 gerbong ≥100% di seed kalibrasi 0–199 (`scripts/gen-guard.mjs`); seed uji tidak dipakai.
+- `bestCar` dan mesin saran dasbor (`rankTargets`) tidak lagi memilih gerbong berstatus Padat / terkunci;
+  `signTarget` dipisah dari `signAdvice` agar bisa diuji.
+- Lab Kamera menampilkan "dikunci pengaman" bila kuncinya berasal dari pengaman (bukan jenuh ≥87%). Akibatnya Lab
+  pada 120 penumpang (60%) kini melapor "≥75% · Padat" (lihat screenshot 09) — ini harga pengaman yang tercatat.
+- `/#/uji?bagian=generalisasi`: tabel sebelum/sesudah + confusion matrix, berlabel "digital twin, bukan kamera nyata".
+- Tes baru `src/cabin/__tests__/satGuard.test.ts` (6 tes): gerbong ≥100% tidak pernah jadi bestCar / tujuan papan,
+  termasuk pada keluaran pipeline seed uji. Total 44 tes lulus.
+- Data: `docs/generalization/raw_calib.json`, `raw_test.json`, `guard_selection.json`, `compare.json`.
+  Alur: `node scripts/gen-run.mjs` → `gen-guard.mjs` → `gen-compare.mjs` → `gen-report.mjs`.
+- Keputusan: "Sebelum" dan "Sesudah" dihitung dari run ulang yang sama (data mentah per kamera tidak tersimpan di run
+  awal); run awal tetap ditampilkan sebagai kolom sendiri. PALING LEGA dan saran papan diuji pada 1000 rangkaian acak
+  berisi 10 skenario uji (seed 2026), karena uji generalisasi mengukur satu gerbong per skenario.
+- Screenshot 09, 10, 11, lab_sebelum_sesudah diperbarui.

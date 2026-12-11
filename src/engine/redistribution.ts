@@ -1,4 +1,4 @@
-import { REDISTRIBUTION_ENABLED, REDISTRIBUTION_MIN_DIFF } from "@/lib/constants";
+import { OCCUPANCY_YELLOW_MAX, REDISTRIBUTION_ENABLED, REDISTRIBUTION_MIN_DIFF } from "@/lib/constants";
 import type { CarOccupancy, RedistributionResult } from "@/types";
 
 interface CarLike {
@@ -70,6 +70,8 @@ export function rankTargets<T extends CarLike>(cars: T[], source: CarLike): { ca
     .filter(
       (c) =>
         c.carId !== source.carId &&
+        // Gerbong Padat (termasuk yang dikunci pengaman saturasi, ≥75%) tidak pernah jadi tujuan.
+        c.occupancyRatio < OCCUPANCY_YELLOW_MAX &&
         source.occupancyRatio - c.occupancyRatio >= REDISTRIBUTION_MIN_DIFF,
     )
     .map((car) => ({ car, score: targetScore(source, car) }))

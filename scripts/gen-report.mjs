@@ -109,6 +109,129 @@ ${r.byFactor.map((f) => `| ${f.factor} | ${f.value} | ${f.n} | ${d(f.mae)} |`).j
 - Semua ini simulasi; angka di sini bukan akurasi di kereta sungguhan.
 
 Berkas: \`docs/generalization/result.json\`, \`docs/generalization/result.csv\`.
-`;
+${guardSection()}`;
 writeFileSync(resolve(ROOT, "docs/GENERALIZATION.md"), md);
 console.log("✓ docs/GENERALIZATION.md");
+
+/* ───────── Bagian 2: status, rekomendasi berbahaya, pengaman saturasi ───────── */
+function guardSection() {
+  const cmpPath = resolve(ROOT, "docs/generalization/compare.json");
+  const selPath = resolve(ROOT, "docs/generalization/guard_selection.json");
+  let c, sel;
+  try {
+    c = JSON.parse(readFileSync(cmpPath, "utf8"));
+    sel = JSON.parse(readFileSync(selPath, "utf8"));
+  } catch {
+    return "";
+  }
+  const cls = ["Lega", "Sedang", "Padat"];
+  const cm = (e) =>
+    `| Asli \\ terdeteksi | Lega | Sedang | Padat | Tidak pasti |\n| --- | --- | --- | --- | --- |\n` +
+    e.confusion.map((row, i) => `| ${cls[i]} | ${row.join(" | ")} | ${e.unsureByTruth[i]} |`).join("\n");
+  const g100 = (e) => e.danger.ge100AsLega + e.danger.bestGe100 + e.danger.signGe100;
+  const A = c.runAwal, B = c.sebelum, S = c.sesudah;
+  const row = (label, f) => `| ${label} | ${f(A)} | ${f(B)} | ${f(S)} |`;
+  const f3 = (v) => d(v, 3);
+  const pt = (v) => (v == null ? "–" : `${d(v)} poin`);
+  const t = sel.tradeoff;
+  const gl = (g) =>
+    g.minFreeFloor > 0 ? `lantai bebas < ${d(g.minFreeFloor, 2)} atau kepadatan ≥ ${d(g.maxDensity, 2)}` : `hanya kepadatan ≥ ${d(g.maxDensity, 2)}`;
+  // Gerbong Padat yang masih bisa direkomendasikan sesudah pengaman (sumber bahaya yang tersisa).
+  const leftovers = S.confusion[2][0] + S.confusion[2][1];
+  return `
+---
+
+# Bagian 2 · Status, rekomendasi berbahaya, dan pengaman saturasi
+
+Ditambahkan setelah uji awal. **Angka di Bagian 1 tidak diubah.** Seed uji sama (${c.seeds[0]}–${c.seeds[1]}).
+Digital twin, bukan kamera nyata.
+
+Status: Lega < 40%, Sedang 40–69%, Padat ≥ 70% (ambang yang sama dengan aplikasi). Skenario TIDAK PASTI
+(keyakinan < 0,5) tidak masuk matriks dan dihitung terpisah.
+
+**Rekomendasi berbahaya** = gerbong yang aslinya Padat (≥ 70%, termasuk ≥ 100%) (1) diberi status Lega, (2) dipilih
+\`bestCar\` (papan "PALING LEGA"), atau (3) dijadikan tujuan saran papan \`signAdvice\`. Karena uji memakai satu gerbong
+per skenario, (2) dan (3) diuji pada ${c.trains.count} rangkaian acak berisi ${c.trains.cars} skenario uji berbeda
+(urutan acak tetap, seed ${c.trains.seed}); (3) dihitung untuk tiap posisi papan 1–10.
+
+## 2a–2c · Sebelum pengaman (run awal, \`result.json\`)
+
+${cm(A)}
+
+- F1 makro: **${f3(A.f1Macro)}** (Lega ${f3(A.f1[0])}, Sedang ${f3(A.f1[1])}, Padat ${f3(A.f1[2])}).
+- Rekomendasi berbahaya: **${A.danger.total}** — status Lega padahal Padat ${A.danger.padatAsLega}, PALING LEGA ke gerbong
+  Padat ${A.danger.bestPadat}, saran papan ke gerbong Padat ${A.danger.signPadat} (dari ${A.danger.signTotal} saran pindah).
+  Yang menyangkut gerbong ≥ 100%: **${g100(A)}** (PALING LEGA ${A.danger.bestGe100}).
+- Skenario TIDAK PASTI: **${A.unsure}** dari ${A.n}.
+
+Karena (b) > 0, pengaman saturasi ditambahkan.
+
+## Pengaman saturasi
+
+Gerbong dikunci minimal Padat (dilaporkan "≥75%") dan **tidak pernah direkomendasikan** bila lantai bebas yang
+terlihat di zona kamera terpadat < **${d(c.guard.minFreeFloor, 2)}** ATAU kepadatan terdeteksi ≥ **${d(c.guard.maxDensity, 2)}**.
+Selain itu \`bestCar\` dan mesin saran dasbor tidak lagi memilih gerbong berstatus Padat.
+
+**Cara memilih ambang (hanya seed kalibrasi ${sel.calibrationSeeds[0]}–${sel.calibrationSeeds[1]}, \`raw_calib.json\`):** dari ${sel.nGe100}
+gerbong kalibrasi yang aslinya ≥ 100% dan terbaca, ambang kepadatan = pembacaan terendah mereka (${d(sel.minMeasured * 100)}%,
+dibulatkan ke bawah) dan ambang lantai bebas = lantai bebas zona terpadat terbesar mereka (${d(sel.maxFreeFloor, 3)},
+dibulatkan ke atas). Jadi setiap gerbong ≥ 100% di seed kalibrasi pasti terkunci. Seed uji tidak dibaca saat memilih.
+Di seed kalibrasi: F1 ${f3(sel.calib.sebelum.f1Macro)} → ${f3(sel.calib.sesudah.f1Macro)}, rekomendasi berbahaya
+${sel.calib.sebelum.danger.total} → ${sel.calib.sesudah.danger.total}.
+
+Pembanding (grid di seed kalibrasi, tidak dipakai): ambang dengan F1 tertinggi (${gl(t.f1Tertinggi.guard)}) memberi F1
+${f3(t.f1Tertinggi.f1Macro)} tetapi bahaya tetap ${t.f1Tertinggi.total}; ambang dengan bahaya nol (${gl(t.bahayaNol.guard)})
+mengunci hampir semua gerbong di atas 30% (F1 ${f3(t.bahayaNol.f1Macro)}).
+
+## Sebelum vs sesudah, seed uji yang sama
+
+"Sebelum" dan "Sesudah" dihitung dari tangkapan yang sama (run ulang, \`raw_test.json\`); run awal tetap
+ditampilkan. Run ulang: ${c.repro.within1} dari ${c.repro.n} skenario selisih ≤ 1 poin dari run awal (selisih terbesar
+${d(c.repro.maxDiff)} poin, pada skenario yang TIDAK PASTI di kedua run).
+
+| Ukuran | Run awal | Sebelum (run ulang) | Sesudah (pengaman) |
+| --- | --- | --- | --- |
+${row("**Rekomendasi berbahaya (total)**", (e) => `**${e.danger.total}**`)}
+${row("· ke gerbong ≥ 100%", (e) => `**${g100(e)}**`)}
+${row("· status Lega padahal Padat", (e) => e.danger.padatAsLega)}
+${row("· PALING LEGA ke gerbong Padat", (e) => e.danger.bestPadat)}
+${row("· saran papan ke gerbong Padat", (e) => `${e.danger.signPadat} / ${e.danger.signTotal}`)}
+${row("F1 makro status", (e) => f3(e.f1Macro))}
+${row("F1 Lega / Sedang / Padat", (e) => e.f1.map((v) => d(v, 2)).join(" / "))}
+${row("MAE, semua skenario terbaca (baris sama)", (e) => pt(e.maeUsable))}
+${row("MAE cara laporan awal", (e) => pt(e.mae))}
+${row("MAE semua skenario apa adanya", (e) => pt(e.maeAll))}
+${row("Bias di gerbong ≥ 100% (semua yang terbaca)", (e) => `${pt(e.biasGe100)} (n=${e.nGe100})`)}
+${row("Gerbong ≥ 100% terbaca tapi bukan Padat", (e) => e.ge100NotPadat)}
+${row("Skenario TIDAK PASTI", (e) => `${e.unsure} / ${e.n}`)}
+${row("Gerbong dikunci pengaman", (e) => e.locked)}
+
+Catatan ukuran: "MAE cara laporan awal" tidak menilai skenario jenuh yang benar, sehingga baris yang dinilai berbeda
+tiap kolom — pembanding yang adil adalah "MAE, semua skenario terbaca". Bias ≥ 100% di Bagian 1 (${d(bands[3][1].bias)})
+dihitung hanya pada baris yang dinilai; di sini pada semua gerbong ≥ 100% yang terbaca.
+
+Confusion matrix sesudah pengaman:
+
+${cm(S)}
+
+## Yang jujur perlu dicatat
+
+1. **Rekomendasi ke gerbong ≥ 100% hilang** (${g100(B)} → ${g100(S)}), dan PALING LEGA ke gerbong Padat turun
+   ${B.danger.bestPadat} → ${S.danger.bestPadat}. Bias di ≥ 100% membaik ${d(B.biasGe100)} → ${d(S.biasGe100)} poin, MAE terbaca
+   ${d(B.maeUsable)} → ${d(S.maeUsable)} poin.
+2. **Total rekomendasi berbahaya ${S.danger.total < B.danger.total ? "turun" : S.danger.total > B.danger.total ? "naik" : "tidak turun"}
+   (${B.danger.total} → ${S.danger.total}).** ${leftovers === S.danger.padatAsLega ? "Semuanya" : "Sebagian besar"} berasal dari ${S.danger.padatAsLega} gerbong Padat yang terbaca Lega
+   (aslinya ≥ 70%, terbaca < 40% dengan lantai bebas zona terpadat di atas ambang) — gerbong itu tidak tertangkap
+   pengaman, lalu muncul berulang di banyak rangkaian acak. Saran papan malah sedikit lebih sering mengarah ke sana
+   (${B.danger.signPadat} → ${S.danger.signPadat}) karena lebih banyak gerbong terkunci Padat sehingga papan lebih sering
+   menyarankan pindah.
+3. **Harga yang dibayar: status Sedang hampir hilang** (F1 Sedang ${d(B.f1[1], 2)} → ${d(S.f1[1], 2)}; F1 makro
+   ${f3(B.f1Macro)} → ${f3(S.f1Macro)}). Di seed kalibrasi ada gerbong ≥ 100% yang terbaca hanya ${d(sel.minMeasured * 100)}%, jadi
+   kamera tidak bisa membedakan "Sedang" dari "≥ 100% yang terbaca rendah"; pengaman memilih aman dan mengunci
+   keduanya. ${S.confusion[0][2]} gerbong yang aslinya Lega ikut terkunci Padat (tidak berbahaya, tetapi menyia-nyiakan ruang).
+
+Berkas: \`raw_calib.json\` (seed kalibrasi), \`raw_test.json\` (seed uji, data mentah), \`guard_selection.json\`
+(pemilihan ambang), \`compare.json\` (tabel di atas). Skrip: \`scripts/gen-run.mjs\` → \`gen-guard.mjs\` →
+\`gen-compare.mjs\` → \`gen-report.mjs\`. Tabel yang sama tampil di \`/#/uji?bagian=generalisasi\`.
+`;
+}

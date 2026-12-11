@@ -37,6 +37,8 @@ export interface LabStats {
   transferring: number;
   usable: boolean;
   saturated: boolean;
+  /** Dikunci oleh pengaman saturasi (bukan jenuh ≥87% biasa). */
+  guarded: boolean;
 }
 
 interface CabinLabState {

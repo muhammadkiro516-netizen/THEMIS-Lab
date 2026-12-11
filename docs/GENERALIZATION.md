@@ -91,3 +91,106 @@ yang dipakai demo (tangkap fisheye → luruskan → segmentasi lantai → fusi 4
 - Semua ini simulasi; angka di sini bukan akurasi di kereta sungguhan.
 
 Berkas: `docs/generalization/result.json`, `docs/generalization/result.csv`.
+
+---
+
+# Bagian 2 · Status, rekomendasi berbahaya, dan pengaman saturasi
+
+Ditambahkan setelah uji awal. **Angka di Bagian 1 tidak diubah.** Seed uji sama (10000–10199).
+Digital twin, bukan kamera nyata.
+
+Status: Lega < 40%, Sedang 40–69%, Padat ≥ 70% (ambang yang sama dengan aplikasi). Skenario TIDAK PASTI
+(keyakinan < 0,5) tidak masuk matriks dan dihitung terpisah.
+
+**Rekomendasi berbahaya** = gerbong yang aslinya Padat (≥ 70%, termasuk ≥ 100%) (1) diberi status Lega, (2) dipilih
+`bestCar` (papan "PALING LEGA"), atau (3) dijadikan tujuan saran papan `signAdvice`. Karena uji memakai satu gerbong
+per skenario, (2) dan (3) diuji pada 1000 rangkaian acak berisi 10 skenario uji berbeda
+(urutan acak tetap, seed 2026); (3) dihitung untuk tiap posisi papan 1–10.
+
+## 2a–2c · Sebelum pengaman (run awal, `result.json`)
+
+| Asli \ terdeteksi | Lega | Sedang | Padat | Tidak pasti |
+| --- | --- | --- | --- | --- |
+| Lega | 54 | 3 | 0 | 18 |
+| Sedang | 16 | 15 | 0 | 9 |
+| Padat | 1 | 34 | 36 | 14 |
+
+- F1 makro: **0,626** (Lega 0,844, Sedang 0,361, Padat 0,673).
+- Rekomendasi berbahaya: **40** — status Lega padahal Padat 1, PALING LEGA ke gerbong
+  Padat 9, saran papan ke gerbong Padat 30 (dari 3335 saran pindah).
+  Yang menyangkut gerbong ≥ 100%: **1** (PALING LEGA 1).
+- Skenario TIDAK PASTI: **41** dari 200.
+
+Karena (b) > 0, pengaman saturasi ditambahkan.
+
+## Pengaman saturasi
+
+Gerbong dikunci minimal Padat (dilaporkan "≥75%") dan **tidak pernah direkomendasikan** bila lantai bebas yang
+terlihat di zona kamera terpadat < **0,47** ATAU kepadatan terdeteksi ≥ **0,41**.
+Selain itu `bestCar` dan mesin saran dasbor tidak lagi memilih gerbong berstatus Padat.
+
+**Cara memilih ambang (hanya seed kalibrasi 0–199, `raw_calib.json`):** dari 32
+gerbong kalibrasi yang aslinya ≥ 100% dan terbaca, ambang kepadatan = pembacaan terendah mereka (41,7%,
+dibulatkan ke bawah) dan ambang lantai bebas = lantai bebas zona terpadat terbesar mereka (0,465,
+dibulatkan ke atas). Jadi setiap gerbong ≥ 100% di seed kalibrasi pasti terkunci. Seed uji tidak dibaca saat memilih.
+Di seed kalibrasi: F1 0,603 → 0,557, rekomendasi berbahaya
+118 → 63.
+
+Pembanding (grid di seed kalibrasi, tidak dipakai): ambang dengan F1 tertinggi (hanya kepadatan ≥ 0,63) memberi F1
+0,669 tetapi bahaya tetap 118; ambang dengan bahaya nol (hanya kepadatan ≥ 0,30)
+mengunci hampir semua gerbong di atas 30% (F1 0,580).
+
+## Sebelum vs sesudah, seed uji yang sama
+
+"Sebelum" dan "Sesudah" dihitung dari tangkapan yang sama (run ulang, `raw_test.json`); run awal tetap
+ditampilkan. Run ulang: 193 dari 200 skenario selisih ≤ 1 poin dari run awal (selisih terbesar
+38,0 poin, pada skenario yang TIDAK PASTI di kedua run).
+
+| Ukuran | Run awal | Sebelum (run ulang) | Sesudah (pengaman) |
+| --- | --- | --- | --- |
+| **Rekomendasi berbahaya (total)** | **40** | **48** | **48** |
+| · ke gerbong ≥ 100% | **1** | **1** | **0** |
+| · status Lega padahal Padat | 1 | 1 | 1 |
+| · PALING LEGA ke gerbong Padat | 9 | 6 | 3 |
+| · saran papan ke gerbong Padat | 30 / 3335 | 41 / 3297 | 44 / 3374 |
+| F1 makro status | 0,626 | 0,620 | 0,611 |
+| F1 Lega / Sedang / Padat | 0,84 / 0,36 / 0,67 | 0,84 / 0,36 / 0,66 | 0,85 / 0,12 / 0,86 |
+| MAE, semua skenario terbaca (baris sama) | 16,9 poin | 16,9 poin | 14,8 poin |
+| MAE cara laporan awal | 17,2 poin | 17,0 poin | 11,6 poin |
+| MAE semua skenario apa adanya | 24,2 poin | 24,3 poin | 22,6 poin |
+| Bias di gerbong ≥ 100% (semua yang terbaca) | -32,3 poin (n=34) | -32,4 poin (n=34) | -26,9 poin (n=34) |
+| Gerbong ≥ 100% terbaca tapi bukan Padat | 9 | 10 | 0 |
+| Skenario TIDAK PASTI | 41 / 200 | 41 / 200 | 41 / 200 |
+| Gerbong dikunci pengaman | 0 | 0 | 92 |
+
+Catatan ukuran: "MAE cara laporan awal" tidak menilai skenario jenuh yang benar, sehingga baris yang dinilai berbeda
+tiap kolom — pembanding yang adil adalah "MAE, semua skenario terbaca". Bias ≥ 100% di Bagian 1 (-38,1)
+dihitung hanya pada baris yang dinilai; di sini pada semua gerbong ≥ 100% yang terbaca.
+
+Confusion matrix sesudah pengaman:
+
+| Asli \ terdeteksi | Lega | Sedang | Padat | Tidak pasti |
+| --- | --- | --- | --- | --- |
+| Lega | 52 | 0 | 5 | 18 |
+| Sedang | 12 | 2 | 17 | 9 |
+| Padat | 1 | 0 | 70 | 14 |
+
+## Yang jujur perlu dicatat
+
+1. **Rekomendasi ke gerbong ≥ 100% hilang** (1 → 0), dan PALING LEGA ke gerbong Padat turun
+   6 → 3. Bias di ≥ 100% membaik -32,4 → -26,9 poin, MAE terbaca
+   16,9 → 14,8 poin.
+2. **Total rekomendasi berbahaya tidak turun
+   (48 → 48).** Semuanya berasal dari 1 gerbong Padat yang terbaca Lega
+   (aslinya ≥ 70%, terbaca < 40% dengan lantai bebas zona terpadat di atas ambang) — gerbong itu tidak tertangkap
+   pengaman, lalu muncul berulang di banyak rangkaian acak. Saran papan malah sedikit lebih sering mengarah ke sana
+   (41 → 44) karena lebih banyak gerbong terkunci Padat sehingga papan lebih sering
+   menyarankan pindah.
+3. **Harga yang dibayar: status Sedang hampir hilang** (F1 Sedang 0,36 → 0,12; F1 makro
+   0,620 → 0,611). Di seed kalibrasi ada gerbong ≥ 100% yang terbaca hanya 41,7%, jadi
+   kamera tidak bisa membedakan "Sedang" dari "≥ 100% yang terbaca rendah"; pengaman memilih aman dan mengunci
+   keduanya. 5 gerbong yang aslinya Lega ikut terkunci Padat (tidak berbahaya, tetapi menyia-nyiakan ruang).
+
+Berkas: `raw_calib.json` (seed kalibrasi), `raw_test.json` (seed uji, data mentah), `guard_selection.json`
+(pemilihan ambang), `compare.json` (tabel di atas). Skrip: `scripts/gen-run.mjs` → `gen-guard.mjs` →
+`gen-compare.mjs` → `gen-report.mjs`. Tabel yang sama tampil di `/#/uji?bagian=generalisasi`.

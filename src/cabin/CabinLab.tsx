@@ -7,7 +7,7 @@ import { FloorMap, type FloorView } from "@/cabin/FloorMap";
 import { CAPACITY, MAX_PASSENGERS } from "@/cabin/layout";
 import { LIGHTING_META, useCabinLab, type FeedLayer, type Lighting } from "@/cabin/useCabinLab";
 import { crowdRef } from "@/cabin/shared";
-import { SATURATION_FLOOR, calibrate } from "@/cabin/vision";
+import { SATURATION_FLOOR, SAT_GUARD, calibrate } from "@/cabin/vision";
 import { useAutoDemo } from "@/cabin/useAutoDemo";
 import { GenButton, GenPanel } from "@/cabin/GenPanel";
 import { useThemisStore } from "@/store/useThemisStore";
@@ -731,9 +731,13 @@ function ResultCard() {
               {sat && (
                 <span
                   className="rounded-[5px] bg-white/10 px-1.5 py-0.5 text-[11.5px] font-semibold text-white/85"
-                  title="Lantai hampir habis tertutup: kelas Padat pasti, angka persis tidak"
+                  title={
+                    stats.guarded
+                      ? "Pengaman saturasi: kamera meremehkan gerbong sangat padat, jadi gerbong ini dikunci Padat dan tidak direkomendasikan"
+                      : "Lantai hampir habis tertutup: kelas Padat pasti, angka persis tidak"
+                  }
                 >
-                  kamera jenuh
+                  {stats.guarded ? "dikunci pengaman" : "kamera jenuh"}
                 </span>
               )}
             </div>
@@ -777,7 +781,9 @@ function ResultCard() {
         <span className="flex-1">
           {!stats.usable
             ? "Tidak pasti → tidak dipakai untuk saran"
-            : stats.saturated
+            : stats.saturated && stats.guarded
+              ? "Pengaman saturasi → dikunci Padat, tidak direkomendasikan"
+              : stats.saturated
               ? "Kamera jenuh → lapor batas bawah ≥75%"
               : "Yakin → dipakai engine saran"}
         </span>
@@ -785,7 +791,9 @@ function ResultCard() {
           text={
             !stats.usable
               ? "Keyakinan < 0,5: gerbong ditandai abu-abu dan tidak dipakai untuk saran. Petugas kembali ke cara kerja biasa."
-              : stats.saturated
+              : stats.saturated && stats.guarded
+                ? `Uji generalisasi menunjukkan kamera meremehkan gerbong sangat padat. Bila lantai bebas di zona terpadat < ${dec(SAT_GUARD.minFreeFloor, 2)} atau kepadatan terukur ≥ ${dec(SAT_GUARD.maxDensity, 2)} (ambang dari seed kalibrasi), gerbong dikunci Padat (≥${percent(SATURATION_FLOOR)}) dan tidak pernah dijadikan tujuan.`
+                : stats.saturated
                 ? "Lantai hampir habis tertutup. THEMIS melaporkan batas bawah ≥75% (Padat, pasti) dan tidak mengarang angka persis."
                 : "Angka cukup yakin sehingga boleh dipakai engine saran. Petugas tetap yang memutuskan."
           }

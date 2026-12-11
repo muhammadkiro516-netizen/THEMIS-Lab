@@ -1,0 +1,123 @@
+{
+ "note": "Ambang pengaman saturasi — HANYA seed kalibrasi. Seed uji tidak dipakai.",
+ "rule": "selubung gerbong ≥100% di seed kalibrasi: maxDensity = pembacaan terendah, minFreeFloor = lantai bebas zona terpadat terbesar",
+ "calibrationSeeds": [
+  0,
+  199
+ ],
+ "nGe100": 32,
+ "minMeasured": 0.41700000000000004,
+ "maxFreeFloor": 0.46494446345132046,
+ "guard": {
+  "minFreeFloor": 0.47,
+  "maxDensity": 0.41
+ },
+ "calib": {
+  "sebelum": {
+   "f1Macro": 0.603,
+   "f1": [
+    0.796,
+    0.464,
+    0.549
+   ],
+   "locked": 0,
+   "danger": {
+    "padatAsLega": 2,
+    "ge100AsLega": 0,
+    "trains": 1000,
+    "bestPadat": 18,
+    "bestGe100": 4,
+    "signPadat": 98,
+    "signGe100": 0,
+    "signTotal": 3748,
+    "total": 118
+   },
+   "confusion": [
+    [
+     39,
+     1,
+     0
+    ],
+    [
+     17,
+     29,
+     0
+    ],
+    [
+     2,
+     49,
+     31
+    ]
+   ]
+  },
+  "sesudah": {
+   "f1Macro": 0.557,
+   "f1": [
+    0.874,
+    0,
+    0.798
+   ],
+   "locked": 121,
+   "danger": {
+    "padatAsLega": 1,
+    "ge100AsLega": 0,
+    "trains": 1000,
+    "bestPadat": 6,
+    "bestGe100": 0,
+    "signPadat": 56,
+    "signGe100": 0,
+    "signTotal": 3586,
+    "total": 63
+   },
+   "confusion": [
+    [
+     38,
+     0,
+     2
+    ],
+    [
+     8,
+     0,
+     38
+    ],
+    [
+     1,
+     0,
+     81
+    ]
+   ]
+  }
+ },
+ "tradeoff": {
+  "f1Tertinggi": {
+   "guard": {
+    "minFreeFloor": 0,
+    "maxDensity": 0.63
+   },
+   "f1Macro": 0.669,
+   "total": 118,
+   "ge100": 4,
+   "locked": 46
+  },
+  "f1TidakTurunBahayaTerkecil": {
+   "guard": {
+    "minFreeFloor": 0,
+    "maxDensity": 0.44
+   },
+   "f1Macro": 0.631,
+   "total": 112,
+   "ge100": 1,
+   "locked": 99
+  },
+  "bahayaNol": {
+   "guard": {
+    "minFreeFloor": 0,
+    "maxDensity": 0.3
+   },
+   "f1Macro": 0.58,
+   "total": 0,
+   "ge100": 0,
+   "locked": 129
+  }
+ }
+}
