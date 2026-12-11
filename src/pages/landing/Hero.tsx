@@ -49,7 +49,10 @@ export function Hero() {
           highlight={{ from: 5, className: "text-primary/55" }}
         />
 
-        <p className="mx-auto mt-5 max-w-2xl text-body text-muted">
+        <p className="mx-auto mt-4 text-[18px] font-semibold text-primary">
+          Penumpang bergeser sebelum kereta datang, bukan saat pintu terbuka.
+        </p>
+        <p className="mx-auto mt-3 max-w-2xl text-body text-muted">
           THEMIS membaca kamera di plafon setiap gerbong, menandai gerbong yang padat dengan warna,
           lalu menyarankan ke gerbong mana penumpang sebaiknya pindah.
         </p>

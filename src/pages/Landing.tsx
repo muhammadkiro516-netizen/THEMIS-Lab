@@ -6,11 +6,15 @@ import { ProblemCompare } from "@/pages/landing/ProblemCompare";
 import { HowItWorks } from "@/pages/landing/HowItWorks";
 import { Features } from "@/pages/landing/Features";
 import { DemoGuide } from "@/pages/landing/DemoGuide";
+import { PlatformCueSection } from "@/pages/landing/PlatformCueSection";
+import { WhySure } from "@/pages/landing/WhySure";
 
 const SECTIONS = [
   { id: "masalah", label: "Masalah" },
   { id: "cara-kerja", label: "Cara Kerja" },
+  { id: "isyarat-peron", label: "Isyarat Peron" },
   { id: "fitur", label: "Fitur" },
+  { id: "kenapa-yakin", label: "Kenapa yakin" },
   { id: "coba", label: "Cara Mencoba" },
 ];
 
@@ -120,7 +124,9 @@ export function Landing() {
         <Hero />
         <ProblemCompare />
         <HowItWorks />
+        <PlatformCueSection />
         <Features />
+        <WhySure />
         <DemoGuide />
       </main>
 

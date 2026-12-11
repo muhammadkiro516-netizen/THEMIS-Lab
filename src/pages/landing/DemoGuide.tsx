@@ -5,17 +5,17 @@ const STEPS = [
   {
     icon: SlidersHorizontal,
     title: "Pilih kondisi kereta",
-    text: "Di atas tampilan 3D, pilih kondisi seperti “Jam Sibuk” atau “Tidak Merata”.",
+    text: "Di atas tampilan 2D Petugas, pilih kondisi seperti “Jam Sibuk” atau “Tidak Merata”.",
   },
   {
     icon: Sparkles,
     title: "Lihat saran THEMIS",
-    text: "Gerbong merah dan panah oranye menunjukkan ke mana penumpang sebaiknya pindah.",
+    text: "Saat kereta berjalan, panah oranye menunjukkan ke mana penumpang sebaiknya pindah. Menjelang stasiun, saran ditahan (zona diam).",
   },
   {
     icon: MousePointerClick,
     title: "Klik gerbong mana pun",
-    text: "Kamera mendekat dan panel kanan menampilkan detail gerbong tersebut.",
+    text: "Panel kanan menampilkan detail gerbong. Coba juga Layar peron, Ruang Kendali, dan 3D Twin.",
   },
 ];
 
