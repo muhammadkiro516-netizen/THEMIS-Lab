@@ -8,6 +8,8 @@ import { Features } from "@/pages/landing/Features";
 import { DemoGuide } from "@/pages/landing/DemoGuide";
 import { PlatformCueSection } from "@/pages/landing/PlatformCueSection";
 import { WhySure } from "@/pages/landing/WhySure";
+import { Privacy } from "@/pages/landing/Privacy";
+import { Integration } from "@/pages/landing/Integration";
 
 const SECTIONS = [
   { id: "masalah", label: "Masalah" },
@@ -15,6 +17,7 @@ const SECTIONS = [
   { id: "isyarat-peron", label: "Isyarat Peron" },
   { id: "fitur", label: "Fitur" },
   { id: "kenapa-yakin", label: "Kenapa yakin" },
+  { id: "privasi", label: "Privasi" },
   { id: "coba", label: "Cara Mencoba" },
 ];
 
@@ -127,6 +130,8 @@ export function Landing() {
         <PlatformCueSection />
         <Features />
         <WhySure />
+        <Privacy />
+        <Integration />
         <DemoGuide />
       </main>
 

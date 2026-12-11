@@ -1,0 +1,79 @@
+{
+  "_catatan": "Contoh data simulasi THEMIS, bukan data operasional. Tanpa gambar, tanpa data pribadi.",
+  "trainsetId": "SF10-018",
+  "tripNumber": 1134,
+  "timestamp": "2026-12-11T06:35:00+07:00",
+  "phase": "RUNNING",
+  "cars": [
+    {
+      "car": 1,
+      "status": "PADAT",
+      "occupancyPct": 74,
+      "confidence": 0.92,
+      "locked": false
+    },
+    {
+      "car": 2,
+      "status": "PADAT",
+      "occupancyPct": 85,
+      "confidence": 0.92,
+      "locked": false
+    },
+    {
+      "car": 3,
+      "status": "PADAT",
+      "occupancyPct": 100,
+      "confidence": 0.92,
+      "locked": false
+    },
+    {
+      "car": 4,
+      "status": "PADAT",
+      "occupancyPct": 100,
+      "confidence": 0.92,
+      "locked": false
+    },
+    {
+      "car": 5,
+      "status": "TIDAK_PASTI",
+      "occupancyPct": null,
+      "confidence": 0.45,
+      "locked": false
+    },
+    {
+      "car": 6,
+      "status": "PADAT",
+      "occupancyPct": 91,
+      "confidence": 0.92,
+      "locked": false
+    },
+    {
+      "car": 7,
+      "status": "PADAT",
+      "occupancyPct": 76,
+      "confidence": 0.92,
+      "locked": false
+    },
+    {
+      "car": 8,
+      "status": "PADAT",
+      "occupancyPct": 77,
+      "confidence": 0.92,
+      "locked": false
+    },
+    {
+      "car": 9,
+      "status": "PADAT",
+      "occupancyPct": 74,
+      "confidence": 0.92,
+      "locked": false
+    },
+    {
+      "car": 10,
+      "status": "PADAT",
+      "occupancyPct": 71,
+      "confidence": 0.92,
+      "locked": false
+    }
+  ]
+}

@@ -86,6 +86,18 @@ if (want("01") || want("02")) {
   }
 }
 
+// 19–20 landing: privasi & integrasi
+for (const [id, sec, name] of [
+  ["19", "privasi", "19_privasi.png"],
+  ["20", "integrasi", "20_integrasi.png"],
+]) {
+  if (!want(id)) continue;
+  await open(page, "#/?shot=1", 2000);
+  await page.evaluate((s) => document.getElementById(s)?.scrollIntoView({ block: "start" }), sec);
+  await page.waitForTimeout(1200);
+  await shot(page, name);
+}
+
 // 03–05 dasbor
 if (want("03")) {
   await open(page, "#/dashboard?shot=1&scenario=peak_hour&phase=RUNNING&view=2d", 1800);
