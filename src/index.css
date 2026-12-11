@@ -270,9 +270,10 @@ h3 {
   animation: pulse-dot 1.6s ease-in-out infinite;
 }
 
-@keyframes flow-dot {
+/* Titik aliran: pembungkus selebar jalur digeser dengan transform (bukan left). */
+@keyframes flow-run {
   0% {
-    left: 0%;
+    transform: translateX(0%);
     opacity: 0;
   }
   12%,
@@ -280,12 +281,12 @@ h3 {
     opacity: 1;
   }
   100% {
-    left: 100%;
+    transform: translateX(100%);
     opacity: 0;
   }
 }
-.flow-dot {
-  animation: flow-dot 1.6s linear infinite;
+.flow-run {
+  animation: flow-run 1.6s linear infinite;
 }
 
 @keyframes flow-dash {

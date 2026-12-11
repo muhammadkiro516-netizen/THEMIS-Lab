@@ -40,7 +40,7 @@ export type CameraFocus =
   | { kind: "pair"; from: number; to: number }
   | { kind: "peron" };
 
-export type PanelTab = "status" | "reko" | "detail" | "sistem";
+export type PanelTab = "status" | "reko" | "detail" | "bantuan" | "sistem";
 
 interface ThemisState {
   scenario: ScenarioName;
@@ -126,7 +126,7 @@ export const useThemisStore = create<ThemisState>((set, get) => ({
   announcement: generateAnnouncement(analyzeFleet(initialCars)),
   cales: buildCales(initialCars, {}, {}),
   calesHistory: {},
-  history: [toHistoryPoint(initialCars, 0)],
+  history: seedHistory(SCENARIOS[DEFAULT_SCENARIO].cars),
   eventLog: initialLog(),
   selectedCarId: null,
   hoveredCarId: null,
@@ -166,7 +166,7 @@ export const useThemisStore = create<ThemisState>((set, get) => ({
       announcement: generateAnnouncement(redistribution),
       cales: buildCales(cars, get().calesHistory, {}),
       calesHistory: {},
-      history: [toHistoryPoint(cars, 0)],
+      history: seedHistory(def.cars),
       tick: 0,
       eventLog: [event, ...get().eventLog].slice(0, 40),
       selectedCarId: null,
@@ -275,7 +275,7 @@ export const useThemisStore = create<ThemisState>((set, get) => ({
     }
     const cales = buildCales(cars, calesHistory, {});
     const doorStates = buildDoorStates(cars, redistribution);
-    const history = [...state.history, toHistoryPoint(cars, tick)].slice(-48);
+    const history = [...state.history, toHistoryPoint(cars, Date.now())].slice(-HISTORY_LEN);
 
     const events: TimelineEvent[] = [];
     const prevRed = countByDensity(state.cars).RED;
@@ -347,10 +347,27 @@ function buildCales(
   return map;
 }
 
-function toHistoryPoint(cars: CarOccupancy[], tick: number): HistoryPoint {
+const HISTORY_LEN = 30;
+
+function clockLabel(ms: number): string {
+  return new Date(ms).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+}
+
+/** Riwayat awal (12 titik, 4 dtk sekali) dari pola skenario, agar grafik tidak kosong saat dibuka. */
+function seedHistory(base: number[]): HistoryPoint[] {
+  const now = Date.now();
+  const n = 12;
+  const r = seeded(base.reduce((a, b) => a + Math.round(b * 100), 7));
+  return Array.from({ length: n }, (_, k) => {
+    const ratios = base.map((b, i) => Math.max(0, Math.min(1, b + Math.sin((k + i * 3) / 5) * 0.02 + (r() * 2 - 1) * 0.02)));
+    return toHistoryPoint(buildCars(ratios), now - (n - k) * SIMULATION_TICK_MS);
+  });
+}
+
+function toHistoryPoint(cars: CarOccupancy[], atMs: number): HistoryPoint {
   const counts = countByDensity(cars);
   return {
-    t: String(tick),
+    t: clockLabel(atMs),
     avg: averageOccupancy(cars),
     red: counts.RED,
     yellow: counts.YELLOW,

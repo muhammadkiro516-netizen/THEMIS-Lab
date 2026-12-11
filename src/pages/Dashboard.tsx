@@ -112,7 +112,7 @@ export function Dashboard() {
             )}
           </div>
 
-          <CarStrip />
+          {viewMode === "3d" && <CarStrip />}
         </main>
 
         <RightPanel withStatus={small} />

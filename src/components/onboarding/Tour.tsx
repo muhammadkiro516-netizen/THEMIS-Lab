@@ -19,10 +19,11 @@ const store = () => useThemisStore.getState();
 const STEPS: Step[] = [
   {
     target: "viewport",
-    title: "Ini 10 gerbong KRL",
+    title: "Tampilan 2D Petugas",
     body: (
       <>
-        Warna lantai di bawah tiap gerbong menunjukkan kepadatannya:
+        Petugas memakai tampilan 2D karena paling cepat dibaca. Tiap gerbong punya empat penanda: jumlah segmen, ikon
+        orang, tulisan, dan warna.
         <span className="mt-2 flex flex-wrap gap-2">
           {DENSITY_ORDER.map((d) => (
             <span key={d} className="flex items-center gap-1.5 rounded-full bg-canvas px-2 py-0.5 text-label font-semibold" style={{ color: DENSITY_TEXT[d] }}>
@@ -33,34 +34,43 @@ const STEPS: Step[] = [
         </span>
       </>
     ),
-    // Pada kunjungan pertama kamera sudah menyapu kereta (intro) — jangan diulang.
-    onEnter: (firstRun) => !firstRun && store().focusCamera({ kind: "sweep" }),
+    onEnter: () => store().setViewMode("2d"),
+  },
+  {
+    target: "journey",
+    title: "Saran hanya saat kereta berjalan",
+    body: "Mulai 30 detik sebelum tiba sampai pintu tertutup adalah zona diam: tidak ada saran baru dan tidak ada pengumuman pindah. Penumpang tidak diminta pindah di peron.",
   },
   {
     target: "insight",
     title: "Saran dari THEMIS",
-    body: "Saat ada gerbong merah, kalimat ini memberi tahu ke gerbong mana penumpang perlu pindah. Panah oranye di 3D menunjukkan arahnya.",
+    body: "Saat kereta berjalan dan ada gerbong padat, kalimat ini memberi tahu ke gerbong mana penumpang perlu pindah.",
     onEnter: () => {
       if (!store().redistribution) store().setScenario("peak_hour");
-      else store().focusRecommendation();
     },
   },
   {
     target: "scenario",
     title: "Ganti kondisi kereta",
-    body: "Coba pilih “Tidak Merata” atau “Darurat” dan lihat THEMIS langsung menyesuaikan saran serta tampilan 3D.",
+    body: "Coba pilih “Tidak Merata” atau “Darurat” dan lihat THEMIS langsung menyesuaikan saran.",
   },
   {
-    target: "strip",
-    title: "Klik gerbong untuk detail",
-    body: "Klik gerbong di tampilan 3D atau di deret ini. Kamera akan mendekat dan tab Detail terbuka.",
+    target: "viewtoggle",
+    title: "3D Twin dan preset Peron",
+    body: "3D adalah alat rekayasa tim: data latih sintetis, uji letak kamera, uji kondisi sulit. Tombol “Peron” memperlihatkan papan per posisi gerbong dan bar LED di atas pintu, setinggi mata penumpang.",
+    onEnter: () => {
+      store().setViewMode("3d");
+      window.setTimeout(() => store().focusCamera({ kind: "peron" }), 400);
+    },
   },
   {
     target: "cabin-lab",
     title: "Lab Kamera AI",
     body: "Buka Lab Kamera AI: lihat bagaimana kamera fisheye mengukur lantai yang tertutup di dalam gerbong.",
-    // Panel kamera hanya tampil di mode 3D.
-    onEnter: () => store().setViewMode("3d"),
+    onEnter: () => {
+      store().setViewMode("3d");
+      store().focusCamera({ kind: "default" });
+    },
   },
 ];
 

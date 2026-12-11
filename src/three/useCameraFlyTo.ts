@@ -75,6 +75,12 @@ export function useCameraFlyTo() {
   /** Terbang dari posisi kamera saat ini melewati `keys`. */
   const fly = (keys: CamKey[], fromCurrent = true) => {
     if (!controls) return false;
+    // Gerak dikurangi → potong langsung ke posisi akhir.
+    if (typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+      const last = keys[keys.length - 1];
+      if (last) keys = [{ ...last, dur: 0.001 }];
+      fromCurrent = false;
+    }
     const seq = fromCurrent
       ? [{ pos: camera.position.clone(), target: controls.target.clone(), dur: 0 }, ...keys]
       : keys;
