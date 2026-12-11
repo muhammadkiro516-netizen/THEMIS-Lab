@@ -21,7 +21,7 @@ import { BRAND } from "@/lib/theme";
 import { SIMULATION_TICK_MS } from "@/lib/constants";
 import { useJourneyDriver } from "@/store/useJourney";
 import { useAutoAnnouncer } from "@/store/useVoice";
-import { isShotMode, markReady } from "@/lib/shot";
+import { isDemoMode, isShotMode, markReady } from "@/lib/shot";
 import { useShotParams } from "@/lib/shotParams";
 import { prefetchVariants } from "@/three/models";
 import { CabinLab } from "@/cabin/CabinLab";
@@ -35,7 +35,7 @@ import { useCabinLab } from "@/cabin/useCabinLab";
  *   4. Pilih gerbong          (CarStrip) → detail di panel kanan
  */
 export function Dashboard() {
-  const [firstRun] = useState(() => !isShotMode() && !localStorage.getItem(TOUR_KEY));
+  const [firstRun] = useState(() => !isShotMode() && !isDemoMode() && !localStorage.getItem(TOUR_KEY));
   const step = useThemisStore((s) => s.step);
   const isLive = useThemisStore((s) => s.isLive);
   const viewMode = useThemisStore((s) => s.viewMode);
@@ -57,6 +57,7 @@ export function Dashboard() {
 
   // Prefetch varian GLB (medium/high) setelah load awal — jaga TTI tetap cepat.
   useEffect(() => {
+    if (isDemoMode()) return; // demo 2D: jangan unduh model 3D
     const id = setTimeout(() => prefetchVariants(), 2500);
     return () => clearTimeout(id);
   }, []);

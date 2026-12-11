@@ -6,7 +6,7 @@ import { useCabinLab } from "@/cabin/useCabinLab";
 import type { JourneyPhase } from "@/engine/journey";
 import type { ScenarioName } from "@/types";
 import { SCENARIOS } from "@/engine/scenarios";
-import { isShotMode } from "@/lib/shot";
+import { isDemoMode, isShotMode } from "@/lib/shot";
 
 function param(name: string): string | null {
   const m = window.location.hash.match(new RegExp(`[?&]${name}=([^&]+)`));
@@ -17,6 +17,7 @@ function param(name: string): string | null {
  * Parameter URL untuk demo dan skrip screenshot (dibaca sekali saat halaman dibuka):
  *   phase=RUNNING|APPROACH|DWELL   scenario=peak_hour   view=2d|3d   focus=peron
  *   cvd=protan|deutan|gray         lab=3  labn=120
+ *   demo=1  → Jam Sibuk, 2D, 6×, saran aktif (RUNNING), tur mati
  * Mode `?shot=1` juga menyetel kecepatan 1× agar fase tidak cepat berganti.
  */
 export function useShotParams() {
@@ -27,6 +28,11 @@ export function useShotParams() {
       (window as unknown as Record<string, unknown>).__themis = {
         jumpTo: (p: JourneyPhase) => useJourney.getState().jumpTo(p),
       };
+    }
+    if (isDemoMode()) {
+      useThemisStore.getState().setScenario("peak_hour");
+      useJourney.setState({ snapshot: takeSnapshot(useJourney.getState().j), speed: 6 }); // tidak menimpa kecepatan tersimpan
+      useJourney.getState().jumpTo("RUNNING");
     }
     const sc = param("scenario");
     if (sc && sc in SCENARIOS) {

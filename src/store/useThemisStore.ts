@@ -10,7 +10,7 @@ import { generateAnnouncement } from "@/engine/announcement";
 import { generateWarnings } from "@/engine/warning";
 import { computeCales } from "@/engine/cales";
 import { stationAt, DEFAULT_STATION_INDEX } from "@/engine/stations";
-import { isShotMode, seeded } from "@/lib/shot";
+import { isDemoMode, isShotMode, seeded } from "@/lib/shot";
 import type {
   Announcement,
   CalesMetrics,
@@ -94,6 +94,7 @@ const initialCars = buildCars(SCENARIOS[DEFAULT_SCENARIO].cars);
 const VIEW_KEY = "themis-view";
 /** Petugas memakai 2D (paling cepat dibaca) → bawaan "2d". 3D = alat rekayasa. */
 function loadView(): "2d" | "3d" {
+  if (isDemoMode()) return "2d";
   try {
     const v = localStorage.getItem(VIEW_KEY);
     if (v === "3d" || v === "2d") return v;

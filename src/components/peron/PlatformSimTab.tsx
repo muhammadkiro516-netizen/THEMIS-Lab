@@ -93,8 +93,7 @@ export function PlatformSimTab() {
       <p className="mt-4 rounded-[12px] bg-white/[0.04] px-4 py-3 text-[13.5px] leading-relaxed text-white/75">
         <b className="text-white">Asumsi simulasi:</b> {AGENTS} penumpang tiba dalam 3 menit lewat titik masuk peron, sebaran normal
         σ = 1 posisi gerbong di sekitar titik masuk. {Math.round(aware * 100)}% memperhatikan layar dan bergeser ke gerbong yang lebih
-        lega menurut layar peron, paling jauh 2 gerbong; bila semua gerbong dekatnya sama padat, mereka tetap di tempat. Yang tiba
-        di {APPROACH_SEC} detik terakhir (zona diam, layar "tetap di posisi") tidak bergeser. Isi kereta = snapshot terakhir × 0,6 (sebagian penumpang turun). Penumpang turun tidak
+        lega menurut layar peron, paling jauh 2 gerbong, kecuali di zona diam ({APPROACH_SEC} detik terakhir). Isi kereta = snapshot terakhir × 0,6 (sebagian penumpang turun). Penumpang turun tidak
         dimodelkan. 3 pintu per sisi gerbong. Seed {seed}. Data simulasi.
       </p>
     </main>
