@@ -1,0 +1,8 @@
+{
+  "redirects": [
+    { "source": "/dashboard", "destination": "/#/dashboard", "permanent": false },
+    { "source": "/peron", "destination": "/#/peron", "permanent": false },
+    { "source": "/kendali", "destination": "/#/kendali", "permanent": false },
+    { "source": "/uji", "destination": "/#/uji", "permanent": false }
+  ]
+}
