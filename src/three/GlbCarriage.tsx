@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
-import { Html, useGLTF } from "@react-three/drei";
+import { Html } from "@react-three/drei";
 import * as THREE from "three";
 import { buildTrainTemplate, DOOR_SLIDE } from "@/three/trainTemplate";
 import { GLOW_TEXTURE, SHADOW_TEXTURE } from "@/three/shadowTexture";
@@ -11,6 +11,7 @@ import { isLocked } from "@/engine/platformCue";
 import {
   MODEL_SCALE,
   MODEL_URL_BY_VARIANT,
+  useModel,
   variantFor,
   type OccupancyVariant,
 } from "@/three/models";
@@ -56,7 +57,7 @@ export function GlbCarriage({
   const doorRefs = useRef<DoorRef[]>([]);
   const doorProgress = useRef(0);
 
-  const { scene } = useGLTF(MODEL_URL_BY_VARIANT[variant]);
+  const { scene } = useModel(MODEL_URL_BY_VARIANT[variant]);
   const template = useMemo(
     () => buildTrainTemplate(scene, MODEL_URL_BY_VARIANT[variant]),
     [scene, variant],

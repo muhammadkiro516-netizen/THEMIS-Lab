@@ -1,10 +1,10 @@
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { OrbitControls, useGLTF } from "@react-three/drei";
+import { OrbitControls } from "@react-three/drei";
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { buildTrainTemplate } from "@/three/trainTemplate";
-import { MODEL_SCALE, MODEL_URLS } from "@/three/models";
+import { MODEL_SCALE, MODEL_URLS, useModel } from "@/three/models";
 import { GLOW_TEXTURE, SHADOW_TEXTURE } from "@/three/shadowTexture";
 import { DENSITY_COLOR, DENSITY_TEXT } from "@/lib/format";
 import { tt, useLang } from "@/lib/lang";
@@ -45,7 +45,7 @@ const levelOf = (o: number): DensityIndicator => (o > 0.7 ? "RED" : o >= 0.4 ? "
 const labelRefs: (HTMLDivElement | null)[] = CARS.map(() => null);
 
 function ShowcaseCarriage({ car, phase, index }: { car: StoryCar; phase: StoryPhase; index: number }) {
-  const { scene } = useGLTF(car.url);
+  const { scene } = useModel(car.url);
   const anchor = useRef<THREE.Group>(null);
   const proj = useMemo(() => new THREE.Vector3(), []);
   useFrame((state) => {

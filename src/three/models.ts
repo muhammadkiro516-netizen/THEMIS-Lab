@@ -1,5 +1,6 @@
 import { pub } from "@/lib/base";
 import type { DensityIndicator } from "@/types";
+import { use } from "react";
 import { useGLTF } from "@react-three/drei";
 import { TOTAL_CARS } from "@/lib/constants";
 
@@ -12,9 +13,9 @@ import { TOTAL_CARS } from "@/lib/constants";
  *   train-high.glb    ~132 passengers → RED    (Penuh)
  */
 export const MODEL_URLS = {
-  LOW: pub("models/train-low.glb"),
-  MEDIUM: pub("models/train-medium.glb"),
-  HIGH: pub("models/train-high.glb"),
+  LOW: pub("models/train-low.glb.z"),
+  MEDIUM: pub("models/train-medium.glb.z"),
+  HIGH: pub("models/train-high.glb.z"),
 } as const;
 
 export type OccupancyVariant = "LOW" | "MEDIUM" | "HIGH";
@@ -45,14 +46,35 @@ export function carX(carId: number): number {
   return start + (carId - 1) * CAR_STRIDE;
 }
 
-// Hanya varian awal yang dimuat saat start — varian lain di-prefetch di
-// latar belakang agar TTI pertama jauh lebih cepat (file GLB 6–10 MB).
-useGLTF.preload(MODEL_URLS.LOW);
+/** Model disimpan sebagai gzip (3,5 MB untuk ketiganya, bukan 13 MB) dan dibuka di browser. */
+const opened = new Map<string, Promise<string>>();
+export function openModel(url: string): Promise<string> {
+  let p = opened.get(url);
+  if (!p) {
+    p = fetch(url).then(async (r) => {
+      if (!r.ok) throw new Error(`${url}: ${r.status}`);
+      const raw = await r.arrayBuffer();
+      const b = new Uint8Array(raw, 0, 2);
+      // Sebagian server sudah membukanya sendiri: periksa isinya, bukan namanya.
+      const glb = b[0] === 0x1f && b[1] === 0x8b ? await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream("gzip"))).blob() : new Blob([raw]);
+      const local = URL.createObjectURL(glb);
+      useGLTF.preload(local);
+      return local;
+    });
+    p.catch(() => opened.delete(url));
+    opened.set(url, p);
+  }
+  return p;
+}
+export const useModel = (url: string) => useGLTF(use(openModel(url)));
+
+// Hanya varian awal yang dimuat saat start; yang lain menyusul di latar belakang.
+void openModel(MODEL_URLS.LOW);
 
 let prefetched = false;
 export function prefetchVariants() {
   if (prefetched) return;
   prefetched = true;
-  useGLTF.preload(MODEL_URLS.MEDIUM);
-  useGLTF.preload(MODEL_URLS.HIGH);
+  void openModel(MODEL_URLS.MEDIUM);
+  void openModel(MODEL_URLS.HIGH);
 }

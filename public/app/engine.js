@@ -16,9 +16,9 @@ const T = (() => {
     const up = CH[n].map((r, i) => Math.max(5, Math.min(140, hist[i] + sh + k * r.reduce((s, v, j) => s + v * (z[j] || 0), 0))));
     const arr = up.map(v => Math.max(5, Math.min(140, v + g.n(0, odd ? 6.5 : 4))));
     const B = Math.max(60, g.n(330, 70)), w = wait.map(v => v * B); return { n, up, arr, w, B, odd }; };
-  /* belief about all cars after each single rider answer */
+  /* belief about all cars after each single rider answer. An answer far from everything else we know counts much less, until others say the same */
   const belief = n => ({ n, m: hist.slice(0, n), V: kov(n) });
-  const tell = (b, c, y) => { const S = b.V[c][c] + R, g = b.V.map(r => r[c] / S), e = y - b.m[c], row = b.V[c];
+  const tell = (b, c, y) => { const e0 = y - b.m[c], S0 = b.V[c][c] + R, S = e0 * e0 > 6.25 * S0 ? S0 + 8 * R : S0, g = b.V.map(r => r[c] / S), e = y - b.m[c], row = b.V[c];
     return { n: b.n, m: b.m.map((v, i) => v + g[i] * e), V: b.V.map((r, i) => r.map((v, j) => v - g[i] * row[j])) }; };
   const drift = b => ({ ...b, V: b.V.map((r, i) => r.map((v, j) => v + (i === j ? STEP : 0))) });
   const lens = reps => { let l = PL.map(Math.log); for (const r of reps) l = l.map((v, i) => v + Math.log(LEN[i] === r ? .9 : .05)); const m = Math.max(...l), q = l.map(v => Math.exp(v - m)), s = q.reduce((a, b) => a + b); return q.map(v => v / s); };

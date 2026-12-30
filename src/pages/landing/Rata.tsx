@@ -93,7 +93,7 @@ function Coba() {
             ))}
           </ul>
         </div>
-        <p className="mt-4 text-label text-muted">{tt("Simulasi. 100% berarti 200 orang per gerbong. Batasnya masih usulan dan perlu disetujui operator.", "Simulation. 100% means 200 people per car. The limits are proposals and need the operator’s approval.")}</p>
+        <p className="mt-4 text-label text-muted">{tt("Simulasi. 100% berarti 200 orang per gerbong. Batasnya masih usulan dan perlu disetujui operator. Saat gerbong sudah sesak, lantai tidak terlihat kamera, jadi angkanya dibantu jawaban penumpang, petugas, dan timbangan kereta bila tersedia.", "Simulation. 100% means 200 people per car. The limits are proposals and need the operator’s approval. When a car is packed the camera cannot see the floor, so riders, officers and, where available, the train’s own scales help with the number.")}</p>
       </div>
     </section>
   );

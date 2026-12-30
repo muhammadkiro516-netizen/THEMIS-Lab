@@ -92,7 +92,8 @@ function advise(sc, you, { needs = [], ticket = .1, paused = false, left = 9, ga
   const doors = Z.map((_, z) => z).filter(z => hasDoor(z, t.n)), nearest = zs => zs.reduce((a, z) => Math.abs(z - you) < Math.abs(a - you) ? z : a), near = nearest(doors), ends = nearest([0, t.n / 2 - 1]), woman = needs.includes('woman');
   /* where a short train stops is not known here: only the parts that get a door wherever it stops are called certain */
   const fuzzy = isFuzzy(t.n), safe = safeZ(t.n), time = z => Math.abs(z - you) * (care ? 2 : 1), late = z => gap > 0 && time(z) > left - .5;
-  if (sc.next && Math.min(...doors.filter(z => Math.abs(z - you) <= 1).map(z => t.zone[z]), 999) > 118) return out('next', fuzzy ? nearest(safe) : near, 'full', { fuzzy });
+  /* only as many people wait as the next train can take without becoming the fuller one. Riders who should not squeeze always get the next train */
+  if (sc.next && (care || ticket < (sc.defer ?? 1)) && Math.min(...doors.filter(z => Math.abs(z - you) <= 1).map(z => t.zone[z]), 999) > 118) return out('next', fuzzy ? nearest(safe) : near, 'full', { fuzzy });
   if (fuzzy) { const s = woman ? nearest([safe[0], safe[safe.length - 1]]) : nearest(safe); return s === you ? out('stay', you, woman ? 'womanedge' : 'surely', { fuzzy }) : late(s) ? out('next', s, 'time', { fuzzy }) : out('go', s, woman ? 'womanedge' : 'edge', { fuzzy }); }
   const suit = care ? near : woman ? ends : near;
   if ((care || woman || !door) && suit !== you && late(suit)) return out('next', suit, 'time');

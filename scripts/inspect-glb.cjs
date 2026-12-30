@@ -2,7 +2,7 @@
 const fs = require("fs");
 const path = require("path");
 
-const file = path.join(process.argv[2] || "public/models/train-low.glb");
+const file = path.join(process.argv[2] || "arsip/train-low.glb");
 const buf = fs.readFileSync(file);
 const jsonLen = buf.readUInt32LE(12);
 const json = JSON.parse(buf.subarray(20, 20 + jsonLen).toString("utf8"));

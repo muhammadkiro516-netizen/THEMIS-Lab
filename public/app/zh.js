@@ -1,5 +1,9 @@
 /* Chinese for the rider app. Checked by machine only: ask a native speaker before real use. */
 Object.assign(ZH, {
+ "By timetable that train has left. Next train": "按时刻表那班车已开走。下一班",
+ "This timetable is out of date. Look at the station sign.": "时刻表已过期，请看车站屏幕。",
+ "Practice clock": "演示时间",
+ "Back to the real time": "回到真实时间",
  "No connection tonight": "今晚没有换乘列车",
  "The advice changed": "建议有变化",
  "Going home?": "要回家吗？",
@@ -283,6 +287,10 @@ ZHR.unshift(
 );
 
 Object.assign(ZH, {
+ "By timetable that train has left. Next train": "按时刻表那班车已开走。下一班",
+ "This timetable is out of date. Look at the station sign.": "时刻表已过期，请看车站屏幕。",
+ "Practice clock": "演示时间",
+ "Back to the real time": "回到真实时间",
  "Plan": "计划",
  "Help": "求助",
  "Not yet on its way": "尚未发车",
