@@ -67,7 +67,7 @@ export function PeronCard() {
           <Pair label={tt("Gerbong terpenuh", "Fullest car")} a={out.tanpa.fullest} b={out.dengan.fullest} unit="%" />
           <Pair label={tt("Berdiri di tempat tanpa pintu", "Waiting where no door stops")} a={out.tanpa.noDoor} b={out.dengan.noDoor} unit={tt(" orang", " people")} />
           <p className="text-label text-muted">
-            <b className="text-ink">{tt(`${many.n} kereta acak`, `${many.n} random trains`)}</b>
+            <b className="text-ink">{tt(`${many.n} kedatangan acak di satu stasiun`, `${many.n} random arrivals at one station`)}</b>
             {": "}
             {tt("rata-rata gerbong terpenuh", "average fullest car")} {pct(many.a)} → <b className="text-low-ink">{pct(many.b)}</b>
             {many.worse === 0

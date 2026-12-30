@@ -16,8 +16,8 @@ function moments(): Row[] {
     {
       time: "06.20",
       name: tt("Di rumah", "At home"),
-      none: tt("Berangkat seperti biasa. Belum tahu kereta mana yang longgar.", "Leaves as usual, not knowing which train has room."),
-      app: tt("Melihat kereta paling longgar, dan bisa berangkat sepuluh menit lebih awal.", "Sees the train with most room and can leave ten minutes earlier."),
+      none: tt("Berangkat seperti biasa.", "Leaves as usual."),
+      app: tt("Tahu kereta mana yang lega, jadi bisa berangkat lebih awal.", "Sees which train has room, and can leave earlier."),
       ops: tt("Melihat perkiraan jam sibuk dan menempatkan petugas.", "Sees the rush coming and places staff."),
       so: tt("Sebagian orang sudah tersebar sebelum sampai di stasiun.", "Some people are spread out before they reach the station."),
     },
@@ -33,7 +33,7 @@ function moments(): Row[] {
       time: "06.53",
       name: tt("Menunggu", "Waiting"),
       none: tt("Panel lantai menyala hijau: “Ke sini”.", "A floor panel turns green: “Go here”."),
-      app: tt("Mendapat jawaban untuk dirinya, dan bisa langsung meminta jembatan peron untuk kursi roda.", "Gets a personal answer, and can ask for a wheelchair ramp right away."),
+      app: tt("Mendapat jawaban untuk dirinya, dan bisa langsung meminta papan landai untuk kursi roda.", "Gets a personal answer, and can ask for a wheelchair ramp right away."),
       ops: tt("Memutuskan yang berisiko, misalnya meminta kepala stasiun membatasi masuk.", "Decides what is risky, such as asking the station head to slow entry."),
       so: tt("Orang pindah pelan-pelan sebelum kereta datang, bukan lari sesudahnya.", "People walk calmly before the train, not run after it."),
     },
@@ -42,22 +42,22 @@ function moments(): Row[] {
       name: tt("Kereta tiba", "Train arrives"),
       none: tt("Naik dari pintu di depannya. Butuh bantuan? Panggil petugas peron.", "Boards at the door in front. Need help? Call a platform officer."),
       app: tt("HP sudah disimpan, mata melihat kereta.", "Phone is away, eyes on the train."),
-      ops: tt("Petugas yang diminta sudah di tempat, membawa jembatan peron.", "The officer asked for is already there with a ramp."),
+      ops: tt("Petugas yang diminta sudah di tempat, membawa papan landai.", "The officer asked for is already there with a ramp."),
       so: tt("Yang butuh bantuan ditemukan, tidak dicari.", "People who need help are found, not searched for."),
     },
     {
       time: "07.05",
       name: tt("Di dalam kereta", "On the train"),
-      none: tt("Tidak perlu melakukan apa-apa.", "Nothing to do."),
-      app: tt("Menjawab satu pertanyaan, lalu diingatkan saat harus turun.", "Answers one question, then is told when to get off."),
-      ops: tt("Jawaban itu masuk ke meja operator dan memeriksa kamera.", "That answer reaches the operator’s desk and checks the camera."),
-      so: tt("Saran di stasiun berikutnya ikut berubah bila perlu.", "Advice at the next station changes when it should."),
+      none: tt("Mendengar petugas: gerbong sebelah lebih lega.", "Hears the officer: the next car has more room."),
+      app: tt("Diajak ke gerbong sebelah kalau lebih lega, lalu diingatkan saat harus turun.", "Is invited next door if there is more room, then told when to get off."),
+      ops: tt("Petugas kereta tahu gerbong mana yang perlu digeser, dan berapa orang.", "The officer on board knows which car to ease, and by how many people."),
+      so: tt("Isi gerbong makin rata sebelum stasiun berikutnya.", "The cars even out before the next station."),
     },
     {
       time: "07.40",
       name: tt("Sesudahnya", "Afterwards"),
       none: tt("Besok panel yang sama tetap membantu.", "Tomorrow the same panel still helps."),
-      app: tt("Mengecek apakah jawaban THEMIS tadi benar.", "Checks whether THEMIS was right."),
+      app: tt("Menjawab: pintunya pas di depan Anda?", "Answers: did a door stop in front of you?"),
       ops: tt("Melihat nilai AI. Haknya naik atau dicabut.", "Sees the AI’s score. Its rights grow or are taken away."),
       so: tt("Kepercayaan dibangun dari catatan, bukan janji.", "Trust is built on a record, not a promise."),
     },
@@ -83,11 +83,6 @@ export function Hubungan() {
     [tt("Meminta bantuan", "Ask for help"), 0, 0, 1],
     [tt("Jawaban untuk diri sendiri: berdiri di mana", "A personal answer: where to stand"), 0, 0, 1],
     [tt("Rencana, pengingat, dan paket Plus", "Plans, reminders and Plus"), 0, 0, 1],
-  ];
-  const ifs: [string, string][] = [
-    [tt("Kalau hanya ada website", "With only the website"), tt("Petugas tahu, dan semua orang mendapat arahan umum. Tetapi yang masih di rumah, yang butuh jalan berbeda, dan yang perlu bantuan tidak terjangkau.", "Staff know, and everyone gets general guidance. But people still at home, people who need a different way, and people who need help are not reached.")],
-    [tt("Kalau hanya ada aplikasi", "With only the app"), tt("Tidak ada orang yang bertanggung jawab atas jawabannya, dan yang tidak membuka HP tertinggal.", "Nobody answers for the advice, and anyone not looking at a phone is left out.")],
-    [tt("Dengan keduanya", "With both"), tt("Satu keputusan, sampai lewat dua jalan. Jawaban penumpang kembali memperbaiki keputusan berikutnya.", "One decision, delivered two ways. What riders answer improves the next decision.")],
   ];
 
   return (
@@ -132,16 +127,6 @@ export function Hubungan() {
           <p className="mt-4 border-l-4 border-accent pl-4 text-[17px] text-ink" aria-live="polite">
             <b>{tt("Akibatnya:", "So:")}</b> {m.so}
           </p>
-        </div>
-
-        <h3 className="mt-14 text-center font-display text-[26px] font-extrabold text-ink">{tt("Kenapa harus ada dua?", "Why are there two?")}</h3>
-        <div className="mt-6 grid gap-3 md:grid-cols-3">
-          {ifs.map(([t, x], k) => (
-            <div key={t} className={cn("rounded-[22px] p-6", k === 2 ? "bg-primary text-white" : "bg-canvas text-ink")}>
-              <p className="font-display text-[19px] font-extrabold">{t}</p>
-              <p className={cn("mt-2 text-body", k === 2 ? "text-white/90" : "text-muted")}>{x}</p>
-            </div>
-          ))}
         </div>
 
         <div className="relative mt-6 overflow-x-auto rounded-[22px] bg-canvas p-5 sm:p-7" tabIndex={0} role="region" aria-label={tt("Pembagian fitur", "Who has which feature")}>

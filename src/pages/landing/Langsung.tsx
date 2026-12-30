@@ -29,17 +29,19 @@ export function Langsung() {
   const line = (k: string) => { if (!F) return; const m = F.LINES[k]; setKey(k); setDir(0); setPick(""); setStn(k === "bogor" ? 8 : m.stops[Math.floor(m.last / 2)]); };
   const list = F && N ? F.next(stn, dir, now + 120, 4, N) : [];
   const a: Arrival | undefined = list.find((x) => x.id === pick) ?? list[0];
+  // Kereta yang dipilih tetap sama saat jamnya mundur.
+  useEffect(() => { if (!pick && list[0]) setPick(list[0].id); }, [pick, list]);
   const id = a?.id ?? "";
 
   // Kabar contoh berlaku untuk satu kereta, lalu hilang saat pindah stasiun atau menutup halaman.
   useEffect(() => {
     if (!id) return;
-    sendLive(mode === "telat" ? { [id]: { delay: 240 } } : mode === "pendek" ? { [id]: { delay: 0, n: 8 } } : null);
+    sendLive(mode === "putus" ? null : { [id]: { delay: mode === "telat" ? 240 : 0, n: mode === "pendek" ? 8 : 12 } });
     return () => sendLive(null);
   }, [mode, id]);
   useEffect(() => {
-    if (mode !== "telat" && mode !== "pendek") return;
-    const t = window.setInterval(() => id && sendLive(mode === "telat" ? { [id]: { delay: 240 } } : { [id]: { delay: 0, n: 8 } }), 60_000);
+    if (mode === "putus") return;
+    const t = window.setInterval(() => id && sendLive({ [id]: { delay: mode === "telat" ? 240 : 0, n: mode === "pendek" ? 8 : 12 } }), 60_000);
     return () => window.clearInterval(t);
   }, [mode, id]);
   const show = () => phone.current?.contentWindow?.postMessage({ themis: 1, line: key, stn, dir, you: 4, trip: id, v: "answer", lang }, "*");
@@ -61,7 +63,7 @@ export function Langsung() {
 
   const feeds = [
     { icon: CalendarClock, name: tt("Jadwal", "Timetable"), text: tt("Nomor, jam, dan tujuan 1.168 perjalanan di 84 stasiun.", "Numbers, times and destinations of 1,168 trips at 84 stations."), tag: tt("Asli, GAPEKA 2026", "Real, 2026"), real: true },
-    { icon: Radio, name: tt("Posisi langsung", "Live position"), text: tt("Telat berapa menit, datang berapa gerbong. Colokannya siap, menunggu izin operator.", "How late, how many cars. The socket is ready and waits for the operator’s permission."), tag: tt("Contoh", "Example") },
+    { icon: Radio, name: tt("Posisi langsung", "Live position"), text: tt("Telat berapa menit, datang berapa gerbong. Siap dibaca, tinggal menunggu data operator.", "How late, how many cars. Ready to read, waiting for the operator’s data."), tag: tt("Contoh", "Example") },
     { icon: Camera, name: tt("Isi gerbong", "Crowding"), text: tt("Kamera membaca lantai, penumpang ikut menjawab.", "Cameras read the floor, riders answer too."), tag: tt("Simulasi", "Simulated") },
     { icon: MapPin, name: tt("Peta peron", "Platform map"), text: tt("Letak tangga dan lift di sepanjang peron. Dipetakan sambil jalan, dicek dua orang.", "Where stairs and lifts are along the platform. Mapped on foot, checked by two people."), tag: tt("Alatnya jadi, mulai dipetakan", "Tool ready, mapping starts") },
   ];
@@ -160,14 +162,14 @@ export function Langsung() {
         </ul>
 
         <div className="mt-5 rounded-[28px] bg-primary p-6 text-white sm:p-9">
-          <h3 className="font-display text-[24px] font-extrabold">{tt("Jalannya sama dengan Google Maps", "The same road as Google Maps")}</h3>
+          <h3 className="font-display text-[24px] font-extrabold">{tt("Google Maps memberi posisi kereta. THEMIS membagi orangnya.", "Google Maps shows the train. THEMIS spreads the people.")}</h3>
           <p className="mt-2 max-w-3xl text-[17px]">
-            {tt("Google Maps menampilkan KRL lewat kerja sama dengan KAI Commuter: operator mengirim data, aplikasi membacanya. THEMIS disiapkan membaca kabar dengan isian yang sama.", "Google Maps shows KRL trains by working with KAI Commuter: the operator sends data and the app reads it. THEMIS is built to read updates with the same fields.")}
+            {tt("Google Maps menampilkan KRL lewat kerja sama dengan KAI Commuter. THEMIS disiapkan membaca kabar yang sama, lalu menambah isi gerbong.", "Google Maps shows KRL trains by working with KAI Commuter. THEMIS is built to read the same updates, then adds how full each car is.")}
           </p>
           <ol className="mt-6 grid items-stretch gap-3 text-body font-bold md:grid-cols-3">
             <li className="flex items-center gap-3 rounded-2xl bg-white/10 p-4"><Radio aria-hidden /> {tt("Operator mengirim posisi kereta", "The operator sends train positions")}</li>
             <li className="flex items-center gap-3 rounded-2xl bg-white/10 p-4"><Camera aria-hidden /> {tt("THEMIS menambah isi gerbong dan peta peron", "THEMIS adds crowding and the platform map")}</li>
-            <li className="flex items-center gap-3 rounded-2xl bg-accent p-4 text-on-accent"><Smartphone aria-hidden /> {tt("Penumpang tahu berdiri di mana", "Riders know where to stand")}</li>
+            <li className="flex items-center gap-3 rounded-2xl bg-accent p-4 text-on-accent"><Smartphone aria-hidden /> {tt("Isi gerbong jadi lebih rata", "Every car fills more evenly")}</li>
           </ol>
         </div>
       </div>

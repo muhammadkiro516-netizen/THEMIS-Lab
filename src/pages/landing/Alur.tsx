@@ -5,6 +5,12 @@ import { SectionHead } from "@/pages/landing/SectionHead";
 import { DENSITY_COLOR } from "@/lib/format";
 import { useLang } from "@/lib/lang";
 import { cn } from "@/lib/cn";
+import hasil from "@/lib/perjalanan.json";
+
+/** Contoh yang sama dengan bab pertama: perjalanan simulasi yang paling mirip rata-rata, berangkat dari Pasar Minggu Baru. */
+const BEFORE = hasil.contoh.tanpa[12];
+const AFTER = hasil.contoh.themis[12];
+const A = Math.max(...BEFORE), B = Math.max(...AFTER);
 
 /**
  * Alur satu kejadian: kamera → AI → operator → HP penumpang.
@@ -18,19 +24,15 @@ const T = {
     title: "Dari kamera sampai ke HP penumpang",
     desc: "Tekan tiap langkah. Langkah ketiga dan keempat adalah aplikasinya langsung, bukan gambar.",
     steps: [
-      ["Kamera melihat lantai", "Fisheye di plafon membaca lantai yang tertutup dan titik yang bergerak. Gambarnya dibuang di kereta.", "Buka Lab Kamera"],
-      ["AI membagi penumpang", "Tiap kelompok kecil mendapat tempat berbeda, dan hanya diminta pindah bila orangnya sendiri akan lebih longgar.", "Buka simulasi 3D"],
-      ["Operator memutuskan yang berisiko", "Yang rutin dikerjakan AI dan bisa ditarik kembali. Yang bisa melukai orang selalu menunggu manusia.", "Buka Pusat Operasi"],
+      ["Kamera melihat lantai", "Kamera di plafon membaca lantai yang tertutup orang. Gambarnya langsung dibuang.", "Buka Lab Kamera"],
+      ["AI membagi penumpang", "Orang dibagi ke beberapa gerbong, supaya tidak menumpuk di satu tempat.", "Buka simulasi 3D"],
+      ["Operator memutuskan yang berisiko", "AI mengerjakan yang rutin. Yang bisa membahayakan orang selalu menunggu manusia.", "Buka Pusat Operasi"],
       ["Penumpang tahu berdiri di mana", "Satu jawaban di HP, sebelum kereta tiba. Permintaan bantuan kembali ke operator.", "Buka aplikasi penumpang"],
     ],
     bars: "Isi tiap gerbong, dari depan ke belakang (data simulasi)",
     before: "Sebelum",
     after: "Sesudah dibagi",
-    barsNote: "Gerbong tersesak turun dari 88% ke 70%. Garis putus-putus: sebelum dibagi. Rata-rata kereta tetap 45%.",
-    known: "Sudah dikenal",
-    knownText: "Menampilkan seberapa penuh tiap gerbong.",
-    fresh: "Yang ditambahkan THEMIS",
-    freshList: ["AI harus membuktikan diri per jenis pekerjaan, dan haknya hilang begitu keliru.", "Jawaban dikunci sebelum kereta tiba, jadi siapa pun bisa mengeceknya.", "Penumpang ditanya, bukan dilacak lokasinya."],
+    barsNote: `Gerbong paling penuh turun dari ${A}% ke ${B}%. Garis putus-putus: sebelum dibagi.`,
     floor: "Lantai",
     track: "Lacak",
     floorNote: "Hijau: lantai terlihat. Merah: lantai tertutup. Itu yang menjadi angka isi gerbong.",
@@ -44,18 +46,14 @@ const T = {
     desc: "Press each step. Steps three and four are the real apps, not pictures.",
     steps: [
       ["The camera sees the floor", "A ceiling fisheye reads covered floor and moving points. The picture is thrown away on the train.", "Open the camera lab"],
-      ["The AI shares riders out", "Each small group gets a different place, and is asked to move only if that person should get more room.", "Open the 3D simulation"],
+      ["The AI shares riders out", "People are spread over several cars, so they do not pile up in one.", "Open the 3D simulation"],
       ["The operator decides what is risky", "The AI does routine work, and it can be taken back. Anything that could hurt someone waits for a person.", "Open the Operations Centre"],
       ["Riders know where to stand", "One answer on the phone, before the train comes. A call for help goes back to the operator.", "Open the rider app"],
     ],
     bars: "How full each car is, front to back (simulated)",
     before: "Before",
     after: "After sharing",
-    barsNote: "The fullest car falls from 88% to 70%. Dashed line: before sharing. The train average stays at 45%.",
-    known: "Already known",
-    knownText: "Showing how full each car is.",
-    fresh: "What THEMIS adds",
-    freshList: ["The AI earns its rights per kind of work, and loses them after a mistake.", "The answer is locked before the train comes, so anyone can check it.", "Riders are asked, never tracked."],
+    barsNote: `The fullest car falls from ${A}% to ${B}%. Dashed line: before sharing.`,
     floor: "Floor",
     track: "Track",
     floorNote: "Green: visible floor. Red: covered floor. That becomes how full the car is.",
@@ -66,9 +64,6 @@ const T = {
 } as const;
 const ICONS = [Cctv, BrainCircuit, Headset, Smartphone];
 const LINKS = ["#/dashboard", "#/dashboard", pub("pusat/index.html"), pub("app/index.html")];
-/** Contoh pembagian: jumlahnya sama (450). */
-const BEFORE = [88, 84, 78, 52, 41, 34, 27, 21, 14, 11];
-const AFTER = [70, 69, 67, 64, 56, 42, 34, 22, 15, 11];
 
 export function Alur() {
   const [step, setStep] = useState(0);
@@ -138,7 +133,7 @@ export function Alur() {
                   {bars.map((v, i) => (
                     <div key={i} className="flex h-full flex-1 flex-col items-center justify-end gap-2 text-label font-semibold">
                       <span>{v}%</span>
-                      <span className="relative w-full rounded-t-lg transition-all duration-700" style={{ height: `${v * 0.86}%`, background: v > 70 ? DENSITY_COLOR.RED : v >= 40 ? DENSITY_COLOR.YELLOW : DENSITY_COLOR.GREEN }}>
+                      <span className="relative w-full rounded-t-lg transition-all duration-700" style={{ height: `${(v / 130) * 86}%`, background: v >= 100 ? DENSITY_COLOR.RED : v >= 70 ? DENSITY_COLOR.YELLOW : DENSITY_COLOR.GREEN }}>
                         {after && <span aria-hidden className="absolute inset-x-0 bottom-0 rounded-t-lg border-2 border-b-0 border-dashed border-ink/60" style={{ height: `${(BEFORE[i] / v) * 100}%` }} />}
                       </span>
                       <span>{i + 1}</span>
@@ -154,20 +149,6 @@ export function Alur() {
                 <iframe key={lang} src={pub(`app/index.html?embed=1&stn=8&dir=0&you=4&lang=${lang}`)} title="THEMIS app" className="h-[610px] w-[340px] max-w-full rounded-[28px] border-8 border-ink bg-white" />
               </div>
             )}
-          </div>
-        </div>
-        <div className="mt-6 grid gap-6 rounded-3xl bg-white p-6 sm:p-8 lg:grid-cols-[360px_1fr]">
-          <div>
-            <h3 className="text-body font-bold text-ink">{t.known}</h3>
-            <p className="mt-2 text-body text-muted">{t.knownText}</p>
-          </div>
-          <div>
-            <h3 className="text-body font-bold text-ink">{t.fresh}</h3>
-            <ul className="mt-2 grid gap-2 text-body font-medium text-ink">
-              {t.freshList.map((x) => (
-                <li key={x} className="border-l-4 border-accent pl-3">{x}</li>
-              ))}
-            </ul>
           </div>
         </div>
       </div>
