@@ -78,7 +78,7 @@ function think(sc0) {                                  /* everything THEMIS know
   /* cameras read each car, but above 75% the floor is hidden: there only riders can say how tight it is */
   if (sc.cam) sc.cam.forEach((y, c) => { if (y !== null && c < n) b = T.tell(b, c, y); });
   for (const [c, y] of sc.ans) if (c < n) b = T.tell(b, c, y);
-  for (const s of S.get('ops', {}).said || []) if (s.trip === sc.trip && s.car <= n) b = T.tell(b, s.car - 1, s.y);
+  b = T.hear(b, (S.get('ops', {}).said || []).filter(s => s.trip === sc.trip && s.car <= n && !s.muted).map(s => ({ c: s.car - 1, y: s.y, known: s.known })));
   b = T.drift(b); const pl = T.share(b.m), w = T.wait.map(v => v * 330), L2 = T.board(b.m, T.move(w, .3, pl));
   const zone = Z.map((_, z) => hasDoor(z, n) ? (L2[2 * z] + L2[2 * z + 1]) / 2 : Infinity);
   const flow = Z.map((_, z) => { const o = Z.map(() => 0); let f = 0; for (const i of [2 * z, 2 * z + 1]) { f += w[i]; pl[i].forEach((p, j) => { if (j >> 1 !== z) o[j >> 1] += p * w[i]; }); } return o.map(v => v / f); });

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Kepala } from "@/pages/landing/Kepala";
 import { Kaki } from "@/pages/landing/Kaki";
 import { Rata } from "@/pages/landing/Rata";
+import { Palsu } from "@/pages/landing/Palsu";
 import { Banding } from "@/pages/landing/Banding";
 import { Langsung } from "@/pages/landing/Langsung";
 import { Alur } from "@/pages/landing/Alur";
@@ -12,7 +13,7 @@ import { Integration } from "@/pages/landing/Integration";
 import { tt, useLang } from "@/lib/lang";
 import { cn } from "@/lib/cn";
 
-/** Semua penjelasan, dibagi empat bab pendek. Orang membuka bab yang ia perlukan, bukan menggulir semuanya. */
+/** Semua penjelasan, dibagi lima bab pendek. Orang membuka bab yang ia perlukan, bukan menggulir semuanya. */
 const read = () => new URLSearchParams(location.hash.split("?")[1] ?? "").get("bab") ?? "rata";
 
 export function CaraKerja() {
@@ -27,6 +28,7 @@ export function CaraKerja() {
     ["rata", tt("Meratakan isi kereta", "Evening out the train"), <Rata />],
     ["jadwal", tt("Jadwal KRL asli", "Real timetable"), <Langsung />],
     ["sistem", tt("Satu sistem", "One system"), <><Alur /><Hubungan /></>],
+    ["palsu", tt("Laporan palsu", "False reports"), <Palsu />],
     ["bukti", tt("Bukti dan privasi", "Proof and privacy"), <><Banding /><WhySure /><Privacy /><Integration /></>],
   ];
   const tab = useRef<HTMLElement>(null);

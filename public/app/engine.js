@@ -20,6 +20,9 @@ const T = (() => {
   const belief = n => ({ n, m: hist.slice(0, n), V: kov(n) });
   const tell = (b, c, y) => { const e0 = y - b.m[c], S0 = b.V[c][c] + R, S = e0 * e0 > 6.25 * S0 ? S0 + 8 * R : S0, g = b.V.map(r => r[c] / S), e = y - b.m[c], row = b.V[c];
     return { n: b.n, m: b.m.map((v, i) => v + g[i] * e), V: b.V.map((r, i) => r.map((v, j) => v - g[i] * row[j])) }; };
+  /* many answers for one train. Phones whose answers often matched count one by one. All new phones in the same car count together as ONE lighter voice (their middle value), so twenty fake phones weigh no more than one */
+  const lighter = (b, c, y) => { const r = R * 4, e = y - b.m[c], S0 = b.V[c][c] + r, S = e * e > 6.25 * S0 ? S0 + 8 * r : S0, g = b.V.map(v => v[c] / S), row = b.V[c]; return { n: b.n, m: b.m.map((v, i) => v + g[i] * e), V: b.V.map((v, i) => v.map((x, j) => x - g[i] * row[j])) }; };
+  const hear = (b, xs) => { const fresh = {}; for (const x of xs) if (x.known) b = tell(b, x.c, x.y); else (fresh[x.c] ||= []).push(x.y); for (const c in fresh) { const y = fresh[c].sort((p, q) => p - q); b = lighter(b, +c, y[y.length >> 1]); } return b; };
   const drift = b => ({ ...b, V: b.V.map((r, i) => r.map((v, j) => v + (i === j ? STEP : 0))) });
   const lens = reps => { let l = PL.map(Math.log); for (const r of reps) l = l.map((v, i) => v + Math.log(LEN[i] === r ? .9 : .05)); const m = Math.max(...l), q = l.map(v => Math.exp(v - m)), s = q.reduce((a, b) => a + b); return q.map(v => v / s); };
   const car = (i, n) => Math.min(i, n - 1);
@@ -40,6 +43,6 @@ const T = (() => {
     const h = H.slice(), r = (x, n) => x >>> n | x << 32 - n; for (let o = 0; o < b.length; o += 64) { const w = []; for (let i = 0; i < 64; i++) w[i] = i < 16 ? b[o + i * 4] << 24 | b[o + i * 4 + 1] << 16 | b[o + i * 4 + 2] << 8 | b[o + i * 4 + 3] : (r(w[i - 2], 17) ^ r(w[i - 2], 19) ^ w[i - 2] >>> 10) + w[i - 7] + (r(w[i - 15], 7) ^ r(w[i - 15], 18) ^ w[i - 15] >>> 3) + w[i - 16] | 0;
       let [A, B, C, D, E, F, G, I] = h; for (let i = 0; i < 64; i++) { const t = I + (r(E, 6) ^ r(E, 11) ^ r(E, 25)) + (E & F ^ ~E & G) + K[i] + w[i] | 0, u = (r(A, 2) ^ r(A, 13) ^ r(A, 22)) + (A & B ^ A & C ^ B & C) | 0; I = G; G = F; F = E; E = D + t | 0; D = C; C = B; B = A; A = t + u | 0; } [A, B, C, D, E, F, G, I].forEach((v, i) => h[i] = h[i] + v | 0); }
     return h.map(v => (v >>> 0).toString(16).padStart(8, '0')).join(''); };
-  return { P, CAP, LEN, PL, hist, wait, rng, train, belief, tell, drift, lens, car, board, share, spreadAny, move, peak, ask, sha };
+  return { P, CAP, LEN, PL, hist, wait, rng, train, belief, tell, hear, drift, lens, car, board, share, spreadAny, move, peak, ask, sha };
 })();
 if (typeof module !== 'undefined') module.exports = T;
