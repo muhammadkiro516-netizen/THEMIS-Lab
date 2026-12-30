@@ -8,6 +8,9 @@ import { Alur } from "@/pages/landing/Alur";
 import { Hubungan } from "@/pages/landing/Hubungan";
 import { Features } from "@/pages/landing/Features";
 import { DemoGuide } from "@/pages/landing/DemoGuide";
+import { WhySure } from "@/pages/landing/WhySure";
+import { Privacy } from "@/pages/landing/Privacy";
+import { Integration } from "@/pages/landing/Integration";
 import { tt, useLang } from "@/lib/lang";
 import { cn } from "@/lib/cn";
 
@@ -26,6 +29,7 @@ export function CaraKerja() {
     ["kamera", tt("Dari kamera ke saran", "From camera to advice"), <><ProblemCompare /><HowItWorks /></>],
     ["jadwal", tt("Jadwal KRL asli", "Real timetable"), <Langsung />],
     ["sistem", tt("Website dan aplikasi", "Website and app"), <><Alur /><Hubungan /></>],
+    ["bukti", tt("Bukti dan privasi", "Proof and privacy"), <><WhySure /><Privacy /><Integration /></>],
     ["fitur", tt("Fitur dan demo", "Features and demo"), <><Features /><DemoGuide /></>],
   ];
   const cur = tabs.find((t) => t[0] === bab) ?? tabs[0];

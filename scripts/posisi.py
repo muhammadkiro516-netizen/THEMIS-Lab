@@ -28,12 +28,15 @@ for x in R('stop_times.txt'):
     if math.dist(a, b) < 60: continue
     brg = math.degrees(math.atan2(b[0] - a[0], b[1] - a[1])) % 360; ln = math.dist(a, b) / (min(acc[-1], s + 100) - max(0, s - 100))
     seen[k] = (n, la, lo, brg, best[0], ln, t['route_id'], t['trip_id'])
+LINES = {'bogor': ['R_BOGOR'], 'nambo': ['R_NAMBO', 'R_BOGOR'], 'cikarang': ['R_CIKARANG'], 'senen': ['R_CIKARANG'], 'rangkas': ['R_RANGKASBITUNG'], 'tangerang': ['R_TANGERANG'], 'priok': ['R_PRIOK']}
+# satu nilai per stasiun: sumbu rel (0-179 derajat) memakai rata-rata lingkar, dan mutu: 1 bila simpul stasiun dekat dan relnya lurus
 G = collections.defaultdict(list)
-for (sh, st), v in seen.items(): G[v[0]].append(v)
-out = {}; w = []
+for v in seen.values(): G[v[0]].append(v)
+out = {}
 for n, l in G.items():
-    # sumbu rel: gabungkan arah pergi dan pulang (beda 180 derajat)
-    ax = [(v[3] % 180) for v in l]; ref = ax[0]; dif = max(min(abs(a - ref), 180 - abs(a - ref)) for a in ax); off = max(v[4] for v in l); st = min(v[5] for v in l)
-    w.append((dif, n, round(off), round(st, 3))); out[n] = l
-w.sort(reverse=True); print('beda sumbu antarlintas:', w[:10]); print('jarak ke rel terbesar:', sorted(((x[2], x[1]) for x in w), reverse=True)[:8]); print('melengkung:', sorted((x[3], x[1]) for x in w)[:8])
-json.dump({n: [[v[1], v[2], round(v[3], 1), v[6]] for v in l] for n, l in out.items()}, open('/tmp/pos.json', 'w')); print(len(out))
+    x = sum(math.cos(math.radians(2 * v[3])) for v in l); y = sum(math.sin(math.radians(2 * v[3])) for v in l); ax = math.degrees(math.atan2(y, x)) / 2 % 180
+    spread = max(min(abs(v[3] % 180 - ax), 180 - abs(v[3] % 180 - ax)) for v in l); ok = int(max(v[4] for v in l) < 45 and spread < 12 and min(v[5] for v in l) > .97)
+    out[n] = [round(l[0][1], 5), round(l[0][2], 5), round(ax), ok]
+rows = [out[n] for n in order]
+open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'public', 'app', 'posisi.js'), 'w').write('/* Titik stasiun dan sumbu rel [lintang, bujur, derajat dari utara 0-179, 1 = cukup lurus dan dekat rel]. Dari OpenStreetMap lewat ModaHub by PetakPeta, ODbL 1.0. Dibuat oleh scripts/posisi.py. Urutan = JADWAL.stn */\nconst POSISI = ' + json.dumps(rows, separators=(',', ':')) + ';\n')
+print(len(rows), 'stasiun, bisa ditebak:', sum(r[3] for r in rows)); print([n for n in order if not out[n][3]])
