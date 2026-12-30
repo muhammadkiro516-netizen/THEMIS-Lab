@@ -70,7 +70,7 @@ const SCENES = {
   normal: { en: 'Usual train', id: 'Kereta biasa', n: 12, reports: [12, 12, 12], ans: [[2, 104], [5, 84], [8, 97]], seed: 21, you: 2 },
   full: { en: 'Very full train', id: 'Sangat penuh', n: 10, reports: [10, 10, 10], ans: [[1, 131], [4, 128], [7, 133]], shift: 42, seed: 31, you: 2, next: 6 },
   unsure: { en: 'Reports disagree', id: 'Laporan berbeda', n: 10, reports: [8, 12, 10], ans: [[3, 90]], seed: 41, you: 3 } };
-const CARE = ['wheel', 'slow', 'child', 'preg'];
+const CARE = ['wheel', 'slow', 'child', 'preg', 'crowd'];
 
 function think(sc0) {                                  /* everything THEMIS knows before the train arrives */
   const len = S.get('len', 0), sc = len ? { ...sc0, n: len, reports: [len, len, len] } : sc0, lp = T.lens(sc.reports), pmax = Math.max(...lp), n = T.LEN[lp.indexOf(pmax)];

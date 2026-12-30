@@ -384,3 +384,4 @@ ZHR.push([/^(Walk (?:forward|back), .+\.) About (\d+) metres, (\d+) minutes?\. N
 Object.assign(ZH, {"If you can, move to other people or staff. Staff will find you.":"如果可以，请走到其他乘客或工作人员身边。工作人员会来找您。"});
 ZHR.push([/^If you can, move to other people or staff\. Staff will meet you at (.+), (\S+)\.$/, (a, t) => `如果可以，请走到其他乘客或工作人员身边。工作人员会在 ${a} 接您，${t}。`]);
 Object.assign(ZH, {"Other short buzzes: look at the screen.":"其他短震动：请看屏幕。"});
+Object.assign(ZH, {"Child, pram or big bag":"带孩子、婴儿车或大件行李","Crowds or standing are hard for me":"人多或久站对我很难","No proof needed. This stays on your phone. Staff see it only when you ask for help.":"无需任何证明。只保存在您的手机上。求助时工作人员才会看到。","What should we call you? (optional)":"怎么称呼您？（可不填）","Welcome back":"欢迎回来","THEMIS rider":"THEMIS 用户","Crowds or standing are hard":"人多或久站很难"});
