@@ -150,6 +150,8 @@ let rate = .92;
 const say = (txt, done) => { try { const v = speechSynthesis.getVoices(), code = lang; if (v.length && !v.some(x => x.lang.toLowerCase().startsWith(code))) return false; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(txt); u.lang = { id: 'id-ID', zh: 'zh-CN', en: 'en-GB' }[lang]; u.rate = rate; u.onend = u.onerror = () => done?.(); speechSynthesis.speak(u); return true; } catch { return false; } };
 const hush = () => { try { speechSynthesis.cancel(); } catch {} };
 const BUZZ = { stay: [450], go: [450, 180, 450], next: [180, 120, 180, 120, 180], unsure: [1500], paused: [1500] };   /* one: stay, two: move, three short: next train, one very long: look around */
+/* 'Not sure' feels like what it asks: stay (1 long) when it says stay here, move (2 long) when it says wait elsewhere; 1 very long stays for 'look for the staff' */
+const buzzOf = (a, you) => BUZZ[a.kind === 'unsure' ? (a.to === you ? 'stay' : 'go') : a.kind];
 const buzz = p => { try { return navigator.vibrate?.(p); } catch { return false; } };
 const hhmm = (add = 0, from = Date.now()) => { const d = new Date(from + add * 6e4 + 252e5); return `${String(d.getUTCHours()).padStart(2, '0')}${lang === 'id' ? '.' : ':'}${String(d.getUTCMinutes()).padStart(2, '0')}`;   /* always Jakarta time */ };
 const modes = () => { const m = S.get('modes', []); for (const k of ['big', 'contrast', 'calm', 'few', 'dark']) document.documentElement.classList.toggle('m-' + k, m.includes(k)); return m; };
