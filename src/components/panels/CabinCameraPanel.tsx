@@ -181,7 +181,7 @@ export function CabinCameraPanel({ className }: { className?: string }) {
     <div
       data-tour="cabin-lab"
       data-preview="cabin"
-      className={`pointer-events-auto w-44 overflow-hidden rounded-xl border border-white/10 bg-ink text-left shadow-[0_12px_30px_-12px_rgba(10,13,26,0.8)] sm:w-48 ${className ?? ""}`}
+      className={`pointer-events-auto w-44 overflow-hidden rounded-xl border border-white/10 bg-ink text-left shadow-card sm:w-48 ${className ?? ""}`}
     >
       <div className="flex items-center justify-between gap-1 px-2 py-1">
         <span className="flex min-w-0 items-center gap-1 whitespace-nowrap font-mono text-[10px] uppercase tracking-wide text-white/75">

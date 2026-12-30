@@ -199,7 +199,7 @@ export function LandingTrain({ phase, still = false }: { phase: StoryPhase; stil
         dpr={[1, small ? 1.4 : 1.6]}
         frameloop={still ? "demand" : "always"}
         gl={{ antialias: true, powerPreference: "high-performance" }}
-        camera={{ position: small ? [-2.6, 6.2, 31] : [0.6, 3.6, 16.4], fov: 18 }}
+        camera={{ position: small ? [-2.6, 4.6, 22] : [0.6, 3.6, 16.4], fov: 18 }}
         style={{ background: "transparent" }}
       >
         <ambientLight intensity={0.85} />
