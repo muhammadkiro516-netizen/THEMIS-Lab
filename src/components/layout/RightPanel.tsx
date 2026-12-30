@@ -47,7 +47,7 @@ export function RightPanel({ className, withStatus = false }: { className?: stri
               aria-selected={active}
               onClick={() => setTab(t.id)}
               className={cn(
-                "relative flex flex-1 items-center justify-center gap-1 rounded-xl px-1.5 py-2 text-label font-semibold transition-colors",
+                "relative flex flex-1 items-center justify-center gap-1.5 min-h-11 rounded-xl px-2 text-label font-semibold transition",
                 active ? "text-white" : "text-muted hover:bg-tint hover:text-ink",
               )}
             >
@@ -55,13 +55,13 @@ export function RightPanel({ className, withStatus = false }: { className?: stri
               <t.icon size={14} className="relative" />
               <span className="relative">{t.label}</span>
               {t.id === "sistem" && warnings > 0 && (
-                <span className="relative rounded-full bg-high px-1.5 font-mono text-label text-on-accent">{warnings}</span>
+                <span className="relative rounded-full bg-high px-1.5 tnum text-label text-on-accent">{warnings}</span>
               )}
               {t.id === "bantuan" && newAssist > 0 && (
                 <span className="relative rounded-full bg-high px-1.5 font-mono text-label text-on-accent">{newAssist}</span>
               )}
               {t.id === "detail" && selectedCarId != null && (
-                <span className="relative font-mono text-label opacity-80">G{selectedCarId}</span>
+                <span className="relative tnum text-label opacity-80">G{selectedCarId}</span>
               )}
             </button>
           );

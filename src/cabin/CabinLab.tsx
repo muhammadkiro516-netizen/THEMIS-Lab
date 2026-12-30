@@ -1,8 +1,9 @@
 import { memo, useEffect, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowLeft, ArrowRight, EyeOff, Info, Moon, Play, PowerOff, RotateCcw, Square, Sun, SunDim } from "lucide-react";
+import { ArrowLeft, ArrowRight, EyeOff, Info, Microscope, Moon, Play, PowerOff, RotateCcw, Square, Sun, SunDim } from "lucide-react";
 import { CabinCanvas, CamLabels } from "@/cabin/CabinScene";
-import { FisheyeFeed } from "@/cabin/FisheyeFeed";
+import { FisheyeFeed, trackerRef } from "@/cabin/FisheyeFeed";
+import { Bedah } from "@/cabin/Bedah";
 import { FloorMap, type FloorView } from "@/cabin/FloorMap";
 import { CAMERAS, CAM_PRESET_LABEL, CAM_PRESET_NOTE, CAPACITY, MAX_PASSENGERS, type CamPresetId } from "@/cabin/layout";
 import { LIGHTING_META, useCabinLab, type FeedLayer, type Lighting } from "@/cabin/useCabinLab";
@@ -19,6 +20,7 @@ import { useAdviceGate } from "@/store/useJourney";
 import { BRAND, CONTROL } from "@/lib/theme";
 import { cn } from "@/lib/cn";
 import { FUSION_THRESHOLD } from "@/lib/constants";
+import { tt, useLang } from "@/lib/lang";
 
 const LIGHT_ICON: Record<Lighting, typeof Sun> = {
   day: Sun,
@@ -31,6 +33,7 @@ const LIGHT_ICON: Record<Lighting, typeof Sun> = {
 const LAYERS: { id: FeedLayer; label: string }[] = [
   { id: "scan", label: "Scan" },
   { id: "mask", label: "Lantai" },
+  { id: "track", label: "Lacak" },
   { id: "raw", label: "Asli" },
 ];
 
@@ -40,13 +43,16 @@ const LAYERS: { id: FeedLayer; label: string }[] = [
  * dan pipeline visi yang menghitung okupansi dari piksel bingkai.
  */
 export function CabinLab() {
+  useLang();
   const close = useCabinLab((s) => s.close);
   const demo = useAutoDemo();
+  const [bedah, setBedah] = useState(false);
 
   useEffect(() => {
     if (import.meta.env.DEV) {
       // Kait uji/kalibrasi (hanya mode dev).
       (window as unknown as Record<string, unknown>).__lab = {
+        agents: () => crowdRef.current.agents, counts: () => ({ boarded: crowdRef.current.boarded, alighted: crowdRef.current.alighted }), tracker: () => trackerRef.current, store: useCabinLab,
         fill: (n: number) => {
           crowdRef.current.fillInstant(n);
           useCabinLab.getState().setManualCount(n);
@@ -81,7 +87,8 @@ export function CabinLab() {
 
   return (
     <div className="fixed inset-0 z-[90] flex flex-col gap-2 overflow-y-auto bg-cr-bg p-2 text-white lg:overflow-hidden">
-      <LabHeader />
+      <LabHeader onBedah={() => { demo.stop(); setBedah(true); }} />
+      {bedah && <Bedah onClose={() => setBedah(false)} />}
       <div className="grid min-h-0 flex-1 grid-cols-1 gap-2 lg:grid-cols-[minmax(0,1fr)_440px]">
         <div className="scrollbar-slim flex min-h-0 flex-col gap-2 lg:overflow-y-auto">
           <div className="relative h-[46vh] min-h-[300px] shrink-0 overflow-hidden rounded-[14px] bg-cr-panel lg:h-auto lg:min-h-[240px] lg:flex-1 lg:shrink">
@@ -175,7 +182,7 @@ function Seg({ value, onChange, options }: { value: string; onChange: (v: string
 
 /* ------------------------------------------------------------------ */
 
-function LabHeader() {
+function LabHeader({ onBedah }: { onBedah: () => void }) {
   const preset = useCabinLab((s) => s.camPreset);
   const setPreset = useCabinLab((s) => s.setCamPreset);
   const close = useCabinLab((s) => s.close);
@@ -261,8 +268,11 @@ function LabHeader() {
           );
         })}
       </div>
-      <span className="rounded-[6px] bg-safety/10 px-2 py-1 text-[12px] font-semibold text-safety">
-        Digital twin · data simulasi
+      <button onClick={onBedah} className="btn-signal inline-flex items-center gap-2 rounded-[10px] px-4 py-2.5 text-body">
+        <Microscope size={16} /> {tt("Bedah satu gambar", "Take a picture apart")}
+      </button>
+      <span className="hidden rounded-[6px] border border-safety/70 px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-safety xl:inline">
+        Simulasi
       </span>
     </header>
   );
@@ -645,7 +655,7 @@ function FeedCard() {
         <div className="flex items-center gap-2 text-[13px] font-semibold">
           <span className="h-2 w-2 animate-pulse rounded-full bg-high" />
           <span>
-            <span className="font-bold tracking-wide">LIVE</span> · <span className="font-mono font-semibold text-accent">CAM {activeCam + 1}</span> · G{String(carId).padStart(2, "0")}
+            Simulasi · <span className="text-accent">CAM {activeCam + 1}</span> · G{String(carId).padStart(2, "0")}
           </span>
         </div>
         <Seg value={layer} onChange={(v) => setLayer(v as FeedLayer)} options={LAYERS} />
@@ -681,7 +691,7 @@ function FeedCard() {
               className="tnum whitespace-nowrap rounded-[6px] px-2 py-1 font-mono font-semibold"
               style={cam.confidence < 0.5 ? { background: UNSURE_COLOR, color: CONTROL.bg } : { background: "rgba(0,0,0,0.75)" }}
             >
-              keyakinan {dec(cam.confidence)}
+              gambar bersih {percent(cam.confidence)}
             </span>
           </div>
         )}
@@ -780,8 +790,8 @@ function ResultCard() {
               </dd>
             </>
           )}
-          <dt className="text-white/60">keyakinan</dt>
-          <dd className="tnum font-semibold text-white">{dec(stats.confidence)}</dd>
+          <dt className="text-white/60">gambar bersih</dt>
+          <dd className="tnum font-bold text-white">{percent(stats.confidence)}</dd>
         </dl>
       </div>
 
@@ -797,8 +807,8 @@ function ResultCard() {
           {!stats.usable
             ? "Tidak pasti → tidak dipakai untuk saran"
             : stats.saturated
-              ? "Tidak pasti · tidak disarankan → tidak pernah jadi tujuan"
-              : "Yakin → dipakai engine saran"}
+              ? "Tidak pasti, jadi tidak pernah menjadi tujuan"
+              : "Gambar bersih, dipakai untuk saran"}
         </span>
         <InfoTip
           text={

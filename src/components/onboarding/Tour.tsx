@@ -44,7 +44,7 @@ const STEPS: Step[] = [
   {
     target: "insight",
     title: "Saran dari THEMIS",
-    body: "Saat kereta berjalan dan ada gerbong padat, kalimat ini memberi tahu ke gerbong mana penumpang perlu pindah.",
+    body: "Saat ada gerbong merah, kalimat ini memberi tahu ke gerbong mana penumpang perlu diarahkan. Panah oranye di 3D menunjukkan arahnya.",
     onEnter: () => {
       if (!store().redistribution) store().setScenario("peak_hour");
     },

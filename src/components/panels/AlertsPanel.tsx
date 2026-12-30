@@ -58,13 +58,13 @@ export function AlertsPanel() {
                       <AlertTriangle size={11} />
                       {w.warningType.replace("_", " ")}
                     </span>
-                    <span className="font-mono text-label text-faint">G{String(w.carId).padStart(2, "0")}</span>
+                    <span className="tnum text-label text-faint">G{String(w.carId).padStart(2, "0")}</span>
                   </div>
                   <p className="mt-0.5 text-label leading-snug text-muted">
                     Gerbong {w.carId} {w.warningType === "RED_DENSITY" ? "padat (Penuh)" : "sedang"} · okupansi{" "}
                     {w.message.split("occupancy:")[1]?.trim() ?? "-"}
                   </p>
-                  <span className="font-mono text-label text-faint">{formatClock(w.timestamp)}</span>
+                  <span className="tnum text-label text-faint">{formatClock(w.timestamp)}</span>
                 </motion.li>
               );
             })}

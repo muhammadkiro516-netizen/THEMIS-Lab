@@ -40,7 +40,7 @@ export function Features() {
           <BentoGridItem
             icon={<Icon i={Shuffle} />}
             title="Saran pindah gerbong"
-            description="Gerbong tujuan dipilih otomatis, dengan prioritas gerbong khusus wanita."
+            description="Gerbong tujuan dipilih otomatis, dan tetap di bawah 70% sesudah orangnya tiba."
           />
           <BentoGridItem
             icon={<Icon i={Layers} />}
@@ -66,7 +66,7 @@ export function Features() {
           <BentoGridItem
             icon={<Icon i={DoorOpen} />}
             title="Pintu & pengumuman otomatis"
-            description="Pintu tengah terbuka dan pengumuman suara dua bahasa diputar."
+            description="Panel lantai menyala dan pengumuman dua bahasa diputar, untuk semua orang tanpa HP."
           />
           <BentoGridItem
             className="md:col-span-2"

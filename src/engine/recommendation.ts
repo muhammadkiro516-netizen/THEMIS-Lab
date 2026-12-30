@@ -6,6 +6,7 @@ import {
   RECO_MIN_OCCUPANCY_SOURCE,
   WOMEN_CARS,
 } from "@/lib/constants";
+import { safeMove } from "@/engine/safeMove";
 import type { CarOccupancy, Recommendation, RecommendationItem } from "@/types";
 
 /**
@@ -28,7 +29,7 @@ export function buildRecommendation(cars: CarOccupancy[]): Recommendation | null
   // Rumus skor yang sama dengan engine redistribusi → peringkat 1 selalu
   // skor tertinggi dan sama dengan saran di 3D, pintu, dan pengumuman.
   const candidates = rankTargets(cars, source)
-    .filter(({ car }) => source.occupancyRatio - car.occupancyRatio >= RECO_MIN_IMBALANCE)
+    .filter(({ car }) => source.occupancyRatio - car.occupancyRatio >= RECO_MIN_IMBALANCE && safeMove(source.occupancyRatio, car.occupancyRatio) > 0)
     .slice(0, RECO_MAX);
 
   if (candidates.length === 0) return null;

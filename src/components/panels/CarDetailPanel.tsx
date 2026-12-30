@@ -107,7 +107,7 @@ export function CarDetailPanel() {
         </button>
 
         <div>
-          <div className="mb-1 flex items-center justify-between text-label uppercase tracking-wider text-faint">
+          <div className="mb-1 flex items-center justify-between text-label text-faint">
             <span>Okupansi</span>
             <span>{car.floorAreaM2} m² lantai</span>
           </div>
@@ -127,7 +127,7 @@ export function CarDetailPanel() {
         {c && (
           <div className="rounded-xl border border-line bg-canvas px-3 py-2">
             <div className="mb-1 flex items-center justify-between">
-              <span className="flex items-center gap-1.5 text-label font-bold uppercase tracking-wider text-faint">
+              <span className="flex items-center gap-1.5 text-label font-bold text-faint">
                 <HeartPulse size={12} /> CALES · kesehatan bogie
               </span>
               <StatusPill
@@ -166,11 +166,11 @@ function Stat({
 }) {
   return (
     <div className="rounded-lg bg-canvas px-2.5 py-2">
-      <div className="flex items-center gap-1 text-label uppercase tracking-wider text-faint">
+      <div className="flex items-center gap-1 text-label text-faint">
         {icon}
         {label}
       </div>
-      <div className="mt-0.5 font-mono text-label font-semibold" style={{ color: color ?? BRAND.ink }}>
+      <div className="mt-0.5 tnum text-label font-semibold" style={{ color: color ?? BRAND.ink }}>
         {value}
       </div>
     </div>

@@ -1,5 +1,5 @@
 import type { DensityIndicator } from "@/types";
-import { CAPACITY_PER_CAR } from "@/lib/constants";
+import { safeMove } from "@/engine/safeMove";
 
 /** Warna status untuk isian & teks di latar gelap. Selalu disertai label. */
 export const DENSITY_COLOR: Record<DensityIndicator, string> = {
@@ -81,9 +81,9 @@ export function carCode(carId: number): string {
   return `car_${String(carId).padStart(2, "0")}`;
 }
 
-/** Perkiraan jumlah penumpang yang perlu pindah agar dua gerbong seimbang. */
+/** Jumlah penumpang yang aman diarahkan (tujuan tetap di bawah 70%). */
 export function passengersToMove(fromOcc: number, toOcc: number): number {
-  return Math.max(1, Math.round(((fromOcc - toOcc) / 2) * CAPACITY_PER_CAR));
+  return safeMove(fromOcc, toOcc);
 }
 
 /** Angka desimal gaya Indonesia: 0.97 → "0,97". */

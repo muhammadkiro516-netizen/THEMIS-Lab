@@ -1,4 +1,4 @@
-import { DENSITY_COLOR } from "@/lib/format";
+import { DENSITY_COLOR, DENSITY_TEXT } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import type { DensityIndicator } from "@/types";
 
@@ -12,7 +12,7 @@ export function TrainStrip({ values, className }: { values: number[]; className?
         const color = DENSITY_COLOR[levelOf(v)];
         return (
           <div key={i} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1.5">
-            <span className="font-mono text-label font-medium" style={{ color }}>
+            <span className="tnum text-label font-medium" style={{ color: DENSITY_TEXT[levelOf(v)] }}>
               {Math.round(v * 100)}
             </span>
             <div className="relative w-full flex-1 overflow-hidden rounded-lg bg-tint">
@@ -21,7 +21,7 @@ export function TrainStrip({ values, className }: { values: number[]; className?
                 style={{ height: `${v * 100}%`, background: color }}
               />
             </div>
-            <span className="font-mono text-label text-faint">{i + 1}</span>
+            <span className="tnum text-label text-faint">{i + 1}</span>
           </div>
         );
       })}

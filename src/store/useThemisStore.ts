@@ -36,6 +36,7 @@ export interface HistoryPoint {
 export type CameraFocus =
   | { kind: "default" }
   | { kind: "sweep" }
+  | { kind: "shot"; pos: [number, number, number]; target: [number, number, number]; dur?: number }
   | { kind: "car"; carId: number }
   | { kind: "pair"; from: number; to: number }
   | { kind: "peron" };
@@ -89,6 +90,8 @@ interface ThemisState {
   clearOverrides: () => void;
   /** Ganti isi 10 gerbong langsung (halaman uji). */
   loadRatios: (ratios: number[]) => void;
+  /** Isi seluruh rangkaian langsung (dipakai Peron Hidup); saran antar gerbong didiamkan. */
+  setFleet: (ratios: number[]) => void;
 }
 
 const initialCars = buildCars(SCENARIOS[DEFAULT_SCENARIO].cars);
@@ -249,6 +252,19 @@ export const useThemisStore = create<ThemisState>((set, get) => ({
       hoveredCarId: null,
       redistribution: null,
       doorStates: buildDoorStates(cars, null),
+    });
+  },
+  setFleet: (ratios) => {
+    const cars = buildCars(ratios);
+    set({
+      overrides: {},
+      cars,
+      warnings: generateWarnings(cars, TRAIN_ID),
+      recommendation: null,
+      redistribution: null,
+      announcement: null,
+      doorStates: buildDoorStates(cars, null),
+      selectedCarId: null,
     });
   },
   hoverCar: (hoveredCarId) => set({ hoveredCarId }),

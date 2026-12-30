@@ -1,18 +1,20 @@
 import { useEffect } from "react";
 import { sileo } from "sileo";
 import { useThemisStore } from "@/store/useThemisStore";
+import { usePeron } from "@/three/peron/usePeron";
+import { tt } from "@/lib/lang";
+import { EN } from "@/lib/en";
 import { SCENARIOS } from "@/engine/scenarios";
 import { countByDensity } from "@/engine/simulation";
 import { useJourney } from "@/store/useJourney";
 import { adviceAllowed } from "@/engine/journey";
 import { isShotMode } from "@/lib/shot";
 
-const THROTTLE_MS = 8000;
+const THROTTLE_MS = 16000;
 
 /**
  * Notifikasi (Sileo) hanya untuk kejadian yang perlu diperhatikan:
  *  - kondisi kereta diganti user
- *  - saran perpindahan berubah
  *  - jumlah gerbong padat bertambah
  * Dibatasi maks. 1 per 8 detik (kecuali ganti kondisi) dan diam selama tur.
  */
@@ -23,14 +25,14 @@ export function useDashboardToasts() {
 
     if (isShotMode()) return;
     return useThemisStore.subscribe((s, prev) => {
-      if (s.tourStep != null) return;
+      if (s.tourStep != null || usePeron.getState().on) return;
       // Zona diam: tidak ada toast saran (antrean dibuang, bukan ditunda).
       const quiet = !adviceAllowed(useJourney.getState().j);
 
       if (s.scenario !== prev.scenario) {
         const def = SCENARIOS[s.scenario];
         last = Date.now();
-        sileo.info({ title: `Kondisi: ${def.label}`, description: def.description, duration: 3500 });
+        sileo.info({ title: tt(`Kondisi: ${def.label}`, `Now: ${EN[def.label] ?? def.label}`), description: tt(def.description, EN[def.description] ?? def.description), duration: 3500 });
         return;
       }
 
@@ -39,10 +41,10 @@ export function useDashboardToasts() {
       if (!quiet && r && (r.fromCarId !== pr?.fromCarId || r.toCarId !== pr?.toCarId) && canFire()) {
         last = Date.now();
         sileo.action({
-          title: "Saran baru",
-          description: `Arahkan penumpang Gerbong ${r.fromCarId} ke Gerbong ${r.toCarId}.`,
+          title: tt("Saran baru", "New advice"),
+          description: tt(`Arahkan penumpang Gerbong ${r.fromCarId} ke Gerbong ${r.toCarId}.`, `Guide riders from car ${r.fromCarId} to car ${r.toCarId}.`),
           duration: 4500,
-          button: { title: "Lihat di 3D", onClick: () => useThemisStore.getState().focusRecommendation() },
+          button: { title: tt("Lihat di 3D", "See it in 3D"), onClick: () => useThemisStore.getState().focusRecommendation() },
         });
         return;
       }
@@ -51,7 +53,7 @@ export function useDashboardToasts() {
       const prevRed = countByDensity(prev.cars).RED;
       if (red > prevRed && canFire()) {
         last = Date.now();
-        sileo.warning({ title: `${red} gerbong padat`, description: "Ada gerbong baru yang melewati 70%.", duration: 3500 });
+        sileo.warning({ title: tt(`${red} gerbong padat`, `${red} cars are full`), description: tt("Ada gerbong baru yang melewati 70%.", "Another car has passed 70%."), duration: 3500 });
       }
     });
   }, []);

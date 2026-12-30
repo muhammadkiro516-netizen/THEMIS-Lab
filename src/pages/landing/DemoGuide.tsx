@@ -32,7 +32,7 @@ export function DemoGuide() {
           {STEPS.map((s, i) => (
             <li key={s.title} className="card rounded-[14px] p-6">
               <div className="flex items-center justify-between">
-                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary font-mono text-label font-medium text-white">
+                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary tnum text-label font-medium text-white">
                   {i + 1}
                 </span>
                 <s.icon size={20} className="text-primary" />
@@ -52,7 +52,7 @@ export function DemoGuide() {
             href="#/dashboard"
             className="btn-signal group mt-8 inline-flex items-center gap-2 rounded-full bg-accent py-2 pl-6 pr-2 text-body font-semibold text-on-accent shadow-float"
           >
-            Coba Demo Langsung
+            Buka simulasi 3D
             <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white/20 transition group-hover:translate-x-0.5">
               <ArrowRight size={16} />
             </span>

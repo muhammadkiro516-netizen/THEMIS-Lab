@@ -70,6 +70,12 @@ function keysFor(f: CameraFocus, cam: Props["cam"], target: Props["target"]): Ca
         { ...def, dur: 2 },
       ];
     }
+    case "shot": {
+      // Layar tegak: mundur sedikit supaya adegan yang sama tetap muat.
+      const k = cam[2] > 40 ? 1.45 : 1;
+      const t = v(...f.target);
+      return [{ pos: v(...f.pos).sub(t).multiplyScalar(k).add(t), target: t, dur: f.dur ?? 1.5 }];
+    }
     case "car": {
       const x = carX(f.carId);
       return [{ pos: v(x + 4.5, 6.5, 15), target: v(x, 1.3, 0), dur: 1.3 }];
@@ -80,7 +86,7 @@ function keysFor(f: CameraFocus, cam: Props["cam"], target: Props["target"]): Ca
       const mid = (x1 + x2) / 2;
       const span = Math.abs(x2 - x1) + 6;
       const dist = Math.max(12, span * 0.95);
-      return [{ pos: v(mid + span * 0.12, 3.2 + dist * 0.38, dist), target: v(mid, 1.6, 0), dur: 1.6 }];
+      return [{ pos: v(mid + span * 0.2, 3.4 + dist * 0.27, dist * 0.98), target: v(mid, 1.1, 1), dur: 1.6 }];
     }
     case "peron": {
       // Setinggi mata orang di peron (±1,6 m): 3–4 papan + kereta yang masuk.

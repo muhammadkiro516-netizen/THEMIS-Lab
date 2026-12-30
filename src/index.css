@@ -69,10 +69,10 @@
   --color-high-ink: #d0180f;
 
   /* Font */
-  --font-display: "Barlow", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Barlow", ui-sans-serif, system-ui, sans-serif;
-  --font-num: "Barlow Semi Condensed", "Barlow", ui-sans-serif, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-num: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
 
   /* 3 ukuran font */
   --text-display: clamp(1.75rem, 1.1rem + 2.6vw, 3.5rem);
@@ -80,7 +80,7 @@
   --text-display--letter-spacing: -0.025em;
   --text-body: 0.9375rem;
   --text-body--line-height: 1.55;
-  --text-label: 0.75rem;
+  --text-label: 0.8125rem;
   --text-label--line-height: 1.4;
 
   --shadow-card: 0 1px 2px rgb(18 24 51 / 0.06), 0 10px 24px -18px rgb(45 42 112 / 0.3);
@@ -114,9 +114,10 @@ h3 {
 
 /* Label kecil judul bagian: huruf kalimat, tanpa kapital berjarak lebar */
 .eyebrow {
-  font-family: var(--font-sans);
-  font-size: var(--text-label);
-  font-weight: 600;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.875rem;
+  letter-spacing: 0;
   color: var(--color-faint);
 }
 

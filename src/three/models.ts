@@ -1,3 +1,4 @@
+import { pub } from "@/lib/base";
 import type { DensityIndicator } from "@/types";
 import { useGLTF } from "@react-three/drei";
 import { TOTAL_CARS } from "@/lib/constants";
@@ -11,9 +12,9 @@ import { TOTAL_CARS } from "@/lib/constants";
  *   train-high.glb    ~132 passengers → RED    (Penuh)
  */
 export const MODEL_URLS = {
-  LOW: "/models/train-low.glb",
-  MEDIUM: "/models/train-medium.glb",
-  HIGH: "/models/train-high.glb",
+  LOW: pub("models/train-low.glb"),
+  MEDIUM: pub("models/train-medium.glb"),
+  HIGH: pub("models/train-high.glb"),
 } as const;
 
 export type OccupancyVariant = "LOW" | "MEDIUM" | "HIGH";

@@ -1,6 +1,10 @@
 import { isAccessBlocked } from "@/engine/access";
-import { OCCUPANCY_YELLOW_MAX, REDISTRIBUTION_ENABLED, REDISTRIBUTION_MIN_DIFF } from "@/lib/constants";
+import { OCCUPANCY_YELLOW_MAX, REDISTRIBUTION_ENABLED, REDISTRIBUTION_MIN_DIFF, WOMEN_CARS } from "@/lib/constants";
+import { safeMove } from "@/engine/safeMove";
 import type { CarOccupancy, RedistributionResult } from "@/types";
+
+/** Tujuan dianggap nyaman bila isinya di bawah ini. */
+const TARGET_MAX_OCCUPANCY = 0.7;
 
 interface CarLike {
   carId: number;
@@ -9,25 +13,17 @@ interface CarLike {
 }
 
 /**
- * Target redistribusi harus masih punya ruang — di bawah 70%.
- * Selaras dengan DOOR_TARGET_CAPACITY_MAX di backend.
- */
-const TARGET_MAX_OCCUPANCY = 0.7;
-
-/**
  * Redistribution engine — mirror `backend/app/ai/redistribution_engine.py`.
  *
- * Pemilihan gerbong tujuan: BUKAN yang paling lengang secara global, melainkan
- * gerbong TERDEKAT (selisih nomor gerbong terkecil) yang cukup lebih lengang
+ * Pemilihan gerbong tujuan memakai satu skor (`targetScore`): masih nyaman,
+ * ruang kosong, dan jarak, di antara gerbong yang cukup lebih lengang
  * (`REDISTRIBUTION_MIN_DIFF`). Ini menghindari rekomendasi memindahkan
  * penumpang ke ujung rangkaian saat ada gerbong dekat yang memadai.
  *
- * Prioritas target:
- *   1. Gerbong di bawah 70% (masih nyaman).
- *   2. Bila SELURUH gerbong padat (>70%, "padat banget"), tetap pindah ke
- *      gerbong relatif paling sepi yang jaraknya paling dekat — agar sistem
- *      tidak diam saat rangkaian jenuh.
- * Bila jarak sama, dipilih yang paling sepi.
+ * Syarat tujuan (lihat `safeMove`): sesudah penumpang tiba, gerbong tujuan
+ * tetap di bawah 70% dan tidak lebih penuh daripada gerbong asal. Bila tidak
+ * ada yang memenuhi, engine diam dan layar mengatakan "tetap di tempat".
+ * Gerbong umum didahulukan; gerbong khusus wanita hanya bila tak ada lainnya.
  */
 export function analyze(
   allCarData: CarLike[],
@@ -82,7 +78,9 @@ export function rankTargets<T extends CarLike>(cars: T[], source: CarLike): { ca
 }
 
 function pickNearestTarget(cars: CarLike[], source: CarLike): CarLike | null {
-  return rankTargets(cars, source)[0]?.car ?? null;
+  // Hanya tujuan yang tetap di bawah 70% sesudah orangnya tiba; gerbong wanita dipakai bila tidak ada pilihan lain.
+  const safe = rankTargets(cars, source).filter(({ car }) => safeMove(source.occupancyRatio, car.occupancyRatio) > 0);
+  return (safe.find(({ car }) => !WOMEN_CARS.has(car.carId)) ?? safe[0])?.car ?? null;
 }
 
 function buildRecommendation(from: CarLike, to: CarLike): RedistributionResult {

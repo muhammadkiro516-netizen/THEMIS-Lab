@@ -1,6 +1,6 @@
 import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { useThemisStore } from "@/store/useThemisStore";
-import { pctId } from "@/lib/format";
+import { percent } from "@/lib/format";
 import { BRAND, tint } from "@/lib/theme";
 
 export function OccupancyChart() {
@@ -48,7 +48,7 @@ export function OccupancyChart() {
       </ResponsiveContainer>
       </div>
       <div className="px-2 pt-1 text-label text-faint">
-        rata-rata {pctId(history[history.length - 1]?.avg ?? 0, 1)} · {history.length} titik, tiap 4 dtk · data simulasi
+        sekarang {percent(history[history.length - 1]?.avg ?? 0)}
       </div>
     </div>
   );

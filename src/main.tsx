@@ -1,20 +1,17 @@
+import { startI18n } from "@/lib/i18n-dom";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import App from "@/App";
-// Barlow: teks UI (terinspirasi rambu & papan transportasi).
-import "@fontsource/barlow/400.css";
-import "@fontsource/barlow/500.css";
-import "@fontsource/barlow/600.css";
-import "@fontsource/barlow/700.css";
-// Barlow Semi Condensed: angka besar (okupansi, persen), selalu tabular-nums.
-import "@fontsource/barlow-semi-condensed/600.css";
-import "@fontsource/barlow-semi-condensed/700.css";
-// IBM Plex Mono: nilai teknis kecil (jam, ID kamera, keyakinan, ms).
-import "@fontsource/ibm-plex-mono/400.css";
-import "@fontsource/ibm-plex-mono/500.css";
-import "@fontsource/ibm-plex-mono/600.css";
+import "@fontsource/plus-jakarta-sans/400.css";
+import "@fontsource/plus-jakarta-sans/500.css";
+import "@fontsource/plus-jakarta-sans/600.css";
+import "@fontsource/plus-jakarta-sans/700.css";
+import "@fontsource/plus-jakarta-sans/800.css";
+import "@fontsource/jetbrains-mono/500.css";
+import "@fontsource/jetbrains-mono/700.css";
 import "@/index.css";
 
+startI18n();
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <App />

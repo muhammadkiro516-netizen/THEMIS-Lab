@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useState } from "react";
 import { Landing } from "@/pages/Landing";
 import "@/store/useOps"; // persetujuan & akses penuh berlaku di semua halaman
 import { CvdBanner, CvdFilters } from "@/components/a11y/CvdFilters";
+import { CaraKerja } from "@/pages/CaraKerja";
 
 // Halaman berat (three.js, recharts) dimuat hanya saat dibuka — landing jadi ringan.
 const Dashboard = lazy(() => import("@/pages/Dashboard").then((m) => ({ default: m.Dashboard })));
@@ -9,14 +10,11 @@ const Peron = lazy(() => import("@/pages/Peron").then((m) => ({ default: m.Peron
 const Kendali = lazy(() => import("@/pages/Kendali").then((m) => ({ default: m.Kendali })));
 const Uji = lazy(() => import("@/pages/Uji").then((m) => ({ default: m.Uji })));
 
-type Route = "landing" | "dashboard" | "peron" | "kendali" | "uji";
+type Route = "landing" | "dashboard" | "cara-kerja" | "peron" | "kendali" | "uji";
 
 function currentRoute(): Route {
   const h = window.location.hash;
-  if (h.startsWith("#/dashboard")) return "dashboard";
-  if (h.startsWith("#/peron")) return "peron";
-  if (h.startsWith("#/kendali")) return "kendali";
-  if (h.startsWith("#/uji")) return "uji";
+  for (const r of ["dashboard", "cara-kerja", "peron", "kendali", "uji"] as const) if (h.startsWith(`#/${r}`)) return r;
   return "landing";
 }
 
@@ -47,6 +45,9 @@ export default function App() {
     case "uji":
       page = <Uji />;
       break;
+    case "cara-kerja":
+      page = <CaraKerja />;
+      break;
     default:
       page = <Landing />;
   }
@@ -54,7 +55,7 @@ export default function App() {
     <>
       <CvdFilters />
       <CvdBanner />
-      {route === "landing" ? page : <Suspense fallback={fallback}>{page}</Suspense>}
+      {route === "landing" || route === "cara-kerja" ? page : <Suspense fallback={fallback}>{page}</Suspense>}
     </>
   );
 }

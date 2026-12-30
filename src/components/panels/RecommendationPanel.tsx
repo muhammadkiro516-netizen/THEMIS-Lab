@@ -1,7 +1,10 @@
-import { ArrowRight, UserRound } from "lucide-react";
+import { ArrowRight, UserRound, Megaphone } from "lucide-react";
 import { useThemisStore } from "@/store/useThemisStore";
 import { useAdviceGate } from "@/store/useJourney";
-import { DENSITY_TEXT, dec, passengersToMove } from "@/lib/format";
+import { usePeron } from "@/three/peron/usePeron";
+import { DENSITY_TEXT, passengersToMove, percent } from "@/lib/format";
+import { afterMove } from "@/engine/safeMove";
+import { tt, useLang } from "@/lib/lang";
 import { cn } from "@/lib/cn";
 import { WOMEN_CARS } from "@/lib/constants";
 import { isLocked } from "@/engine/platformCue";
@@ -15,12 +18,14 @@ import { AnnouncePanel } from "@/components/panels/AnnouncePanel";
  * keyakinan kamera ditampilkan terpisah.
  */
 export function RecommendationPanel() {
+  useLang();
   const recommendation = useThemisStore((s) => s.recommendation);
   const announcement = useThemisStore((s) => s.announcement);
   const cars = useThemisStore((s) => s.cars);
-  const conf = useThemisStore((s) => s.confidence);
   const sat = useThemisStore((s) => s.saturated);
   const redistribution = useThemisStore((s) => s.redistribution);
+  const peron = usePeron((s) => s.on);
+  const full = cars.some((c) => c.occupancyRatio > 0.7);
   const focusCamera = useThemisStore((s) => s.focusCamera);
   const gate = useAdviceGate();
 
@@ -50,17 +55,17 @@ export function RecommendationPanel() {
 
   if (items.length === 0) {
     return (
-      <div className="space-y-2">
-        <div className="rounded-xl bg-canvas px-4 py-4 text-body text-muted">
-          Penumpang sudah tersebar merata. Tidak ada saran pindah saat ini.
-        </div>
-        <AnnouncePanel />
+      <div className="rounded-xl bg-canvas px-4 py-4 text-body text-muted" data-no-i18n>
+        {peron
+          ? tt("Peron Hidup sedang diputar. Ikuti panel lantai di dalam gambar 3D.", "The live platform is playing. Follow the floor panels in the 3D view.")
+          : full
+            ? tt("Tidak ada tujuan yang aman. Semua gerbong akan melewati 70% bila ditambah. THEMIS memilih diam daripada memindahkan kepadatan.", "No safe target. Every car would pass 70% if people were added. THEMIS stays silent rather than move the crowd.")
+            : tt("Penumpang sudah tersebar rata. Coba kondisi Jam Sibuk atau Tidak Merata di atas.", "Riders are already spread out. Try Rush hour or Uneven above.")}
       </div>
     );
   }
 
   const occ = (id: number) => cars.find((c) => c.carId === id)?.occupancyRatio ?? 0;
-  const camConf = (id: number) => conf[id] ?? 0.92;
 
   return (
     <div className="space-y-2">
@@ -88,9 +93,8 @@ export function RecommendationPanel() {
             <ArrowRight size={15} className="text-accent-ink" />
             <span style={{ color: DENSITY_TEXT.GREEN }}>Gerbong {r.to}</span>
           </div>
-          <div className="mt-0.5 text-[13px] text-muted">
-            ±{passengersToMove(occ(r.from), occ(r.to))} penumpang · skor <span className="tnum font-mono">{dec(r.score)}</span> ·
-            keyakinan kamera <span className="tnum font-mono">{dec(Math.min(camConf(r.from), camConf(r.to)))}</span>
+          <div className="mt-0.5 text-label text-muted" data-no-i18n>
+            {tt(`±${passengersToMove(occ(r.from), occ(r.to))} orang · Gerbong ${r.to} jadi ${percent(afterMove(occ(r.from), occ(r.to)).to)}`, `±${passengersToMove(occ(r.from), occ(r.to))} people · car ${r.to} becomes ${percent(afterMove(occ(r.from), occ(r.to)).to)}`)}
           </div>
         </button>
       ))}
@@ -102,9 +106,11 @@ export function RecommendationPanel() {
 
       {announcement && (
         <div className="rounded-xl bg-canvas px-3.5 py-3">
-          <div className="text-[13px] font-bold text-primary">Naskah di dalam kereta</div>
-          <p className="mt-1 text-[13px] text-ink">{announcement.textId ?? announcement.text}</p>
-          <p className="mt-1 text-[12.5px] text-faint">{announcement.textEn}</p>
+          <div className="flex items-center gap-1.5 text-label font-semibold text-primary">
+            <Megaphone size={13} /> Contoh pengumuman
+          </div>
+          <p className="mt-1 text-label text-ink" lang="id" data-no-i18n>{announcement.textId ?? announcement.text}</p>
+          <p className="mt-1 text-label text-faint">{announcement.textEn}</p>
         </div>
       )}
     </div>
