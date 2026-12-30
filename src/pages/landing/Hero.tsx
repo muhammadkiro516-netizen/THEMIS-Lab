@@ -3,6 +3,7 @@ import { ArrowRight, Pause, Play } from "lucide-react";
 import { STORY_MS, type StoryPhase } from "@/three/story";
 import { pub } from "@/lib/base";
 import { tt, useLang } from "@/lib/lang";
+import { GlBoundary } from "@/components/ui/GlBoundary";
 
 // 3D dimuat malas supaya tulisan dan tombol tampil lebih dulu.
 const LandingTrain = lazy(() => import("@/three/LandingTrain").then((m) => ({ default: m.LandingTrain })));
@@ -48,9 +49,12 @@ export function Hero() {
 
       <div className="relative min-h-[320px] flex-1 sm:min-h-[400px]">
         <div className="absolute inset-0">
-          <Suspense fallback={null}>
-            <LandingTrain phase={phase} still={!run} />
-          </Suspense>
+          {/* Tanpa WebGL kotak ini kosong saja; judul, tombol, dan cerita di bawah tetap tampil. */}
+          <GlBoundary fallback={null}>
+            <Suspense fallback={null}>
+              <LandingTrain phase={phase} still={!run} />
+            </Suspense>
+          </GlBoundary>
         </div>
         <div className="absolute inset-x-0 bottom-5 flex justify-center px-4">
           <p className="flex min-h-13 items-center gap-2 rounded-full bg-white py-1.5 pl-6 pr-1.5 text-[17px] font-bold text-ink shadow-float">

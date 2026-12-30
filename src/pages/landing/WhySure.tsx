@@ -5,14 +5,14 @@ const CARDS = [
   {
     icon: FlaskConical,
     title: "Kamera diuji di keadaan sulit",
-    text: "Ratusan keadaan acak: gelap, kamera miring, orang membawa barang. Hasilnya ditampilkan apa adanya.",
+    text: "Ratusan keadaan acak di kembaran digital: gelap, kamera miring, orang membawa barang. Hasilnya ditampilkan apa adanya.",
     href: "#/dashboard?lab=3",
     cta: "Buka Lab Kamera",
   },
   {
     icon: Gauge,
-    title: "Tampilan diuji ke orang",
-    text: "Seberapa cepat dan tepat orang menemukan gerbong paling lega. Anda juga bisa ikut mencoba.",
+    title: "Uji tampilan, terbuka untuk siapa saja",
+    text: "Mengukur seberapa cepat dan tepat orang menemukan gerbong yang lega. Uji bersama penumpang mulai Januari 2027; Anda bisa mencobanya sekarang.",
     href: "#/uji",
     cta: "Ikut uji",
   },

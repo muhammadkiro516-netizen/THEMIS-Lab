@@ -4,6 +4,7 @@ import { Landing } from "@/pages/Landing";
 import "@/store/useOps"; // persetujuan & akses penuh berlaku di semua halaman
 import { CvdBanner, CvdFilters } from "@/components/a11y/CvdFilters";
 import { CaraKerja } from "@/pages/CaraKerja";
+import { PageBoundary } from "@/components/ui/GlBoundary";
 
 // Halaman berat (three.js, recharts) dimuat hanya saat dibuka — landing jadi ringan.
 const Dashboard = lazy(() => import("@/pages/Dashboard").then((m) => ({ default: m.Dashboard })));
@@ -54,7 +55,9 @@ export default function App() {
     <>
       <CvdFilters />
       <CvdBanner />
-      {route === "landing" || route === "cara-kerja" ? page : <Suspense fallback={fallback}>{page}</Suspense>}
+      <PageBoundary key={route}>
+        {route === "landing" || route === "cara-kerja" ? page : <Suspense fallback={fallback}>{page}</Suspense>}
+      </PageBoundary>
     </>
   );
 }

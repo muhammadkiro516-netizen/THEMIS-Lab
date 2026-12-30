@@ -114,8 +114,8 @@ export function Kamera() {
               <h3 className="font-display text-[22px] font-extrabold">{tt("Batasnya, dan jalan keluarnya", "Its limit, and the way round it")}</h3>
               <p className="mt-2 text-[16px] leading-snug text-muted">
                 {tt(
-                  "Di atas sekitar 75%, lantai hampir tertutup semua, jadi kamera tidak bisa membedakan penuh dan sangat penuh. Di situ jawaban penumpang, laporan petugas, dan nanti timbangan beban kereta mengisi celahnya.",
-                  "Above about 75% the floor is almost all covered, so a camera cannot tell full from very full. There, rider answers, officer reports and later the train's own load scales fill the gap.",
+                  "Di atas sekitar 75%, lantai hampir tertutup semua, jadi kamera tidak bisa membedakan penuh dan sangat penuh. Di situ jawaban penumpang, laporan petugas, dan data beban kereta, bila kereta sudah mencatatnya, mengisi celahnya.",
+                  "Above about 75% the floor is almost all covered, so a camera cannot tell full from very full. There, rider answers, officer reports and, if a train already records it, its load data fill the gap.",
                 )}
               </p>
               <a href="#/dashboard" className="mt-4 inline-flex min-h-12 items-center rounded-full bg-primary px-5 text-body font-bold text-white">

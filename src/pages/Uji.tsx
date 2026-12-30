@@ -1,3 +1,4 @@
+import { GlBoundary, NoGl } from "@/components/ui/GlBoundary";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, ClipboardCopy, Download, Play } from "lucide-react";
 import { useThemisStore } from "@/store/useThemisStore";
@@ -287,7 +288,9 @@ function Viewer({ mode }: { mode: Mode }) {
       <div className="relative min-h-[420px] flex-1 overflow-hidden rounded-[16px] bg-white shadow-card">
         <div className={cn("absolute inset-0", mode === "3D" ? "visible" : "invisible")}>
           <Suspense fallback={<div className="grid h-full place-items-center text-muted">Memuat 3D…</div>}>
-            <Scene />
+            <GlBoundary fallback={<NoGl />}>
+              <Scene />
+            </GlBoundary>
           </Suspense>
         </div>
         {mode === "2D" && (

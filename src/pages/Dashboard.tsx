@@ -29,6 +29,8 @@ import { isDemoMode, isShotMode, markReady } from "@/lib/shot";
 import { useShotParams } from "@/lib/shotParams";
 import { prefetchVariants } from "@/three/models";
 import { CabinLab } from "@/cabin/CabinLab";
+import { GlBoundary, NoGl } from "@/components/ui/GlBoundary";
+import { hasWebGL } from "@/lib/gl";
 import { useCabinLab } from "@/cabin/useCabinLab";
 
 /**
@@ -71,7 +73,8 @@ export function Dashboard() {
 
   // Kunjungan pertama: langsung putar satu kedatangan kereta. Panduan hanya muncul bila diminta.
   useEffect(() => {
-    if (!firstRun || !sceneReady) return;
+    // Tanpa WebGL: jangan putar kedatangan 3D otomatis; pesan dan tombol 2D yang tampil.
+    if (!firstRun || !sceneReady || !hasWebGL()) return;
     const id = setTimeout(() => {
       localStorage.setItem(TOUR_KEY, "1");
       usePeron.getState().start();
@@ -111,7 +114,11 @@ export function Dashboard() {
               <>
                 {/* Saat Lab Kamera terbuka, kanvas 3D utama dijeda (lihat Scene). */}
                 <div className="absolute inset-0" style={{ visibility: labOpen ? "hidden" : "visible" }}>
-                  <Scene />
+                  <GlBoundary
+                    fallback={<NoGl onTwoD={() => { usePeron.getState().stop(); useThemisStore.getState().setViewMode("2d"); }} />}
+                  >
+                    <Scene />
+                  </GlBoundary>
                 </div>
                 <LoadingOverlay />
                 {!peron && <Legend3D />}

@@ -93,7 +93,7 @@ function Coba() {
             ))}
           </ul>
         </div>
-        <p className="mt-4 text-label text-muted">{tt("Simulasi. 100% berarti 200 orang per gerbong. Batasnya masih usulan dan perlu disetujui operator. Saat gerbong sudah sesak, lantai tidak terlihat kamera, jadi angkanya dibantu jawaban penumpang, petugas, dan timbangan kereta bila tersedia.", "Simulation. 100% means 200 people per car. The limits are proposals and need the operator’s approval. When a car is packed the camera cannot see the floor, so riders, officers and, where available, the train’s own scales help with the number.")}</p>
+        <p className="mt-4 text-label text-muted">{tt("Simulasi. 100% berarti 200 orang per gerbong. Batasnya masih usulan dan perlu disetujui operator. Saat gerbong sudah sesak, lantai tidak terlihat kamera, jadi angkanya dibantu jawaban penumpang, petugas, dan data beban dari kereta bila kereta sudah mencatatnya.", "Simulation. 100% means 200 people per car. The limits are proposals and need the operator’s approval. When a car is packed the camera cannot see the floor, so riders, officers and, if a train already records it, its own load data help with the number.")}</p>
       </div>
     </section>
   );
@@ -220,7 +220,7 @@ function Berapa() {
           </ul>
           <p className="mt-6 border-l-4 border-accent pl-4 text-[18px] font-bold">{say}</p>
         </div>
-        <p className="mt-5 text-[18px]"><b>{tt(`Waktu berdesakan di gerbong yang terlalu sesak turun ${less}%.`, `Time spent in dangerously packed cars falls by ${less}%.`)}</b> <span className="text-muted">{tt("Rata-rata 2.000 perjalanan simulasi. Batangnya: isi gerbong yang paling penuh. Garis putus-putus: 100%, penuh.", "Average of 2,000 simulated trips. Bars: how full the fullest car gets. Dashed line: 100%, full.")}</span></p>
+        <p className="mt-5 text-[18px]"><b>{tt(`Waktu berdesakan di gerbong yang terlalu sesak turun ${less}% pada kereta 10 gerbong.`, `Time spent in dangerously packed cars falls by ${less}% on 10-car trains.`)}</b> <span className="text-muted">{tt("Rata-rata 2.000 perjalanan simulasi. Batangnya: isi gerbong yang paling penuh. Garis putus-putus: 100%, penuh.", "Average of 2,000 simulated trips. Bars: how full the fullest car gets. Dashed line: 100%, full.")}</span></p>
       </div>
     </section>
   );
@@ -235,7 +235,7 @@ function Roda() {
       <div className="mx-auto grid max-w-6xl items-center gap-8 px-4 lg:grid-cols-2">
         <div>
           <Scale size={34} className="text-primary" aria-hidden />
-          <h2 className="mt-3 font-display text-[30px] font-extrabold leading-tight tracking-tight sm:text-[40px]">{tt("Rodanya ikut terbantu", "The wheels benefit too")}</h2>
+          <h2 className="mt-3 font-display text-[30px] font-extrabold leading-tight tracking-tight sm:text-[40px]">{tt("Rodanya mungkin ikut terbantu", "The wheels may benefit too")}</h2>
           <p className="mt-3 text-[18px] text-muted">{tt(`Kalau gerbong yang sama terus yang paling penuh, bogie-nya juga yang paling berat bekerja setiap hari. Dalam simulasi, selisih beban penumpang antargerbong turun dari ${gap(a)} menjadi ${gap(b)} poin.`, `If the same car is always the fullest, its bogies work hardest every day. In simulation, the gap in passenger load between cars falls from ${gap(a)} to ${gap(b)} points.`)}</p>
           <p className="mt-4 text-[18px] font-bold">{tt("Beban lebih rata, keausan bisa lebih rata. Seberapa besar, harus diukur di depo.", "More even loads could mean more even wear. How much must be measured at the depot.")}</p>
           <p className="mt-4 text-body text-muted">{tt("THEMIS mencatat beban tiap gerbong selama 30 hari, lalu menyarankan roda mana yang diukur lebih dulu. Jadwal perawatan tidak diubah.", "THEMIS keeps 30 days of load per car, then suggests which wheels to measure first. The maintenance schedule stays the same.")}</p>

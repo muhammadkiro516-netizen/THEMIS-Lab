@@ -42,7 +42,7 @@ export function TrainDiagram2D({ test = false }: { test?: boolean } = {}) {
               leftPct={Math.min(centerPct(from), centerPct(to))}
               widthPct={Math.abs(centerPct(to) - centerPct(from))}
               reversed={to < from}
-              label={`±${passengersToMove(r.fromOccupancy, r.toOccupancy)} penumpang · G${from} → G${to}`}
+              label={`±${passengersToMove(r.fromOccupancy, r.toOccupancy)} ${tt("penumpang", "riders")} · G${from} → G${to}`}
             />
           ) : !gate.allowed ? (
             <HoldCard className="mx-auto w-fit bg-white py-2 shadow-card" />
@@ -86,7 +86,7 @@ export function TrainDiagram2D({ test = false }: { test?: boolean } = {}) {
                   </span>
                 )}
                 <span className="whitespace-nowrap text-[13px] font-semibold text-muted"><span className="hidden 2xl:inline">Gerbong </span><span className="2xl:hidden">G</span>{car.carId}</span>
-                <span className="h-4 text-[11.5px] font-bold tracking-wide text-primary">{WOMEN_CARS.has(car.carId) ? "WANITA" : ""}</span>
+                <span className="h-4 text-[11.5px] font-bold tracking-wide text-primary">{WOMEN_CARS.has(car.carId) ? tt("WANITA", "WOMEN") : ""}</span>
                 {cue.locked ? (
                   <div className="mt-1 flex flex-col items-center text-center" data-locked>
                     <StatusGlyph level={null} size="md" layout="col" text={false} />
@@ -119,12 +119,12 @@ export function TrainDiagram2D({ test = false }: { test?: boolean } = {}) {
 
         {!test && (<>
         {/* Peron stasiun berikutnya: posisi tangga */}
-        <div className="mt-2 grid grid-cols-10 gap-1.5" aria-label={`Posisi tangga di ${next.name}`}>
+        <div className="mt-2 grid grid-cols-10 gap-1.5" aria-label={tt(`Posisi tangga di ${next.name}`, `Stairs at ${next.name}`)}>
           {cars.map((car) => (
             <div key={car.carId} className="flex h-7 items-center justify-center">
               {stairs.has(car.carId) && (
                 <span className="inline-flex items-center gap-1 rounded-[6px] bg-ink px-1.5 py-0.5 text-[12px] font-semibold text-white">
-                  <Footprints size={12} aria-hidden /> tangga
+                  <Footprints size={12} aria-hidden /> {tt("tangga", "stairs")}
                 </span>
               )}
             </div>
@@ -133,9 +133,9 @@ export function TrainDiagram2D({ test = false }: { test?: boolean } = {}) {
         <div className="h-[3px] rounded-full bg-safety/70" />
         <div className="mt-1.5 flex items-center justify-between text-[13px] text-muted">
           <span>
-            Peron <b className="text-ink">{next.name}</b> · posisi tangga perkiraan
+            {tt("Peron", "Platform")} <b className="text-ink">{next.name}</b> · {tt("posisi tangga perkiraan", "stair positions are estimates")}
           </span>
-          <span>Gerbong wanita: 1 dan 10 · data simulasi</span>
+          <span>{tt("Gerbong wanita: 1 dan 10 · data simulasi", "Women-only cars: 1 and 10 · simulated data")}</span>
         </div>
         </>)}
       </div>

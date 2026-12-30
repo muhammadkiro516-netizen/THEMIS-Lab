@@ -18,17 +18,25 @@ export default defineConfig({
     chunkSizeWarningLimit: 2600,
     rollupOptions: {
       output: {
-        manualChunks(id) {
-          if (id.includes("node_modules/three") || id.includes("@react-three") || id.includes("three-stdlib") || id.includes("postprocessing") || id.includes("maath")) {
-            return "three";
-          }
-          if (id.includes("recharts") || id.includes("d3-") || id.includes("victory-vendor")) {
-            return "charts";
-          }
-          if (id.includes("framer-motion") || id.includes("node_modules/motion")) {
-            return "motion";
-          }
-          return undefined;
+        // Kelompok chunk dengan prioritas. React dan pustaka kecil bersama (zustand, clsx, dst.) diambil
+        // lebih dulu, sehingga beranda tidak ikut memuat three.js (~1 MB) dan recharts; keduanya baru
+        // diunduh saat #/dashboard atau #/peron dibuka. Tampilan tidak berubah sama sekali.
+        codeSplitting: {
+          groups: [
+            { name: "react", test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/, priority: 5 },
+            {
+              name: "vendor",
+              test: /node_modules[\\/](zustand|use-sync-external-store|clsx|tailwind-merge|@babel[\\/]runtime|lucide-react)[\\/]/,
+              priority: 4,
+            },
+            {
+              name: "three",
+              test: /node_modules[\\/](three|three-stdlib|@react-three|postprocessing|maath|its-fine|suspend-react|react-use-measure|three-mesh-bvh|troika-[^\\/]+|meshline|camera-controls|stats-gl|@monogrid|@use-gesture|detect-gpu|hls\.js|tunnel-rat)[\\/]/,
+              priority: 3,
+            },
+            { name: "charts", test: /node_modules[\\/](recharts|d3-[^\\/]+|victory-vendor|@reduxjs|redux|react-redux|reselect|immer|es-toolkit|decimal\.js-light|internmap|eventemitter3|react-is|tiny-invariant)[\\/]/, priority: 3 },
+            { name: "motion", test: /node_modules[\\/](motion|framer-motion|motion-dom|motion-utils)[\\/]/, priority: 3 },
+          ],
         },
       },
     },

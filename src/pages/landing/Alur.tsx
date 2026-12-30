@@ -45,7 +45,7 @@ const T = {
     title: "From the camera to the rider’s phone",
     desc: "Press each step. Steps three and four are the real apps, not pictures.",
     steps: [
-      ["The camera sees the floor", "A ceiling fisheye reads covered floor and moving points. The picture is thrown away on the train.", "Open the camera lab"],
+      ["The camera sees the floor", "A ceiling fisheye reads covered floor and moving points. The picture is thrown away at once (today in the 3D digital twin).", "Open the camera lab"],
       ["The AI shares riders out", "People are spread over several cars, so they do not pile up in one.", "Open the 3D simulation"],
       ["The operator decides what is risky", "The AI does routine work, and it can be taken back. Anything that could hurt someone waits for a person.", "Open the Operations Centre"],
       ["Riders know where to stand", "One answer on the phone, before the train comes. A call for help goes back to the operator.", "Open the rider app"],

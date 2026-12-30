@@ -1,3 +1,4 @@
+import { GlBoundary, NoGl } from "@/components/ui/GlBoundary";
 import { memo, useEffect, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowLeft, ArrowRight, EyeOff, Info, Microscope, Moon, Play, PowerOff, RotateCcw, Square, Sun, SunDim } from "lucide-react";
@@ -92,7 +93,9 @@ export function CabinLab() {
       <div className="grid min-h-0 flex-1 grid-cols-1 gap-2 lg:grid-cols-[minmax(0,1fr)_440px]">
         <div className="scrollbar-slim flex min-h-0 flex-col gap-2 lg:overflow-y-auto">
           <div className="relative h-[46vh] min-h-[300px] shrink-0 overflow-hidden rounded-[14px] bg-cr-panel lg:h-auto lg:min-h-[240px] lg:flex-1 lg:shrink">
-            <CabinCanvas />
+            <GlBoundary fallback={<NoGl />}>
+              <CabinCanvas />
+            </GlBoundary>
             <CamLabels />
             <SceneOverlay demo={demo} />
           </div>

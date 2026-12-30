@@ -19,6 +19,13 @@ export function Bukti() {
         <p className="mx-auto mt-6 max-w-xl text-[18px] text-muted">
           {tt("Hasil 2.000 perjalanan simulasi Bogor–Jakarta Kota, saat 3 dari 10 orang mau ikut. 100% berarti gerbong penuh.", "From 2,000 simulated Bogor–Jakarta Kota trips, when 3 in 10 people follow. 100% means a full car.")}
         </p>
+        <ul className="mx-auto mt-8 grid max-w-3xl gap-3 text-left text-[16px] text-muted sm:grid-cols-2">
+          <li>{tt("Survei kami: 98% dari 63 penumpang pernah naik, lalu menemukan gerbong yang lebih lega (sampel seadanya).", "Our survey: 98% of 63 riders had boarded, then found a roomier car (convenience sample).")}</li>
+          <li>{tt("Simulasi kereta 10 gerbong: waktu di gerbong terlalu sesak turun 80% saat 3 dari 10 ikut; saran di peron saja 73%.", "Simulated 10-car trains: time in dangerously packed cars falls 80% when 3 in 10 follow; platform advice alone 73%.")}</li>
+          <li>{tt("Uji otomatis 20.000 kereta acak: aturan di dalam kereta tidak pernah membuat gerbong terpenuh makin penuh.", "Automatic test of 20,000 random trains: the in-train rule never made the fullest car fuller.")}</li>
+          <li>{tt("Berikutnya, Jan–Mar 2027: prediksi dikunci sebelum minimal 60 kereta di Pondok Cina, Universitas Indonesia dan Universitas Pancasila. Jul–Sep, dengan izin operator: minimal 140 kereta dengan saran dan 140 tanpa.", "Next, Jan–Mar 2027: predictions locked before at least 60 trains at Pondok Cina, Universitas Indonesia and Universitas Pancasila. Jul–Sep, with the operator’s consent: at least 140 trains with advice and 140 without.")}</li>
+        </ul>
+        <p className="mt-4 text-[14px] text-muted">{tt("Juara pertama AI4SDGs Lab Indonesia 2026. Tema: Layanan Publik Digital, Inklusi Disabilitas.", "First prize, AI4SDGs Lab Indonesia 2026. Themes: Digital Public Services, Disability Inclusion.")}</p>
         <a href="#/cara-kerja" className="mt-8 inline-flex min-h-13 items-center gap-2 rounded-full bg-primary px-7 py-3 text-[17px] font-bold text-white transition hover:brightness-110">
           {tt("Lihat cara kerjanya", "See how it works")} <ArrowRight size={18} aria-hidden />
         </a>

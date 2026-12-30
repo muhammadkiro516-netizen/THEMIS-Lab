@@ -31,7 +31,8 @@ export function Header({ onHelp }: HeaderProps) {
     <header className="card relative z-30 flex min-h-16 shrink-0 items-center justify-between gap-3 overflow-visible rounded-xl px-3 py-1.5 sm:px-4" data-no-i18n>
       <div className="flex min-w-0 items-center gap-3">
         <a href="#/" title={tt("Beranda", "Home")} className="shrink-0">
-          <img src={pub("themis-logo.png")} alt="THEMIS" className="h-6 w-auto sm:h-7" />
+          {/* HP sempit: hanya tanda oranye dari logo yang sama, supaya tidak tertimpa tombol. */}
+          <img src={pub("themis-logo.png")} alt="THEMIS" className="h-6 w-auto max-[420px]:w-[21px] max-[420px]:object-cover max-[420px]:object-left sm:h-7" />
         </a>
         <span className="hidden h-6 w-px bg-line sm:block" />
         <div className="hidden min-w-0 sm:block">
@@ -41,7 +42,7 @@ export function Header({ onHelp }: HeaderProps) {
         {!peron && <JourneyBar className="hidden xl:flex" compact />}
       </div>
 
-      <nav className="flex shrink-0 items-center gap-1.5" aria-label={tt("Navigasi simulasi", "Simulation navigation")}>
+      <nav className="flex shrink-0 items-center gap-1 sm:gap-1.5" aria-label={tt("Navigasi simulasi", "Simulation navigation")}>
         <button onClick={toggleLive} className={`${iconBtn} max-sm:hidden`} title={live} aria-label={live}>
           {isLive ? <Pause size={15} /> : <Play size={15} />}
         </button>
@@ -63,7 +64,8 @@ export function Header({ onHelp }: HeaderProps) {
         <a href={pub("app/index.html")} title={tt("Aplikasi penumpang", "Rider app")} aria-label={tt("Aplikasi penumpang", "Rider app")} className={iconBtn}>
           <Smartphone size={15} />
         </a>
-        <a href="#/" title={tt("Beranda", "Home")} aria-label={tt("Beranda", "Home")} className={iconBtn}>
+        {/* Di layar HP logo sudah menjadi tombol Beranda; ikon rumah disembunyikan agar logo tidak tertimpa. */}
+        <a href="#/" title={tt("Beranda", "Home")} aria-label={tt("Beranda", "Home")} className={`${iconBtn} max-sm:hidden`}>
           <Home size={15} />
         </a>
       </nav>

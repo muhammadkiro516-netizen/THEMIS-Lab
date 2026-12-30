@@ -11,7 +11,7 @@ di browser), bukan data operasional KAI Commuter.
 ## Menjalankan
 
 ```bash
-npm install
+npm ci             # pasang paket persis sesuai package-lock.json (Node 20 atau lebih baru)
 npm run dev        # http://localhost:3200
 npm run build      # tsc -b + vite build
 npm test           # vitest (unit test mesin)
@@ -26,8 +26,17 @@ npm run preview    # pratinjau hasil build
 | `/#/dashboard` | Dasbor petugas: **2D Petugas** (bawaan) atau **3D Twin**, saran pindah, pengumuman, bantuan, sistem |
 | `/#/dashboard?lab=3` | Langsung membuka Lab Kamera & AI untuk gerbong 3 |
 | `/#/peron` | Layar peron (gaya PID) per posisi gerbong + tab **Simulasi tanpa vs dengan** |
-| `/#/kendali` | Ruang Kendali multi-kereta dengan 4 peran (`?role=operator|peron|pkd|teknisi`) |
+| `/#/cara-kerja` | Bab "Cara kerja" (`?bab=rata|jadwal|sistem|kamera|palsu|bukti`) |
+| `/#/kendali` | Dialihkan ke Pusat Operasi (`/pusat/`) |
 | `/#/uji` | Uji 2D lawan 3D: 2 latihan + 20 soal, hasil CSV |
+| `/app/` | Aplikasi penumpang (PWA, tanpa pasang; ID/EN/中文, suara, huruf besar, panggil bantuan). "Edisi pratinjau" |
+| `/pusat/` | Pusat Operasi: AI mengerjakan yang rutin, manusia memutuskan yang berisiko |
+
+Jadwal KRL 2026 asli dari ModaHub by PetakPeta dan © kontributor OpenStreetMap (ODbL 1.0), 84 stasiun, 7 lintas.
+Isi gerbong selalu simulasi. Atribusi ODbL tampil di kaki halaman situs dan di aplikasi.
+
+Deploy: Vercel (proyek `themis-ai4sdgs-kelompok37`), lihat `vercel.json` (pengalihan `/app` → `/app/`, `/pusat` → `/pusat/`,
+cache aset, header keamanan, `404.html`).
 
 Tambahkan `?shot=1` untuk mode screenshot (tanpa tur/toast, acak deterministik).
 

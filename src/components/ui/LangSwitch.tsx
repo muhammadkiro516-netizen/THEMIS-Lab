@@ -11,7 +11,7 @@ export function LangSwitch({ className }: { className?: string }) {
           type="button"
           onClick={() => setLang(l)}
           aria-pressed={lang === l}
-          aria-label={l === "id" ? "Bahasa Indonesia" : "English"}
+          aria-label={l === "id" ? "ID, Bahasa Indonesia" : "EN, English"}
           className={cn("h-10 min-w-10 rounded-full px-2 text-label font-bold transition", lang === l ? "bg-primary text-white" : "text-muted hover:text-ink")}
         >
           {l.toUpperCase()}
