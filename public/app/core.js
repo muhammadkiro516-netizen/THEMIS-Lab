@@ -91,7 +91,7 @@ function advise(sc, you, { needs = [], ticket = .1, paused = false, left = 9, ga
   if (!t.sure) return out('unsure', you < 3 ? 2 : 3, 'length');
   const doors = Z.map((_, z) => z).filter(z => hasDoor(z, t.n)), nearest = zs => zs.reduce((a, z) => Math.abs(z - you) < Math.abs(a - you) ? z : a), near = nearest(doors), ends = nearest([0, t.n / 2 - 1]), woman = needs.includes('woman');
   /* where a short train stops is not known here: only the parts that get a door wherever it stops are called certain */
-  const fuzzy = t.n < 12 && PLALIGN !== 'f', safe = t.n === 10 ? [1, 2, 3, 4] : [2, 3], time = z => Math.abs(z - you) * (care ? 2 : 1), late = z => gap > 0 && time(z) > left - .5;
+  const fuzzy = isFuzzy(t.n), safe = safeZ(t.n), time = z => Math.abs(z - you) * (care ? 2 : 1), late = z => gap > 0 && time(z) > left - .5;
   if (sc.next && Math.min(...doors.filter(z => Math.abs(z - you) <= 1).map(z => t.zone[z]), 999) > 118) return out('next', fuzzy ? nearest(safe) : near, 'full', { fuzzy });
   if (fuzzy) { const s = woman ? nearest([safe[0], safe[safe.length - 1]]) : nearest(safe); return s === you ? out('stay', you, woman ? 'womanedge' : 'surely', { fuzzy }) : late(s) ? out('next', s, 'time', { fuzzy }) : out('go', s, woman ? 'womanedge' : 'edge', { fuzzy }); }
   const suit = care ? near : woman ? ends : near;
@@ -102,6 +102,9 @@ function advise(sc, you, { needs = [], ticket = .1, paused = false, left = 9, ga
   let r = ticket; for (const [z, p] of t.flow[you].map((p, z) => [z, p]).sort((a, b) => b[1] - a[1])) { if (p > .04 && r < p && t.zone[z] < t.zone[you] + 1 && Math.abs(z - you) < left - 1) return out('go', z, 'room'); r -= p; }
   return out('stay', you, 'good');
 }
+/* is it unknown where a train of this length stops at this platform? Then only these parts surely get a door */
+const isFuzzy = n => n < 12 && PLALIGN !== 'f', safeZ = n => n === 10 ? [1, 2, 3, 4] : n === 8 ? [2, 3] : [0, 1, 2, 3, 4, 5];
+const doorLine = n => isFuzzy(n) ? L(`A door is certain between ${the(safeZ(n)[0])} and ${the(safeZ(n).at(-1))}.`, `Pintu pasti ada di antara ${zn(safeZ(n)[0])} dan ${zn(safeZ(n).at(-1))}.`) : missing(n);
 const the = z => (lang === 'en' ? 'the ' : '') + zn(z);
 function words(a, you, next = 6) {
   const d = Math.abs(a.to - you), m = d * (a.care ? 2 : 1), fwd = a.to < you, side = fwd === (PLSIDE !== 'r') ? L('left', 'kiri') : L('right', 'kanan'), walk = PLSIDE ? L(`Face the track and go ${side}.`, `Hadap ke rel, lalu ke ${side}.`) : fwd ? L('Walk forward, the way the train goes.', 'Maju, searah jalan kereta.') : L('Walk back, against the way the train goes.', 'Mundur, berlawanan arah kereta.');
@@ -114,7 +117,7 @@ function words(a, you, next = 6) {
   const [big, sub, why] = W[a.kind], cars = ['go', 'stay', 'next'].includes(a.kind) ? L(` This train has ${a.n} cars.`, ` Kereta ini ${a.n} gerbong.`) : ''; return { big, sub, why, say: lang === 'zh' ? `${big}。${sub}${why}${cars}` : `${big}. ${sub} ${why}${cars}` };
 }
 /* six parts of the platform, for stations where nobody has checked yet where short trains stop */
-const doorbar = (a, you) => { const safe = a.n === 10 ? [1, 2, 3, 4] : [2, 3], to = a.kind === 'go' || a.why === 'time' ? a.to : null; return `<figure class="plat dbar"><p class="cap"><b>${L(`This train: ${a.n} cars.`, `Kereta ini: ${a.n} gerbong.`)}</b> ${L('A door is certain in the green parts.', 'Pintu pasti ada di bagian hijau.')}</p><ol>${Z.map((q, z) => `<li class="${safe.includes(z) ? 's' : ''} ${z === to ? 'to' : ''}"><span>${safe.includes(z) ? ic('door') : '?'}</span>${z === you ? `<b>${L('you', 'Anda')}</b>` : z === to ? `<b>${L('go here', 'ke sini')}</b>` : ''}</li>`).join('')}</ol><p class="ends2"><span>${L('Front', 'Depan')}</span><span>${L('Back', 'Belakang')}</span></p></figure>`; };
+const doorbar = (a, you) => { const safe = safeZ(a.n), to = a.kind === 'go' || a.why === 'time' ? a.to : null; return `<figure class="plat dbar"><p class="cap"><b>${L(`This train: ${a.n} cars.`, `Kereta ini: ${a.n} gerbong.`)}</b> ${L('A door is certain in the green parts.', 'Pintu pasti ada di bagian hijau.')}</p><ol>${Z.map((q, z) => `<li class="${safe.includes(z) ? 's' : ''} ${z === to ? 'to' : ''}"><span>${safe.includes(z) ? ic('door') : '?'}</span>${z === you ? `<b>${L('you', 'Anda')}</b>` : z === to ? `<b>${L('go here', 'ke sini')}</b>` : ''}</li>`).join('')}</ol><p class="ends2"><span>${L('Front', 'Depan')}</span><span>${L('Back', 'Belakang')}</span></p></figure>`; };
 /* the sharing itself, made visible: what happens to ten people standing at this same place */
 const shares = (a, you) => { if (!['go', 'stay'].includes(a.kind) || a.fuzzy || a.care || !['room', 'good'].includes(a.why)) return ''; const f = a.t.flow[you].map((p, z) => [z, Math.round(p * 10)]).filter(x => x[1] > 0 && a.t.flow[you][x[0]] > .04), st0 = 10 - f.reduce((x, y) => x + y[1], 0); if (!f.length) return ''; return `<p class="share">${ic('people')}<span>${L('Shared out so every car fills evenly. Of 10 people here:', 'Dibagi supaya isi gerbong rata. Dari 10 orang di sini:')} <b>${[...f.map(([z, n]) => L(`${n} go to ${the(z)}`, `${n} ke ${zn(z)}`)), L(`${st0} stay`, `${st0} tetap`)].join(', ')}</b>.</span></p>`; };
 const placeOf = (a, you) => a.kind === 'go' || a.kind === 'unsure' ? a.to : you;
@@ -123,7 +126,7 @@ const caption = n => `<p class="cap"><b>${L(`This train: ${n} cars.`, `Kereta in
 const inLang = (l, f) => { const o = lang; lang = l; try { return f(); } finally { lang = o; } };
 /* loudspeaker: missing doors are for everyone; only one small group is asked to move, so no new crush */
 function crewLine(sc) {
-  const t = think(sc); if (!t.sure) return null; const last = t.n / 2 - 1, full = Math.min(...t.zone.slice(0, last + 1)) > 118; let from = 0, to = 0, v = 0;
+  const t = think(sc); if (!t.sure) return null; if (isFuzzy(t.n)) { const c = L(`This train to ${sc.to || 'Jakarta Kota'} has ${t.n} cars. `, `Kereta tujuan ${sc.to || 'Jakarta Kota'} ini ${t.n} gerbong. `); return { msg: c + (Math.min(...t.zone.filter(v => v < 1e6)) > 118 ? L('It is very full. ', 'Keretanya sangat penuh. ') + (sc.next ? L(`The next one, ${sc.next} minutes later, has more room. `, `Yang berikutnya, ${sc.next} menit kemudian, lebih lega. `) : '') : '') + doorLine(t.n), extra: '', n: t.n }; } const last = t.n / 2 - 1, full = Math.min(...t.zone.slice(0, last + 1)) > 118; let from = 0, to = 0, v = 0;
   t.flow.forEach((o, i) => { if (hasDoor(i, t.n)) o.forEach((p, j) => { if (p > v) { v = p; from = i; to = j; } }); });
   return { msg: L(`This train to ${sc.to || 'Jakarta Kota'} has ${t.n} cars. `, `Kereta tujuan ${sc.to || 'Jakarta Kota'} ini ${t.n} gerbong. `) + (full ? (t.n < 12 ? missing(t.n) + ' ' : '') + L('It is very full.', 'Keretanya sangat penuh.') + (sc.next ? L(` The next one, ${sc.next} minutes later, has more room.`, ` Yang berikutnya, ${sc.next} menit kemudian, lebih lega.`) : '') : t.n < 12 ? missing(t.n) + ' ' + L(`Please wait between ${the(0)} and ${the(last)}.`, `Silakan menunggu di antara ${zn(0)} dan ${zn(last)}.`) : L('A door stops at every place.', 'Pintu berhenti di semua tempat.')),
     extra: !full && v > .15 ? L(`Some people at ${the(from)} can move to ${the(to)}.`, `Sebagian penumpang di ${zn(from)} bisa pindah ke ${zn(to)}.`) : '', n: t.n };
