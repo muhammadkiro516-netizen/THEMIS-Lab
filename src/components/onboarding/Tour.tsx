@@ -4,6 +4,7 @@ import { X } from "lucide-react";
 import { useThemisStore } from "@/store/useThemisStore";
 import { DENSITY_COLOR, DENSITY_TEXT, DENSITY_LABEL, DENSITY_ORDER } from "@/lib/format";
 import { cn } from "@/lib/cn";
+import { tt, useLang } from "@/lib/lang";
 
 export const TOUR_KEY = "themis-tour-done";
 
@@ -19,58 +20,44 @@ const store = () => useThemisStore.getState();
 const STEPS: Step[] = [
   {
     target: "viewport",
-    title: "Tampilan 2D Petugas",
-    body: (
-      <>
-        Petugas memakai tampilan 2D karena paling cepat dibaca. Tiap gerbong punya empat penanda: jumlah segmen, ikon
-        orang, tulisan, dan warna.
-        <span className="mt-2 flex flex-wrap gap-2">
-          {DENSITY_ORDER.map((d) => (
-            <span key={d} className="flex items-center gap-1.5 rounded-full bg-canvas px-2 py-0.5 text-label font-semibold" style={{ color: DENSITY_TEXT[d] }}>
-              <span className="h-2 w-2 rounded-full" style={{ background: DENSITY_COLOR[d] }} />
-              {DENSITY_LABEL[d]}
-            </span>
-          ))}
-        </span>
-      </>
-    ),
-    onEnter: () => store().setViewMode("2d"),
+    get title() { return tt("Satu kereta, sepuluh gerbong", "One train, ten cars"); },
+    get body() {
+      return (
+        <>
+          {tt("Warnanya menunjukkan seberapa penuh tiap gerbong.", "Colours show how full each car is.")}
+          <span className="mt-2 flex flex-wrap gap-2">
+            {DENSITY_ORDER.map((d) => (
+              <span key={d} className="flex items-center gap-1.5 rounded-full bg-canvas px-2 py-0.5 text-label font-semibold" style={{ color: DENSITY_TEXT[d] }}>
+                <span className="h-2 w-2 rounded-full" style={{ background: DENSITY_COLOR[d] }} />
+                {DENSITY_LABEL[d]}
+              </span>
+            ))}
+          </span>
+        </>
+      );
+    },
+    onEnter: () => {
+      store().setViewMode("3d");
+      store().focusCamera({ kind: "default" });
+    },
   },
   {
-    target: "journey",
-    title: "Saran hanya saat kereta berjalan",
-    body: "Mulai 30 detik sebelum tiba sampai pintu tertutup adalah zona diam: tidak ada saran baru dan tidak ada pengumuman pindah. Penumpang tidak diminta pindah di peron.",
+    target: "scenario",
+    get title() { return tt("Ganti keadaannya", "Change the situation"); },
+    get body() { return tt("Pilih jam sibuk atau kereta yang tidak merata. Sarannya ikut berubah.", "Pick rush hour or an uneven train. The advice changes too."); },
   },
   {
     target: "insight",
-    title: "Saran dari THEMIS",
-    body: "Saat ada gerbong merah, kalimat ini memberi tahu ke gerbong mana penumpang perlu diarahkan. Panah oranye di 3D menunjukkan arahnya.",
+    get title() { return tt("Satu saran saja", "Just one piece of advice"); },
+    get body() { return tt("Berapa orang, dan ke gerbong mana. Saran berhenti 30 detik sebelum kereta tiba, supaya tidak ada yang lari.", "How many people, and to which car. Advice stops 30 seconds before the train arrives, so nobody runs."); },
     onEnter: () => {
       if (!store().redistribution) store().setScenario("peak_hour");
     },
   },
   {
-    target: "scenario",
-    title: "Ganti kondisi kereta",
-    body: "Coba pilih “Tidak Merata” atau “Darurat” dan lihat THEMIS langsung menyesuaikan saran.",
-  },
-  {
-    target: "viewtoggle",
-    title: "3D Twin dan preset Peron",
-    body: "3D adalah alat rekayasa tim: data latih sintetis, uji letak kamera, uji kondisi sulit. Tombol “Peron” memperlihatkan papan per posisi gerbong dan bar LED di atas pintu, setinggi mata penumpang.",
-    onEnter: () => {
-      store().setViewMode("3d");
-      window.setTimeout(() => store().focusCamera({ kind: "peron" }), 400);
-    },
-  },
-  {
     target: "cabin-lab",
-    title: "Lab Kamera AI",
-    body: "Buka Lab Kamera AI: lihat bagaimana kamera fisheye mengukur lantai yang tertutup di dalam gerbong.",
-    onEnter: () => {
-      store().setViewMode("3d");
-      store().focusCamera({ kind: "default" });
-    },
+    get title() { return tt("Lihat dari kameranya", "See what the camera sees"); },
+    get body() { return tt("Buka gerbongnya. Kamera di plafon membaca lantai yang tertutup, bukan wajah.", "Open the car. The ceiling camera reads covered floor, not faces."); },
   },
 ];
 
@@ -82,6 +69,7 @@ interface Rect {
 }
 
 export function Tour({ firstRun }: { firstRun: boolean }) {
+  useLang();
   const step = useThemisStore((s) => s.tourStep);
   const setStep = useThemisStore((s) => s.setTourStep);
   const [rect, setRect] = useState<Rect | null>(null);
@@ -141,7 +129,7 @@ export function Tour({ firstRun }: { firstRun: boolean }) {
   const inside = rect.height > vh * 0.45;
 
   return (
-    <div className="fixed inset-0 z-[100]" role="dialog" aria-modal="true" aria-label={current.title}>
+    <div data-no-i18n className="fixed inset-0 z-[100]" role="dialog" aria-modal="true" aria-label={current.title}>
       <motion.div
         className="absolute rounded-xl ring-2 ring-accent"
         animate={{ top: rect.top - pad, left: rect.left - pad, width: rect.width + pad * 2, height: rect.height + pad * 2 }}
@@ -164,9 +152,9 @@ export function Tour({ firstRun }: { firstRun: boolean }) {
         >
           <div className="flex items-start justify-between gap-3">
             <div className="eyebrow text-accent-ink">
-              Panduan · {step + 1}/{STEPS.length}
+              {tt("Panduan", "Guide")} {step + 1}/{STEPS.length}
             </div>
-            <button onClick={close} aria-label="Tutup panduan" className="-m-1 rounded-full p-1 text-faint hover:bg-tint hover:text-ink">
+            <button onClick={close} aria-label={tt("Tutup panduan", "Close the guide")} className="-m-1 rounded-full p-1 text-faint hover:bg-tint hover:text-ink">
               <X size={16} />
             </button>
           </div>
@@ -182,18 +170,18 @@ export function Tour({ firstRun }: { firstRun: boolean }) {
             <div className="flex gap-2">
               {step > 0 ? (
                 <button onClick={() => setStep(step - 1)} className="rounded-full px-3 py-2 text-label font-semibold text-muted hover:text-ink">
-                  Kembali
+                  {tt("Kembali", "Back")}
                 </button>
               ) : (
                 <button onClick={close} className="rounded-full px-3 py-2 text-label font-semibold text-muted hover:text-ink">
-                  Lewati
+                  {tt("Lewati", "Skip")}
                 </button>
               )}
               <button
                 onClick={() => (step === STEPS.length - 1 ? close() : setStep(step + 1))}
                 className="rounded-full bg-primary px-4 py-2 text-label font-semibold text-white transition hover:brightness-110"
               >
-                {step === STEPS.length - 1 ? "Mulai mencoba" : "Lanjut"}
+                {step === STEPS.length - 1 ? tt("Selesai", "Done") : tt("Lanjut", "Next")}
               </button>
             </div>
           </div>

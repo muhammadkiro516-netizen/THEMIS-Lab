@@ -53,9 +53,13 @@ export function PeronCard() {
               <RotateCcw size={14} /> {tt("Kereta berikutnya", "Next train")}
             </button>
           )}
-          <IconBtn label={tt("Tutup", "Close")} onClick={stop}>
-            <X size={16} />
-          </IconBtn>
+          {done ? (
+            <button onClick={stop} className="inline-flex min-h-11 items-center rounded-[10px] bg-tint px-4 text-label font-bold text-primary">{tt("Coba sendiri", "Explore it yourself")}</button>
+          ) : (
+            <IconBtn label={tt("Lewati", "Skip")} onClick={stop}>
+              <X size={16} />
+            </IconBtn>
+          )}
         </div>
       </div>
       {done && (
@@ -69,7 +73,8 @@ export function PeronCard() {
             {many.worse === 0
               ? tt(", tidak ada kereta yang jadi lebih penuh.", ", and no train ended up fuller.")
               : tt(`, ${many.worse} kereta lebih penuh.`, `, ${many.worse} trains fuller.`)}{" "}
-            {tt("Simulasi, 30% orang mengikuti saran.", "Simulation, 30% of people follow the advice.")}
+            {tt("Simulasi, 3 dari 10 orang ikut.", "Simulation, 3 in 10 people follow.")}{" "}
+            <a href="#/cara-kerja" className="font-bold text-primary underline underline-offset-2">{tt("Lalu di dalam kereta?", "And inside the train?")}</a>
           </p>
         </div>
       )}

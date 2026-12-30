@@ -1,3 +1,4 @@
+import { useThemisStore } from "@/store/useThemisStore";
 import { recommendable } from "@/engine/platformCue";
 import { useEffect } from "react";
 import { create } from "zustand";
@@ -87,7 +88,7 @@ export function currentScript(): PlatformScript | null {
     .filter((c) => c.level === 1 && recommendable(c))
     .sort((a, b) => (a.percent ?? 0) - (b.percent ?? 0))
     .map((c) => c.carId);
-  return platformScript(destinationOf(j), Math.max(1, Math.ceil(j.timeToArrival / 60)), lega);
+  return platformScript(destinationOf(j), Math.max(1, Math.ceil(j.timeToArrival / 60)), lega, useThemisStore.getState().redistribution?.toCarId);
 }
 
 export function hasVoice(prefix: string): boolean {

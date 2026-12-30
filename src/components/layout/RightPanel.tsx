@@ -1,13 +1,8 @@
-import { Accessibility, Bell, Gauge, Info, Sparkles } from "lucide-react";
+import { Cctv, Gauge, Info, Sparkles } from "lucide-react";
 import { motion } from "motion/react";
 import { CarDetailPanel } from "@/components/panels/CarDetailPanel";
 import { RecommendationPanel } from "@/components/panels/RecommendationPanel";
-import { AlertsPanel } from "@/components/panels/AlertsPanel";
-import { TimelinePanel } from "@/components/panels/TimelinePanel";
 import { SystemHealthPanel } from "@/components/panels/SystemHealthPanel";
-import { DwellPanel } from "@/components/panels/DwellPanel";
-import { AssistQueue } from "@/components/assist/AssistQueue";
-import { useAssist } from "@/store/useAssist";
 import { StatusContent } from "@/components/layout/LeftPanel";
 import { Panel } from "@/components/ui/Panel";
 import { useThemisStore, type PanelTab } from "@/store/useThemisStore";
@@ -17,8 +12,7 @@ const TABS: { id: PanelTab; label: string; icon: typeof Sparkles; mobileOnly?: b
   { id: "status", label: "Ringkasan", icon: Gauge, mobileOnly: true },
   { id: "reko", label: "Saran", icon: Sparkles },
   { id: "detail", label: "Detail", icon: Info },
-  { id: "bantuan", label: "Bantuan", icon: Accessibility },
-  { id: "sistem", label: "Sistem", icon: Bell },
+  { id: "sistem", label: "Kamera", icon: Cctv },
 ];
 
 /**
@@ -29,9 +23,7 @@ const TABS: { id: PanelTab; label: string; icon: typeof Sparkles; mobileOnly?: b
 export function RightPanel({ className, withStatus = false }: { className?: string; withStatus?: boolean }) {
   const stored = useThemisStore((s) => s.panelTab);
   const setTab = useThemisStore((s) => s.setPanelTab);
-  const warnings = useThemisStore((s) => s.warnings.length);
   const selectedCarId = useThemisStore((s) => s.selectedCarId);
-  const newAssist = useAssist((s) => s.requests.filter((r) => r.status === "Baru").length);
   const tabs = TABS.filter((t) => withStatus || !t.mobileOnly);
   const tab = !withStatus && stored === "status" ? "reko" : stored;
 
@@ -54,12 +46,6 @@ export function RightPanel({ className, withStatus = false }: { className?: stri
               {active && <motion.span layoutId="panel-tab" className="absolute inset-0 rounded-xl bg-primary" />}
               <t.icon size={14} className="relative" />
               <span className="relative">{t.label}</span>
-              {t.id === "sistem" && warnings > 0 && (
-                <span className="relative rounded-full bg-high px-1.5 tnum text-label text-on-accent">{warnings}</span>
-              )}
-              {t.id === "bantuan" && newAssist > 0 && (
-                <span className="relative rounded-full bg-high px-1.5 font-mono text-label text-on-accent">{newAssist}</span>
-              )}
               {t.id === "detail" && selectedCarId != null && (
                 <span className="relative tnum text-label opacity-80">G{selectedCarId}</span>
               )}
@@ -75,15 +61,7 @@ export function RightPanel({ className, withStatus = false }: { className?: stri
         </Panel>
       )}
       {tab === "detail" && <CarDetailPanel />}
-      {tab === "bantuan" && <AssistQueue />}
-      {tab === "sistem" && (
-        <>
-          <DwellPanel />
-          <AlertsPanel />
-          <TimelinePanel />
-          <SystemHealthPanel />
-        </>
-      )}
+      {tab === "sistem" && <SystemHealthPanel />}
     </aside>
   );
 }

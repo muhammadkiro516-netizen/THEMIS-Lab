@@ -69,12 +69,15 @@ export function Dashboard() {
     return () => clearTimeout(id);
   }, []);
 
-  // Tur otomatis pada kunjungan pertama, setelah model 3D siap.
+  // Kunjungan pertama: langsung putar satu kedatangan kereta. Panduan hanya muncul bila diminta.
   useEffect(() => {
     if (!firstRun || !sceneReady) return;
-    const id = setTimeout(() => setTourStep(0), 500);
+    const id = setTimeout(() => {
+      localStorage.setItem(TOUR_KEY, "1");
+      usePeron.getState().start();
+    }, 600);
     return () => clearTimeout(id);
-  }, [firstRun, sceneReady, setTourStep]);
+  }, [firstRun, sceneReady]);
 
   // Mesin fase perjalanan (zona diam) + pengumuman suara mode Otomatis.
   useJourneyDriver(!isLive);
@@ -117,7 +120,7 @@ export function Dashboard() {
               <TrainDiagram2D />
             )}
             {!peron && <ViewToggle />}
-            {viewMode === "3d" && !peron && focusKind !== "peron" && <PeronButton />}
+            {!peron && focusKind !== "peron" && <PeronButton flat={viewMode === "2d"} />}
             {viewMode === "3d" && !peron && focusKind !== "peron" && (
               <div className="absolute right-3 top-3 z-50 hidden sm:block">
                 <CabinCameraPanel />
@@ -132,20 +135,20 @@ export function Dashboard() {
       </div>
 
       {!isShotMode() && <Toaster position={small ? "top-center" : "bottom-right"} theme="light" options={{ fill: BRAND.ink }} />}
-      <Tour firstRun={firstRun} />
+      <Tour firstRun={false} />
       {labOpen && <CabinLab />}
     </div>
   );
 }
 
 /** Tombol utama di atas 3D: putar satu kedatangan kereta. */
-function PeronButton() {
+function PeronButton({ flat }: { flat: boolean }) {
   useLang();
   const start = usePeron((s) => s.start);
   return (
     <button
       onClick={() => start()}
-      className="btn-signal pointer-events-auto absolute left-3 top-[76px] z-50 inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-body font-bold shadow-float 2xl:left-1/2 2xl:top-3 2xl:-translate-x-1/2"
+      className={`btn-signal pointer-events-auto absolute z-50 inline-flex min-h-12 items-center gap-2 rounded-full px-5 py-2.5 text-body font-bold shadow-float ${flat ? "bottom-3 right-3" : "left-3 top-[76px] 2xl:left-1/2 2xl:top-3 2xl:-translate-x-1/2"}`}
     >
       <Play size={16} /> {tt("Putar: kereta datang", "Play: a train arrives")}
     </button>

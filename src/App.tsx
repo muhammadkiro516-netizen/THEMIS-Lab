@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from "react";
+import { pub } from "@/lib/base";
 import { Landing } from "@/pages/Landing";
 import "@/store/useOps"; // persetujuan & akses penuh berlaku di semua halaman
 import { CvdBanner, CvdFilters } from "@/components/a11y/CvdFilters";
@@ -7,14 +8,15 @@ import { CaraKerja } from "@/pages/CaraKerja";
 // Halaman berat (three.js, recharts) dimuat hanya saat dibuka — landing jadi ringan.
 const Dashboard = lazy(() => import("@/pages/Dashboard").then((m) => ({ default: m.Dashboard })));
 const Peron = lazy(() => import("@/pages/Peron").then((m) => ({ default: m.Peron })));
-const Kendali = lazy(() => import("@/pages/Kendali").then((m) => ({ default: m.Kendali })));
 const Uji = lazy(() => import("@/pages/Uji").then((m) => ({ default: m.Uji })));
 
-type Route = "landing" | "dashboard" | "cara-kerja" | "peron" | "kendali" | "uji";
+type Route = "landing" | "dashboard" | "cara-kerja" | "peron" | "uji";
 
 function currentRoute(): Route {
   const h = window.location.hash;
-  for (const r of ["dashboard", "cara-kerja", "peron", "kendali", "uji"] as const) if (h.startsWith(`#/${r}`)) return r;
+  // Ruang Kendali lama sudah menjadi Pusat Operasi.
+  if (h.startsWith("#/kendali")) window.location.replace(pub("pusat/index.html"));
+  for (const r of ["dashboard", "cara-kerja", "peron", "uji"] as const) if (h.startsWith(`#/${r}`)) return r;
   return "landing";
 }
 
@@ -38,9 +40,6 @@ export default function App() {
       break;
     case "peron":
       page = <Peron />;
-      break;
-    case "kendali":
-      page = <Kendali />;
       break;
     case "uji":
       page = <Uji />;

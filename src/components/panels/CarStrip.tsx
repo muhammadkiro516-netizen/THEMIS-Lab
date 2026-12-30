@@ -1,3 +1,4 @@
+import { tt } from "@/lib/lang";
 import { Female } from "@/components/icons/Female";
 import { useThemisStore } from "@/store/useThemisStore";
 import { DENSITY_COLOR, DENSITY_TEXT, UNSURE_COLOR, percent } from "@/lib/format";
@@ -58,7 +59,7 @@ export function CarStrip() {
                   className="absolute -top-2.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full px-1.5 text-label font-semibold text-on-accent"
                   style={{ background: isSource ? DENSITY_COLOR.RED : DENSITY_COLOR.GREEN }}
                 >
-                  {isSource ? "Asal" : "Tujuan"}
+                  {isSource ? tt("Penuh", "Full") : tt("Ke sini", "Go here")}
                 </span>
               )}
             </button>

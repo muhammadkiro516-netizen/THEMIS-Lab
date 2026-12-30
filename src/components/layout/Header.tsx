@@ -1,4 +1,5 @@
 import { pub } from "@/lib/base";
+import { usePeron } from "@/three/peron/usePeron";
 import { CircleHelp, Headset, Home, MonitorPlay, Pause, Play, Smartphone, Volume2, VolumeX } from "lucide-react";
 import { useThemisStore, useStation } from "@/store/useThemisStore";
 import { useVoice } from "@/store/useVoice";
@@ -17,6 +18,7 @@ const iconBtn =
 export function Header({ onHelp }: HeaderProps) {
   useLang();
   const station = useStation();
+  const peron = usePeron((s) => s.on);
   const isLive = useThemisStore((s) => s.isLive);
   const toggleLive = useThemisStore((s) => s.toggleLive);
   const voiceMode = useVoice((s) => s.mode);
@@ -36,7 +38,7 @@ export function Header({ onHelp }: HeaderProps) {
           <div className="truncate text-body font-semibold text-ink">{tt("Simulasi 3D", "3D simulation")}</div>
           <div className="truncate text-label text-faint">{tt(`KRL 10 gerbong di ${station.name}`, `10-car train at ${station.name}`)}</div>
         </div>
-        <JourneyBar className="hidden xl:flex" compact />
+        {!peron && <JourneyBar className="hidden xl:flex" compact />}
       </div>
 
       <nav className="flex shrink-0 items-center gap-1.5" aria-label={tt("Navigasi simulasi", "Simulation navigation")}>

@@ -39,7 +39,7 @@ export type CameraFocus =
   | { kind: "pair"; from: number; to: number }
   | { kind: "peron" };
 
-export type PanelTab = "status" | "reko" | "detail" | "bantuan" | "sistem";
+export type PanelTab = "status" | "reko" | "detail" | "sistem";
 
 interface ThemisState {
   scenario: ScenarioName;
@@ -102,7 +102,7 @@ function loadView(): "2d" | "3d" {
   } catch {
     /* abaikan */
   }
-  return "2d";
+  return "3d";
 }
 
 // Mode screenshot: jitter memakai seed tetap agar hasil sama tiap kali.

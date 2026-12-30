@@ -1,3 +1,4 @@
+import { tt } from "@/lib/lang";
 import { ArrowLeft, ArrowRight, Footprints } from "lucide-react";
 import { useThemisStore } from "@/store/useThemisStore";
 import { useAdviceGate, useJourney } from "@/store/useJourney";
@@ -81,7 +82,7 @@ export function TrainDiagram2D({ test = false }: { test?: boolean } = {}) {
                     className="absolute -top-2.5 rounded-[5px] px-1.5 text-[12px] font-bold leading-snug text-on-accent"
                     style={{ background: isSource ? DENSITY_COLOR.RED : DENSITY_COLOR.GREEN }}
                   >
-                    {isSource ? "Asal" : "Tujuan"}
+                    {isSource ? tt("Penuh", "Full") : tt("Ke sini", "Go here")}
                   </span>
                 )}
                 <span className="whitespace-nowrap text-[13px] font-semibold text-muted"><span className="hidden 2xl:inline">Gerbong </span><span className="2xl:hidden">G</span>{car.carId}</span>

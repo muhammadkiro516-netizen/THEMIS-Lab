@@ -67,7 +67,7 @@ export interface PlatformScript {
   legaCars: number[];
 }
 
-export function platformScript(destination: string, minutes: number, legaCars: number[]): PlatformScript {
+export function platformScript(destination: string, minutes: number, legaCars: number[], roomier?: number): PlatformScript {
   const n = Math.max(1, Math.round(minutes));
   const [a, b] = legaCars;
   let id: string;
@@ -80,6 +80,10 @@ export function platformScript(destination: string, minutes: number, legaCars: n
   } else if (a != null) {
     id = `${headId} Gerbong ${a} masih lega. Silakan bergeser selagi menunggu.`;
     en = `${headEn} Car ${a} still has space. Please move along the platform while you wait.`;
+  } else if (roomier) {
+    // Tidak ada yang benar-benar lega, tetapi ada yang lebih longgar: sama dengan saran di layar.
+    id = `${headId} Gerbong ${roomier} lebih lega dari yang lain. Silakan bergeser selagi menunggu.`;
+    en = `${headEn} Car ${roomier} has more room than the others. Please move along the platform while you wait.`;
   } else {
     id = `${headId} Belum ada gerbong yang lega. Silakan tetap di posisi dan beri jalan bagi penumpang yang turun.`;
     en = `${headEn} No car has much space yet. Please stay where you are and let passengers get off first.`;

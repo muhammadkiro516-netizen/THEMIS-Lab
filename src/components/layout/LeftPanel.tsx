@@ -1,3 +1,4 @@
+import { tt } from "@/lib/lang";
 import { Activity, MapPin, TrainFront } from "lucide-react";
 import { Panel } from "@/components/ui/Panel";
 import { KpiCard } from "@/components/ui/KpiCard";
@@ -43,7 +44,7 @@ export function StatusContent() {
             <MapPin size={16} className="text-primary" />
             <div>
               <div className="text-body font-semibold text-ink">{station.name}</div>
-              <div className="text-label text-faint">{dec(station.distanceKm, 1)} km · arah {direction > 0 ? "Bogor" : "Jakarta Kota"}</div>
+              <div className="text-label text-faint">{dec(station.distanceKm, 1)} km, {tt("ke", "to")} {direction > 0 ? "Bogor" : "Jakarta Kota"}</div>
             </div>
           </div>
           <button

@@ -14,10 +14,10 @@ function first(): Lang {
   } catch {
     /* penyimpanan ditolak */
   }
-  return navigator.language.toLowerCase().startsWith("id") ? "id" : "en";
+  return (globalThis.navigator?.language ?? "en").toLowerCase().startsWith("id") ? "id" : "en";
 }
 let lang: Lang = first();
-document.documentElement.lang = lang;
+if (typeof document !== "undefined") document.documentElement.lang = lang;
 
 export const getLang = () => lang;
 export function setLang(l: Lang) {

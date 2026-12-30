@@ -86,7 +86,7 @@ export function startI18n() {
       walk(document.body);
       obs.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRS });
     } else walk(document.body, true);
-    document.title = getLang() === "en" ? "THEMIS: know where to stand before your train arrives" : "THEMIS: tahu harus berdiri di mana sebelum kereta tiba";
+    document.title = getLang() === "en" ? "THEMIS: fill every car evenly" : "THEMIS: ratakan isi setiap gerbong";
   };
   onLang(() => requestAnimationFrame(apply));
   apply();

@@ -1,3 +1,4 @@
+import { tt } from "@/lib/lang";
 import { useEffect, useRef, useState } from "react";
 import { Camera, ChevronDown, ChevronUp, ScanLine } from "lucide-react";
 import { useCabinLab } from "@/cabin/useCabinLab";
@@ -211,7 +212,7 @@ export function CabinCameraPanel({ className }: { className?: string }) {
           </button>
           {phase === "DWELL" && (
             <span className="pointer-events-none absolute left-1/2 top-2 -translate-x-1/2 whitespace-nowrap rounded-full bg-black/70 px-1.5 py-0.5 font-mono text-[9px] text-white/90">
-              pintu terbuka · tidak ada saran
+              {tt("pintu terbuka, saran berhenti", "doors open, advice off")}
             </span>
           )}
           <button
@@ -237,7 +238,7 @@ export function CabinCameraPanel({ className }: { className?: string }) {
           </span>
         </span>
         <span data-preview-people className="mt-0.5 block font-mono text-[9px] text-white/55">
-          terdeteksi ±{view.people} orang · simulasi
+          {tt(`sekitar ${view.people} orang, simulasi`, `about ${view.people} people, simulated`)}
         </span>
       </div>
     </div>
