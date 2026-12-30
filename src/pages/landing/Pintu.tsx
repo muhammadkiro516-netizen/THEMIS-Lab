@@ -7,7 +7,7 @@ import { cn } from "@/lib/cn";
 export function Pintu() {
   useLang();
   const doors = [
-    { href: pub("app/index.html"), icon: Smartphone, who: tt("Penumpang", "A rider"), name: tt("Aplikasi", "The app"), text: tt("Naik di gerbong yang lebih lega.", "Board the roomier car."), look: "bg-accent text-on-accent", tile: "bg-white text-accent-ink" },
+    { href: pub("app/index.html"), icon: Smartphone, who: tt("Penumpang", "A rider"), name: tt("Aplikasi", "The app"), text: tt("Tahu harus berdiri di mana sebelum kereta datang.", "Know where to stand before your train arrives."), look: "bg-accent text-on-accent", tile: "bg-white text-accent-ink" },
     { href: pub("pusat/index.html"), icon: Headset, who: tt("Petugas", "Station staff"), name: tt("Pusat Operasi", "Operations Centre"), text: tt("AI bekerja, Anda yang memutuskan.", "AI does the work, you decide."), look: "bg-primary text-white", tile: "bg-white/15 text-white" },
     { href: "#/dashboard", icon: ScanEye, who: tt("Mau lihat dulu", "Just looking"), name: tt("Simulasi 3D", "3D simulation"), text: tt("Lihat isi keretanya jadi rata.", "Watch the train even out."), look: "bg-white text-ink", tile: "bg-tint text-primary" },
   ];
