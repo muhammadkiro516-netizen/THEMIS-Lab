@@ -1,0 +1,39 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm ci)",
+      "Bash(npm test)",
+      "Bash(npm test:*)",
+      "Bash(npm run build)",
+      "Bash(npm run dev)",
+      "Bash(npx tsc -b)",
+      "Bash(npx vitest run:*)",
+      "Bash(npx vite preview:*)",
+      "Bash(node scripts/perjalanan.mjs)",
+      "Bash(node scripts/palsu.mjs)",
+      "Bash(git status)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(curl -s:*)",
+      "Bash(curl -sI:*)"
+    ],
+    "ask": [
+      "Bash(git push:*)",
+      "Bash(npx vercel@latest:*)",
+      "Bash(npx vercel:*)",
+      "Bash(vercel:*)",
+      "Bash(gh:*)"
+    ],
+    "deny": [
+      "Bash(git push mine main:*)",
+      "Bash(git push origin main:*)",
+      "Bash(git push --force:*)",
+      "Bash(git push -f:*)",
+      "Bash(git push --all:*)",
+      "Bash(git reset --hard:*)",
+      "Bash(rm -rf:*)"
+    ]
+  }
+}

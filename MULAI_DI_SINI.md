@@ -1,5 +1,7 @@
 # THEMIS website: mulai di sini
 
+> Panduan lengkap sampai website online, termasuk perintah untuk Claude Code, ada di **HOSTING.md**.
+
 Folder ini berisi kode lengkap website THEMIS (beranda, Cara Kerja, simulasi 3D dan Camera Lab, Pusat Operasi di `/pusat/`, aplikasi penumpang di `/app/`). Isinya sama persis dengan pratinjau artifact terakhir (branch `regional/v7`, putaran 4).
 
 Semua perintah di bawah dijalankan di aplikasi **Terminal** di Mac. Salin satu blok, tempel, lalu tekan Enter.
