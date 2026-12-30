@@ -1,3 +1,4 @@
+import { tt } from "@/lib/lang";
 import { useEffect, useRef, useState } from "react";
 import { Camera, Cpu, Gauge, ScanLine } from "lucide-react";
 import { Panel } from "@/components/ui/Panel";
@@ -40,16 +41,16 @@ export function SystemHealthPanel() {
   const hasLab = labPerf.at > 0;
 
   const items = [
-    { icon: Gauge, label: "Kecepatan layar", value: fps ? `${Math.round(fps)} fps` : "…" },
-    { icon: Camera, label: "Per tangkapan kamera", value: hasLab ? `${dec(labPerf.captureMs, 1)} ms` : "buka Lab" },
-    { icon: Cpu, label: "Segmentasi (Worker)", value: hasLab ? `${dec(labPerf.processMs, 1)} ms` : "buka Lab" },
+    { icon: Gauge, label: tt("Kecepatan layar", "Screen speed"), value: fps ? `${Math.round(fps)} fps` : "…" },
+    { icon: Camera, label: tt("Per tangkapan kamera", "Per camera frame"), value: hasLab ? `${dec(labPerf.captureMs, 1)} ms` : tt("buka Lab", "open Lab") },
+    { icon: Cpu, label: tt("Segmentasi (Worker)", "Segmentation (worker)"), value: hasLab ? `${dec(labPerf.processMs, 1)} ms` : tt("buka Lab", "open Lab") },
     { icon: ScanLine, label: "Kamera aktif", value: `${camsActive}/${TOTAL_CAMERAS}` },
   ];
 
   return (
     <Panel
       title="Sistem"
-      action={<span className="text-[12px] text-faint">diukur di perangkat ini</span>}
+      action={<span className="text-[12px] text-faint">{tt("diukur di perangkat ini", "measured on this device")}</span>}
       bodyClassName="px-3 py-2.5"
     >
       <ul className="grid grid-cols-2 gap-1">
@@ -63,7 +64,7 @@ export function SystemHealthPanel() {
           </li>
         ))}
       </ul>
-      <p className="mt-1.5 text-[12px] text-faint">Kamera simulasi. Ms kamera diambil dari sesi Lab Kamera terakhir.</p>
+      <p className="mt-1.5 text-[12px] text-faint">{tt("Kamera simulasi. Ms kamera diambil dari sesi Lab Kamera terakhir.", "Simulated cameras. Camera ms come from the last Camera Lab session.")}</p>
     </Panel>
   );
 }

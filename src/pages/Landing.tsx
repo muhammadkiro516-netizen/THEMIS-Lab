@@ -1,6 +1,7 @@
 import { Hero } from "@/pages/landing/Hero";
 import { Pintu } from "@/pages/landing/Pintu";
 import { Bukti } from "@/pages/landing/Bukti";
+import { Fitur } from "@/pages/landing/Fitur";
 import { Kepala } from "@/pages/landing/Kepala";
 import { Kaki } from "@/pages/landing/Kaki";
 
@@ -12,6 +13,7 @@ export function Landing() {
       <main>
         <Hero />
         <Pintu />
+        <Fitur />
         <Bukti />
       </main>
       <Kaki />

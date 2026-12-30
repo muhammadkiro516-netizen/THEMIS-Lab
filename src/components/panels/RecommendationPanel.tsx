@@ -70,6 +70,7 @@ export function RecommendationPanel() {
 
   return (
     <div className="space-y-2">
+      <p className="text-[13px] font-bold text-primary" data-no-i18n>{tt("Yang akan naik di stasiun berikutnya", "People boarding at the next station")}</p>
       {items.map((r, i) => (
         <button
           key={`${r.from}-${r.to}`}

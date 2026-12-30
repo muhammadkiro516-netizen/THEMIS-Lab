@@ -1,3 +1,4 @@
+import { tt } from "@/lib/lang";
 import { create } from "zustand";
 import { useShallow } from "zustand/react/shallow";
 import { SIMULATION_JITTER, SIMULATION_TICK_MS, TRAIN_ID, FORMATION } from "@/lib/constants";
@@ -39,7 +40,7 @@ export type CameraFocus =
   | { kind: "pair"; from: number; to: number }
   | { kind: "peron" };
 
-export type PanelTab = "status" | "reko" | "detail" | "sistem";
+export type PanelTab = "status" | "reko" | "detail" | "bantuan" | "sistem" | "log";
 
 interface ThemisState {
   scenario: ScenarioName;
@@ -114,7 +115,7 @@ function initialLog(): TimelineEvent[] {
       id: "boot-1",
       timestamp: new Date().toISOString(),
       type: "SYSTEM",
-      message: `Digital twin ${TRAIN_ID} (${FORMATION}) siap — mode simulasi dummy.`,
+      message: tt(`Digital twin ${TRAIN_ID} (${FORMATION}) siap, mode simulasi.`, `Digital twin ${TRAIN_ID} (${FORMATION}) ready, simulation mode.`),
       severity: "success",
     },
   ];
@@ -314,7 +315,7 @@ export const useThemisStore = create<ThemisState>((set, get) => ({
         id: `evt-red-${tick}`,
         timestamp: cars[0].timestamp,
         type: "WARNING",
-        message: `Eskalasi: ${nowRed} gerbong memasuki zona padat (RED).`,
+        message: tt(`Eskalasi: ${nowRed} gerbong memasuki zona padat.`, `Escalation: ${nowRed} cars are now packed.`),
         severity: "warning",
       });
     } else if (nowRed < prevRed) {
@@ -322,7 +323,7 @@ export const useThemisStore = create<ThemisState>((set, get) => ({
         id: `evt-ok-${tick}`,
         timestamp: cars[0].timestamp,
         type: "RECOVERY",
-        message: `Redistribusi berdampak — sisa ${nowRed} gerbong padat.`,
+        message: tt(`Pembagian berhasil, sisa ${nowRed} gerbong padat.`, `Sharing worked, ${nowRed} cars still packed.`),
         severity: "success",
       });
     }
@@ -331,7 +332,7 @@ export const useThemisStore = create<ThemisState>((set, get) => ({
         id: `evt-reco-${tick}`,
         timestamp: cars[0].timestamp,
         type: "RECOMMENDATION",
-        message: `Rekomendasi: pindah dari gerbong ${redistribution.fromCarId} ke gerbong ${redistribution.toCarId} (selisih ${Math.round(redistribution.occupancyDiff * 100)}%).`,
+        message: tt(`Saran untuk yang akan naik: dari posisi gerbong ${redistribution.fromCarId} ke gerbong ${redistribution.toCarId} (selisih ${Math.round(redistribution.occupancyDiff * 100)}%).`, `Advice for boarders: from car ${redistribution.fromCarId} position to car ${redistribution.toCarId} (${Math.round(redistribution.occupancyDiff * 100)}% apart).`),
         severity: "info",
       });
     }
