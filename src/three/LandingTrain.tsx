@@ -216,7 +216,7 @@ export function LandingTrain({ phase }: { phase: StoryPhase }) {
               className="absolute left-0 top-0 whitespace-nowrap rounded-[10px] border bg-white/95 px-2.5 py-1 text-center shadow-card transition-opacity duration-200"
               style={{ opacity: isFocus(car, phase) ? 1 : 0.55, borderColor: DENSITY_COLOR[level], visibility: "hidden" }}
             >
-              <div className="font-mono text-label text-faint">Gerbong {car.id}</div>
+              <div className="tnum text-label text-faint">Gerbong {car.id}</div>
               <div className="text-label font-semibold" style={{ color: DENSITY_TEXT[level] }}>
                 {DENSITY_LABEL[level]} · {Math.round(occ * 100)}%
               </div>

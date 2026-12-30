@@ -1,3 +1,4 @@
+import { pub } from "@/lib/base";
 import { useEffect, useState } from "react";
 import { useProgress } from "@react-three/drei";
 
@@ -19,7 +20,7 @@ export function LoadingOverlay() {
 
   return (
     <div className="absolute inset-0 z-50 flex flex-col items-center justify-center rounded-[14px] bg-tint/95">
-      <img src="/themis-logo.png" alt="THEMIS" className="h-9 w-auto" />
+      <img src={pub("themis-logo.png")} alt="THEMIS" className="h-9 w-auto" />
       <p className="mt-5 text-body font-semibold text-ink">Menyiapkan kereta 3D…</p>
       <p className="mt-1 text-label text-muted">10 gerbong dengan penumpang sesuai tingkat kepadatan</p>
       <div className="mt-6 w-64">
@@ -29,7 +30,7 @@ export function LoadingOverlay() {
             style={{ width: `${Math.max(4, progress)}%` }}
           />
         </div>
-        <div className="mt-2 text-right font-mono text-label text-faint">{Math.round(progress)}%</div>
+        <div className="mt-2 text-right tnum text-label text-faint">{Math.round(progress)}%</div>
       </div>
     </div>
   );

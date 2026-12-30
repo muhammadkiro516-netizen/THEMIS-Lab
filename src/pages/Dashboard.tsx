@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
+import { Play } from "lucide-react";
 import { Toaster } from "sileo";
+import { tt, useLang } from "@/lib/lang";
 import "sileo/styles.css";
 import { Header } from "@/components/layout/Header";
 import { LeftPanel } from "@/components/layout/LeftPanel";
@@ -9,6 +11,8 @@ import { TrainDiagram2D } from "@/components/view/TrainDiagram2D";
 import { ViewToggle } from "@/components/view/ViewToggle";
 import { Legend3D } from "@/components/view/Legend3D";
 import { CarStrip } from "@/components/panels/CarStrip";
+import { PeronCard } from "@/components/panels/PeronCard";
+import { usePeron } from "@/three/peron/usePeron";
 import { InsightBar } from "@/components/panels/InsightBar";
 import { ScenarioSwitcher } from "@/components/panels/ScenarioSwitcher";
 import { CabinCameraPanel } from "@/components/panels/CabinCameraPanel";
@@ -16,7 +20,7 @@ import { LoadingOverlay, useSceneReady } from "@/components/ui/LoadingOverlay";
 import { Tour, TOUR_KEY } from "@/components/onboarding/Tour";
 import { useThemisStore } from "@/store/useThemisStore";
 import { useDashboardToasts } from "@/hooks/useDashboardToasts";
-import { useIsSmall } from "@/lib/useIsSmall";
+import { useIsNarrow, useIsSmall } from "@/lib/useIsSmall";
 import { BRAND } from "@/lib/theme";
 import { SIMULATION_TICK_MS, ANNOUNCE_MIN_GAP_MS } from "@/lib/constants";
 import { prefetchVariants } from "@/three/models";
@@ -40,17 +44,20 @@ export function Dashboard() {
   const setTourStep = useThemisStore((s) => s.setTourStep);
   const tourOpen = useThemisStore((s) => s.tourStep != null);
   const small = useIsSmall();
+  const narrow = useIsNarrow();
   const sceneReady = useSceneReady();
   const labOpen = useCabinLab((s) => s.open);
+
+  const peron = usePeron((s) => s.on);
 
   useDashboardToasts();
 
   // Simulasi dummy tick — dijeda selama tur agar penjelasan tidak "bergerak".
   useEffect(() => {
-    if (!isLive || tourOpen) return;
+    if (!isLive || tourOpen || peron) return;
     const id = setInterval(() => step(), SIMULATION_TICK_MS);
     return () => clearInterval(id);
-  }, [isLive, tourOpen, step]);
+  }, [isLive, tourOpen, peron, step]);
 
   // Prefetch varian GLB (medium/high) setelah load awal — jaga TTI tetap cepat.
   useEffect(() => {
@@ -103,14 +110,14 @@ export function Dashboard() {
       />
 
       <div className="flex min-h-0 flex-1 flex-col gap-2.5 lg:flex-row">
-        {!small && <LeftPanel />}
+        {!narrow && !peron && <LeftPanel />}
 
         <main className="flex min-h-0 min-w-0 flex-1 flex-col gap-2.5">
-          <ScenarioSwitcher />
-          <InsightBar />
+          {!peron && <ScenarioSwitcher />}
+          {peron ? <PeronCard /> : <InsightBar />}
 
           <div
-            className="relative isolate h-[52vh] min-h-[320px] overflow-hidden rounded-[14px] border border-line bg-tint lg:h-auto lg:flex-1"
+            className="relative isolate h-[58vh] min-h-[320px] overflow-hidden rounded-[14px] border border-line bg-tint lg:h-auto lg:flex-1"
             data-tour="viewport"
           >
             {viewMode === "3d" ? (
@@ -120,29 +127,44 @@ export function Dashboard() {
                   <Scene />
                 </div>
                 <LoadingOverlay />
-                <Legend3D />
+                {!peron && <Legend3D />}
               </>
             ) : (
               <TrainDiagram2D />
             )}
-            <ViewToggle />
-            {viewMode === "3d" && (
+            {!peron && <ViewToggle />}
+            {viewMode === "3d" && !peron && <PeronButton />}
+            {viewMode === "3d" && !peron && (
               <div className="absolute right-3 top-3 z-50 hidden sm:block">
                 <CabinCameraPanel />
               </div>
             )}
           </div>
 
-          <CarStrip />
+          {!peron && <CarStrip />}
         </main>
 
-        <RightPanel withStatus={small} />
+        {!peron && <RightPanel withStatus={narrow} />}
       </div>
 
       <Toaster position={small ? "top-center" : "bottom-right"} theme="light" options={{ fill: BRAND.ink }} />
       <Tour firstRun={firstRun} />
       {labOpen && <CabinLab />}
     </div>
+  );
+}
+
+/** Tombol utama di atas 3D: putar satu kedatangan kereta. */
+function PeronButton() {
+  useLang();
+  const start = usePeron((s) => s.start);
+  return (
+    <button
+      onClick={() => start()}
+      className="btn-signal pointer-events-auto absolute left-3 top-[76px] z-50 inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-body font-bold shadow-float 2xl:left-1/2 2xl:top-3 2xl:-translate-x-1/2"
+    >
+      <Play size={16} /> {tt("Putar: kereta datang", "Play: a train arrives")}
+    </button>
   );
 }
 

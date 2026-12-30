@@ -9,6 +9,7 @@ import {
   RECO_MIN_OCCUPANCY_SOURCE,
   WOMEN_CARS,
 } from "@/lib/constants";
+import { safeMove } from "@/engine/safeMove";
 import type { CarOccupancy, Recommendation, RecommendationItem } from "@/types";
 
 /**
@@ -34,7 +35,8 @@ export function buildRecommendation(cars: CarOccupancy[]): Recommendation | null
     .filter(
       (c) =>
         c.carId !== source.carId &&
-        source.occupancyRatio - c.occupancyRatio >= RECO_MIN_IMBALANCE,
+        source.occupancyRatio - c.occupancyRatio >= RECO_MIN_IMBALANCE &&
+        safeMove(source.occupancyRatio, c.occupancyRatio) > 0,
     )
     .map((c) => {
       const occScore = 1 - c.occupancyRatio;

@@ -26,19 +26,18 @@ export function generateAnnouncement(
   const from = redistribution.fromCarId;
   if (to == null) return null;
 
-  const free = Math.round((1 - redistribution.toOccupancy) * 100);
   const womenId = WOMEN_CARS.has(to) ? " Gerbong tujuan khusus penumpang wanita." : "";
   const womenEn = WOMEN_CARS.has(to) ? " This is a women-only carriage." : "";
 
   const textId =
     `Perhatian, Bapak dan Ibu penumpang. Gerbong ${from} sedang padat. ` +
-    `Silakan beralih ke gerbong ${to}, tersisa sekitar ${free} persen ruang kosong.` +
+    `Bagi yang baru masuk peron, silakan menunggu di gerbong ${to}. Ruangnya masih ada.` +
     womenId +
     ` Terima kasih.`;
 
   const textEn =
     `Attention, passengers. Carriage ${from} is crowded. ` +
-    `Please move to carriage ${to}, about ${free} percent of the space is still free.` +
+    `If you are just entering the platform, please wait at carriage ${to}, where there is still room.` +
     womenEn +
     ` Thank you.`;
 

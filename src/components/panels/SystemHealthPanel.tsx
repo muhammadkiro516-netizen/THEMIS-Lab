@@ -35,7 +35,7 @@ export function SystemHealthPanel() {
     <Panel
       title="System Health"
       action={
-        <span className="font-mono text-label font-semibold text-low-ink">
+        <span className="tnum text-label font-semibold text-low-ink">
           {okCount}/{items.length} OK
         </span>
       }
@@ -52,7 +52,7 @@ export function SystemHealthPanel() {
               <span className="truncate">{item.label}</span>
             </span>
             <span className="flex shrink-0 items-center gap-1.5">
-              <span className="truncate font-mono text-label text-ink">{item.value}</span>
+              <span className="truncate tnum text-label text-ink">{item.value}</span>
               <span className="h-1.5 w-1.5 rounded-full" style={{ background: statusColor[item.status] }} />
             </span>
           </li>

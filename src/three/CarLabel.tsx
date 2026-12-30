@@ -22,7 +22,7 @@ export function CarLabel({ car, role, expanded }: Props) {
 
   if (!expanded) {
     return (
-      <div className="flex items-center gap-1.5 whitespace-nowrap rounded-full border border-line bg-white/95 py-0.5 pl-1 pr-2 font-mono text-label font-medium text-ink shadow-card">
+      <div className={cn("flex items-center gap-1.5 whitespace-nowrap rounded-full border bg-white/95 py-0.5 pl-1 pr-2 tnum text-label font-medium text-ink shadow-card", role === "source" ? "border-2 border-high" : role === "target" ? "border-2 border-low" : "border-line")}>
         <span
           className="flex h-5 w-5 items-center justify-center rounded-full text-white"
           style={{ background: color }}
@@ -45,7 +45,7 @@ export function CarLabel({ car, role, expanded }: Props) {
     >
       {role && (
         <div
-          className="mb-1 inline-flex rounded-full px-2 py-0.5 font-mono text-label font-medium uppercase tracking-wider text-on-accent"
+          className="mb-1 inline-flex rounded-full px-2 py-0.5 tnum text-label font-medium text-on-accent"
           style={{ background: role === "source" ? DENSITY_COLOR.RED : DENSITY_COLOR.GREEN }}
         >
           {role === "source" ? "Terlalu padat" : "Tujuan pindah"}
@@ -61,7 +61,7 @@ export function CarLabel({ car, role, expanded }: Props) {
         <span className="font-semibold" style={{ color: textColor }}>
           {DENSITY_LABEL[car.densityIndicator]}
         </span>
-        <span className="font-mono text-ink">{percent(car.occupancyRatio)}</span>
+        <span className="tnum text-ink">{percent(car.occupancyRatio)}</span>
       </div>
       <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-tint">
         <div className="h-full rounded-full" style={{ width: `${car.occupancyRatio * 100}%`, background: color }} />

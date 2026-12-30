@@ -1,4 +1,7 @@
-import { useMemo } from "react";
+import { useMemo, useRef } from "react";
+import { useFrame } from "@react-three/fiber";
+import type { Group } from "three";
+import { peronClock } from "@/three/peron/usePeron";
 import { GlbCarriage } from "@/three/GlbCarriage";
 import { CAR_STRIDE } from "@/three/models";
 import { useThemisStore } from "@/store/useThemisStore";
@@ -17,8 +20,17 @@ export function Train() {
     return cars.map((_, i) => start + i * CAR_STRIDE);
   }, [cars.length]);
 
+  // Peron Hidup menggeser seluruh rangkaian: berangkat, lalu datang lagi.
+  const ref = useRef<Group>(null);
+  useFrame(() => {
+    const g = ref.current;
+    if (!g) return;
+    g.position.x = peronClock.trainX;
+    g.visible = peronClock.trainX > -90;
+  });
+
   return (
-    <group>
+    <group ref={ref}>
       {cars.map((car, i) => (
         <GlbCarriage
           key={car.carId}

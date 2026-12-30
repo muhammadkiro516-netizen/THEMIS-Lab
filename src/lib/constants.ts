@@ -31,7 +31,8 @@ export const REDISTRIBUTION_MIN_DIFF = 0.2;
 export const RECO_MIN_OCCUPANCY_SOURCE = 0.5;
 export const RECO_MIN_IMBALANCE = 0.12;
 export const RECO_MAX = 3;
-export const WOMEN_CARS = new Set<number>([1, 6]);
+/** KRL: gerbong pertama dan terakhir khusus wanita. */
+export const WOMEN_CARS = new Set<number>([1, 10]);
 export const DISTANCE_WEIGHT = 0.15;
 export const OCCUPANCY_WEIGHT = 0.55;
 export const BALANCE_WEIGHT = 0.3;

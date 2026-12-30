@@ -2,6 +2,11 @@ import { memo, useEffect, useRef } from "react";
 import { useCabinLab, visionBus, type FeedLayer } from "@/cabin/useCabinLab";
 import { FISH_SIZE, MASK_FREE, MASK_NONFLOOR, MASK_OCC, MASK_UNREAD } from "@/cabin/vision";
 
+import { Tracker, toImage } from "@/cabin/track";
+
+/** Pelacak kamera yang sedang ditampilkan (dibuat ulang saat ganti kamera). */
+export const trackerRef: { current: Tracker | null } = { current: null };
+
 const S = FISH_SIZE;
 
 const TAU = Math.PI * 2;
@@ -48,7 +53,13 @@ function compose(
       let r = frame[k];
       let g = frame[k + 1];
       let b = frame[k + 2];
-      if (layer !== "raw") {
+      if (layer === "track") {
+        // Redupkan gambar supaya yang menonjol hanya titik yang bergerak.
+        const v = (r * 3 + g * 6 + b) / 10;
+        r = v * 0.42;
+        g = v * 0.44;
+        b = v * 0.58;
+      } else if (layer !== "raw") {
         let a: number;
         if (layer === "mask") a = 0.55;
         else {
@@ -84,6 +95,63 @@ function compose(
   }
 }
 
+const COLOR = { in: "#19d27c", out: "#ff8a3c", none: "#ffffff" } as const;
+
+/** Lintasan memudar, titik tanpa nama, dan ambang pintu yang dihitung. */
+function drawTracks(ctx: CanvasRenderingContext2D, tr: Tracker, W: number, now: number) {
+  ctx.save();
+  ctx.lineCap = "round";
+  // Ambang pintu (dua sisi)
+  ctx.strokeStyle = "#ffd400";
+  ctx.lineWidth = W / 160;
+  for (const side of [-1, 1]) {
+    ctx.beginPath();
+    for (let k = 0; k <= 12; k++) {
+      const [x, y] = toImage(tr.doorX - 0.65 + (1.3 * k) / 12, side * 1.05);
+      if (k) ctx.lineTo(x * W, y * W);
+      else ctx.moveTo(x * W, y * W);
+    }
+    ctx.stroke();
+  }
+  for (const t of tr.tracks) {
+    if (t.hits < 3) continue;
+    const col = COLOR[t.counted ?? "none"];
+    for (let i = 1; i < t.trail.length; i++) {
+      const a = t.trail[i - 1], b = t.trail[i];
+      const age = (now - b.t) / 2000;
+      if (age > 1) continue;
+      const [x0, y0] = toImage(a.x, a.z), [x1, y1] = toImage(b.x, b.z);
+      ctx.globalAlpha = 1 - age;
+      ctx.strokeStyle = col;
+      ctx.lineWidth = W / 90;
+      ctx.beginPath();
+      ctx.moveTo(x0 * W, y0 * W);
+      ctx.lineTo(x1 * W, y1 * W);
+      ctx.stroke();
+    }
+    const [x, y] = toImage(t.x, t.z);
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = col;
+    ctx.beginPath();
+    ctx.arc(x * W, y * W, W / 48, 0, TAU);
+    ctx.fill();
+    ctx.lineWidth = W / 180;
+    ctx.strokeStyle = "#070b1a";
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  const f = Math.round(W / 24);
+  ctx.font = `700 ${f}px Barlow, Inter, sans-serif`;
+  ctx.textAlign = "center";
+  ctx.lineWidth = f / 4;
+  ctx.strokeStyle = "rgba(7,11,26,.85)";
+  const line = `Naik ${tr.boarded}   Turun ${tr.alighted}`;
+  ctx.strokeText(line, W / 2, W * 0.13);
+  ctx.fillStyle = "#fff";
+  ctx.fillText(line, W / 2, W * 0.13);
+  ctx.restore();
+}
+
 export const FisheyeFeed = memo(function FisheyeFeed({ cam, size = 440, hud = true }: { cam: number; size?: number; hud?: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const layerRef = useRef<FeedLayer>(useCabinLab.getState().layer);
@@ -113,7 +181,7 @@ export const FisheyeFeed = memo(function FisheyeFeed({ cam, size = 440, hud = tr
       const layerNow = hud ? layerRef.current : "mask";
       const fresh = visionBus.frameAt[cam] !== lastFrameAt || layerNow !== lastLayer;
       // Tanpa bingkai baru dan tanpa sapuan bergerak → tidak perlu gambar ulang.
-      if (!fresh && layerNow !== "scan") return;
+      if (!fresh && layerNow !== "scan" && layerNow !== "track") return;
       lastDraw = now;
       lastFrameAt = visionBus.frameAt[cam];
       lastLayer = layerNow;
@@ -127,6 +195,12 @@ export const FisheyeFeed = memo(function FisheyeFeed({ cam, size = 440, hud = tr
       if (!hud) return;
 
       const c = W / 2;
+      if (layerRef.current === "track") {
+        let tr = trackerRef.current;
+        if (!tr || tr.cam !== cam) tr = trackerRef.current = new Tracker(cam);
+        if (fresh) tr.step(visionBus.frames[cam], now);
+        drawTracks(ctx, tr, W, now);
+      }
       // sapuan radar: ekor oranye memudar + garis berpendar
       if (layerRef.current === "scan") {
         const ang = sweep % TAU;

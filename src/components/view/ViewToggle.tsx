@@ -20,7 +20,7 @@ export function ViewToggle() {
             key={id}
             onClick={() => setViewMode(id)}
             className={cn(
-              "flex items-center gap-1.5 rounded-full px-3 py-1.5 text-label font-bold uppercase tracking-wider transition",
+              "flex min-h-11 items-center gap-1.5 rounded-full px-4 text-label font-bold transition",
               active ? "bg-primary text-white shadow-sm" : "text-muted hover:bg-tint hover:text-ink",
             )}
             aria-pressed={active}

@@ -2,7 +2,7 @@ import { create } from "zustand";
 import { FISH_SIZE, GX, GZ, type CamResult } from "@/cabin/vision";
 
 export type Lighting = "day" | "night" | "glare" | "blocked" | "blackout";
-export type FeedLayer = "scan" | "raw" | "mask";
+export type FeedLayer = "scan" | "raw" | "mask" | "track";
 export type CrowdMode = "follow" | "manual";
 
 export const LIGHTING_META: Record<Lighting, { label: string; hint: string }> = {

@@ -5,8 +5,8 @@ import * as THREE from "three";
 import { useThemisStore } from "@/store/useThemisStore";
 import { carX } from "@/three/models";
 import { DENSITY_COLOR, passengersToMove } from "@/lib/format";
+import { tt, useLang } from "@/lib/lang";
 import { BRAND } from "@/lib/theme";
-import { useIsSmall } from "@/lib/useIsSmall";
 
 const ROOF_Y = 1.12;
 const ARC_Y = 3.0;
@@ -25,7 +25,7 @@ const TO_COLOR = new THREE.Color(DENSITY_COLOR.GREEN);
 export function RedistributionFlow() {
   const redistribution = useThemisStore((s) => s.redistribution);
   const selectedCarId = useThemisStore((s) => s.selectedCarId);
-  const small = useIsSmall();
+  useLang();
 
   const from = redistribution?.fromCarId;
   const to = redistribution?.toCarId;
@@ -156,7 +156,7 @@ export function RedistributionFlow() {
           style={{ pointerEvents: "none" }}
         >
           <div className="whitespace-nowrap rounded-full bg-accent px-3 py-1 text-center text-label font-semibold text-on-accent shadow-float">
-            {small ? "" : "Pindahkan "}±{passengersToMove(redistribution.fromOccupancy, redistribution.toOccupancy)} penumpang → Gerbong {to}
+            {tt(`±${passengersToMove(redistribution.fromOccupancy, redistribution.toOccupancy)} orang ke Gerbong ${to}`, `±${passengersToMove(redistribution.fromOccupancy, redistribution.toOccupancy)} people to car ${to}`)}
           </div>
         </Html>
       )}

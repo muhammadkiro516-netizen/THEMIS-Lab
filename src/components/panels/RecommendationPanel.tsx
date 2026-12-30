@@ -1,15 +1,21 @@
 import { ArrowRight, Megaphone, UserRound } from "lucide-react";
 import { useThemisStore } from "@/store/useThemisStore";
+import { usePeron } from "@/three/peron/usePeron";
 import { DENSITY_TEXT, passengersToMove, percent } from "@/lib/format";
+import { afterMove } from "@/engine/safeMove";
+import { tt, useLang } from "@/lib/lang";
 import { cn } from "@/lib/cn";
 import { WOMEN_CARS } from "@/lib/constants";
 
 /** Daftar saran perpindahan + pengumuman yang akan disiarkan. */
 export function RecommendationPanel() {
+  useLang();
   const recommendation = useThemisStore((s) => s.recommendation);
   const announcement = useThemisStore((s) => s.announcement);
   const cars = useThemisStore((s) => s.cars);
   const redistribution = useThemisStore((s) => s.redistribution);
+  const peron = usePeron((s) => s.on);
+  const full = cars.some((c) => c.occupancyRatio > 0.7);
   const focusCamera = useThemisStore((s) => s.focusCamera);
 
   // Pilihan terbaik = pasangan yang sama dengan InsightBar, busur 3D, pintu
@@ -31,9 +37,12 @@ export function RecommendationPanel() {
 
   if (items.length === 0) {
     return (
-      <div className="rounded-xl bg-canvas px-4 py-4 text-body text-muted">
-        Distribusi penumpang sudah seimbang. Tidak ada saran perpindahan saat ini — coba pilih kondisi
-        <b className="text-ink"> Jam Sibuk</b> atau <b className="text-ink">Tidak Merata</b> di atas.
+      <div className="rounded-xl bg-canvas px-4 py-4 text-body text-muted" data-no-i18n>
+        {peron
+          ? tt("Peron Hidup sedang diputar. Ikuti panel lantai di dalam gambar 3D.", "The live platform is playing. Follow the floor panels in the 3D view.")
+          : full
+            ? tt("Tidak ada tujuan yang aman. Semua gerbong akan melewati 70% bila ditambah. THEMIS memilih diam daripada memindahkan kepadatan.", "No safe target. Every car would pass 70% if people were added. THEMIS stays silent rather than move the crowd.")
+            : tt("Penumpang sudah tersebar rata. Coba kondisi Jam Sibuk atau Tidak Merata di atas.", "Riders are already spread out. Try Rush hour or Uneven above.")}
       </div>
     );
   }
@@ -66,8 +75,8 @@ export function RecommendationPanel() {
             <ArrowRight size={15} className="text-accent-ink" />
             <span style={{ color: DENSITY_TEXT.GREEN }}>Gerbong {r.to}</span>
           </div>
-          <div className="mt-0.5 text-label text-muted">
-            ±{passengersToMove(occ(r.from), occ(r.to))} penumpang · keyakinan {percent(r.confidence)}
+          <div className="mt-0.5 text-label text-muted" data-no-i18n>
+            {tt(`±${passengersToMove(occ(r.from), occ(r.to))} orang · Gerbong ${r.to} jadi ${percent(afterMove(occ(r.from), occ(r.to)).to)}`, `±${passengersToMove(occ(r.from), occ(r.to))} people · car ${r.to} becomes ${percent(afterMove(occ(r.from), occ(r.to)).to)}`)}
           </div>
         </button>
       ))}
@@ -75,9 +84,9 @@ export function RecommendationPanel() {
       {announcement && (
         <div className="rounded-xl bg-canvas px-3.5 py-3">
           <div className="flex items-center gap-1.5 text-label font-semibold text-primary">
-            <Megaphone size={13} /> Pengumuman yang disiarkan
+            <Megaphone size={13} /> Contoh pengumuman
           </div>
-          <p className="mt-1 text-label text-ink">{announcement.textId ?? announcement.text}</p>
+          <p className="mt-1 text-label text-ink" lang="id" data-no-i18n>{announcement.textId ?? announcement.text}</p>
           <p className="mt-1 text-label text-faint">{announcement.textEn}</p>
         </div>
       )}

@@ -3,8 +3,9 @@ import { Compare } from "@/components/ext/aceternity/Compare";
 import { TrainStrip } from "@/pages/landing/TrainStrip";
 import { SectionHead } from "@/pages/landing/SectionHead";
 
-const BEFORE = [0.97, 0.94, 0.9, 0.48, 0.42, 0.35, 0.28, 0.2, 0.12, 0.05];
-const AFTER = [0.64, 0.62, 0.6, 0.55, 0.52, 0.5, 0.48, 0.46, 0.44, 0.41];
+/** Contoh pembagian, sama dengan bagian "Satu sistem": jumlah orangnya tetap. */
+const BEFORE = [0.88, 0.84, 0.78, 0.52, 0.41, 0.34, 0.27, 0.21, 0.14, 0.11];
+const AFTER = [0.7, 0.69, 0.67, 0.64, 0.56, 0.42, 0.34, 0.22, 0.15, 0.11];
 
 const POINTS = [
   {
@@ -49,7 +50,7 @@ export function ProblemCompare() {
             </div>
           }
         />
-        <p className="mt-3 text-center text-label text-faint">Angka = persen lantai gerbong yang terisi · nomor di bawah = nomor gerbong</p>
+        <p className="mt-3 text-center text-label text-faint">Contoh: persen isi tiap gerbong, jumlah orang sama. Rata-rata 200 kereta simulasi: gerbong terpenuh 97% menjadi 87%.</p>
 
         <div className="mt-12 grid gap-4 md:grid-cols-3">
           {POINTS.map((p, i) => (

@@ -5,7 +5,7 @@ import * as THREE from "three";
 import { buildTrainTemplate, DOOR_SLIDE } from "@/three/trainTemplate";
 import { GLOW_TEXTURE, SHADOW_TEXTURE } from "@/three/shadowTexture";
 import { CarLabel } from "@/three/CarLabel";
-import { useIsSmall } from "@/lib/useIsSmall";
+import { useIsNarrow } from "@/lib/useIsSmall";
 import { DENSITY_HEX_INT } from "@/lib/format";
 import {
   MODEL_SCALE,
@@ -129,7 +129,7 @@ export function GlbCarriage({
   // Label ringkas di mobile: hanya gerbong terpilih / fokus redistribusi.
   const isSource = redistribution?.fromCarId === car.carId;
   const isTarget = redistribution?.toCarId === car.carId;
-  const small = useIsSmall();
+  const small = useIsNarrow();
   const emphasized = isSelected || isHovered || isSource || isTarget;
 
   doorRefs.current.length = template.doors.length;
@@ -211,7 +211,7 @@ export function GlbCarriage({
         <CarLabel
           car={car}
           role={isSource ? "source" : isTarget ? "target" : null}
-          expanded={emphasized && !(small && !isSelected && !isSource && !isTarget)}
+          expanded={emphasized && !(small && !isSelected && !isHovered)}
         />
       </Html>
     </group>

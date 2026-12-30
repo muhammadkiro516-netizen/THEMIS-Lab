@@ -29,10 +29,10 @@ export function TimelinePanel() {
                 style={{ borderColor: color }}
               />
               <div className="flex items-center gap-2">
-                <span className="text-label font-bold uppercase tracking-wider" style={{ color }}>
+                <span className="text-label font-bold" style={{ color }}>
                   {e.type}
                 </span>
-                <span className="font-mono text-label text-faint">{formatClock(e.timestamp)}</span>
+                <span className="tnum text-label text-faint">{formatClock(e.timestamp)}</span>
               </div>
               <p className="mt-0.5 text-label leading-snug text-muted">{e.message}</p>
             </li>

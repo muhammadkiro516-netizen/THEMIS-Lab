@@ -1,13 +1,15 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { Landing } from "@/pages/Landing";
+import { CaraKerja } from "@/pages/CaraKerja";
 
 // Dashboard (three.js, recharts) dimuat hanya saat dibuka — landing jadi ringan.
 const Dashboard = lazy(() => import("@/pages/Dashboard").then((m) => ({ default: m.Dashboard })));
 
-type Route = "landing" | "dashboard";
+type Route = "landing" | "dashboard" | "cara-kerja";
 
 function currentRoute(): Route {
-  return window.location.hash.startsWith("#/dashboard") ? "dashboard" : "landing";
+  const h = window.location.hash;
+  return h.startsWith("#/dashboard") ? "dashboard" : h.startsWith("#/cara-kerja") ? "cara-kerja" : "landing";
 }
 
 export default function App() {
@@ -26,6 +28,8 @@ export default function App() {
     <Suspense fallback={<div className="skeleton-shimmer h-dvh w-full" />}>
       <Dashboard />
     </Suspense>
+  ) : route === "cara-kerja" ? (
+    <CaraKerja />
   ) : (
     <Landing />
   );

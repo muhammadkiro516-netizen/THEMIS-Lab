@@ -13,8 +13,8 @@ export function OccupancyChart() {
   }));
 
   return (
-    <div className="h-[150px] w-full">
-      <ResponsiveContainer width="100%" height="100%">
+    <div className="w-full">
+      <ResponsiveContainer width="100%" height={140}>
         <AreaChart data={data} margin={{ top: 6, right: 8, bottom: 0, left: 0 }}>
           <defs>
             <linearGradient id="avgFill" x1="0" y1="0" x2="0" y2="1">
@@ -46,7 +46,7 @@ export function OccupancyChart() {
         </AreaChart>
       </ResponsiveContainer>
       <div className="px-2 pt-1 text-label text-faint">
-        rata-rata {percent(history[history.length - 1]?.avg ?? 0, 1)} · {history.length} titik data
+        sekarang {percent(history[history.length - 1]?.avg ?? 0)}
       </div>
     </div>
   );

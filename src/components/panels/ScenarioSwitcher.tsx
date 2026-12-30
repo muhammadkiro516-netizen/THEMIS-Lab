@@ -26,7 +26,7 @@ export function ScenarioSwitcher({ className }: { className?: string }) {
               title={s.description}
               aria-pressed={active}
               className={cn(
-                "relative flex shrink-0 items-center gap-2 rounded-xl px-3 py-2 text-label font-semibold transition",
+                "relative flex shrink-0 min-h-11 items-center gap-2 rounded-xl px-3 py-2 text-label font-semibold transition",
                 active ? "text-white" : "text-muted hover:bg-tint hover:text-ink",
               )}
             >

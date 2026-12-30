@@ -13,7 +13,7 @@ export function Legend3D() {
           <span key={d} className="flex items-center gap-1.5 text-label text-ink">
             <span className="h-2.5 w-2.5 rounded-full" style={{ background: DENSITY_COLOR[d] }} />
             <b className="font-semibold">{DENSITY_LABEL[d]}</b>
-            <span className="hidden font-mono text-faint sm:inline">{DENSITY_RANGE[d]}</span>
+            <span className="hidden tnum text-faint sm:inline">{DENSITY_RANGE[d]}</span>
           </span>
         ))}
         <span className="hidden items-center gap-1.5 text-label text-ink sm:flex">
