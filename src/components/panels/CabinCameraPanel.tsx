@@ -185,8 +185,8 @@ export function CabinCameraPanel({ className }: { className?: string }) {
     >
       <div className="flex items-center justify-between gap-1 px-2 py-1">
         <span className="flex min-w-0 items-center gap-1 whitespace-nowrap font-mono text-[10px] uppercase tracking-wide text-white/75">
-          <span className={`h-1.5 w-1.5 shrink-0 rounded-full bg-high ${running ? "animate-pulse-dot" : ""}`} />
-          Live <Camera size={10} className="shrink-0" /> <span data-cam-label>{camLabel}</span>
+          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-high" />
+          {tt("Simulasi", "Sim")} <Camera size={10} className="shrink-0" /> <span data-cam-label>{camLabel}</span>
         </span>
         <button
           type="button"
@@ -221,7 +221,7 @@ export function CabinCameraPanel({ className }: { className?: string }) {
             title="Buka Lab Kamera & AI gerbong ini"
             className="absolute inset-x-2 bottom-2 flex items-center justify-center gap-1 rounded-full bg-accent px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-on-accent shadow-lg transition hover:brightness-110"
           >
-            <ScanLine size={11} /> Buka Lab Kamera AI
+            <ScanLine size={11} /> {tt("Buka Lab Kamera AI", "Open AI camera lab")}
           </button>
         </div>
       )}
@@ -233,7 +233,7 @@ export function CabinCameraPanel({ className }: { className?: string }) {
           style={{ color }}
         >
           <span className="h-1.5 w-1.5 rounded-full transition-colors duration-700" style={{ background: color }} />
-          <span key={`${view.locked}-${view.density}-${Math.round(view.ratio * 100)}`} className="animate-fade-in">
+          <span key={`${view.locked}-${view.density}-${Math.round(view.ratio * 100)}`} >
             {view.locked ? "Tidak pasti · tidak disarankan" : `${percent(view.ratio)} ${DENSITY_LABEL[view.density]}`}
           </span>
         </span>
