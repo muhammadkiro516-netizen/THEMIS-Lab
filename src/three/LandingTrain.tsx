@@ -1,26 +1,26 @@
-import { Suspense, useEffect, useMemo, useRef } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { Line, OrbitControls, useGLTF } from "@react-three/drei";
+import { OrbitControls, useGLTF } from "@react-three/drei";
 import * as THREE from "three";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { buildTrainTemplate } from "@/three/trainTemplate";
 import { MODEL_SCALE, MODEL_URLS } from "@/three/models";
 import { GLOW_TEXTURE, SHADOW_TEXTURE } from "@/three/shadowTexture";
-import { DENSITY_COLOR, DENSITY_TEXT, DENSITY_LABEL } from "@/lib/format";
+import { DENSITY_COLOR, DENSITY_TEXT } from "@/lib/format";
+import { tt, useLang } from "@/lib/lang";
 import { BRAND, SCENE } from "@/lib/theme";
 import type { DensityIndicator } from "@/types";
 import type { StoryPhase } from "@/three/story";
 import { useIsSmall } from "@/lib/useIsSmall";
 
 /**
- * Hero 3D landing = cerita singkat yang berulang (±9 detik):
- *   0 "detect"   : Gerbong 3 padat (merah) terdeteksi
- *   1 "suggest"  : THEMIS menyarankan pindah → busur ke Gerbong 7 (lega)
- *   2 "balanced" : Okupansi kedua gerbong jadi lebih merata
- * Fase dikirim ke luar lewat `onPhase` agar caption HTML di hero sinkron.
+ * Hero 3D: isi kereta menjadi rata (sekitar 10 detik, berulang).
+ *   0 satu gerbong sesak, sebelahnya lega; orang di peron ikut menumpuk di depannya
+ *   1 THEMIS membagi: orang di peron menyebar
+ *   2 isi semua gerbong mirip
+ * Jumlah orangnya tetap (321 = 321).
  */
-
-
-const STRIDE = 5.7;
+const STRIDE = 5.25;
 
 interface StoryCar {
   id: number;
@@ -30,18 +30,19 @@ interface StoryCar {
 }
 
 const CARS: StoryCar[] = [
-  { id: 3, url: MODEL_URLS.HIGH, x: -STRIDE, occ: [0.84, 0.84, 0.6] },
-  { id: 5, url: MODEL_URLS.MEDIUM, x: 0, occ: [0.55, 0.55, 0.55] },
-  { id: 7, url: MODEL_URLS.LOW, x: STRIDE, occ: [0.29, 0.29, 0.52] },
+  { id: 2, url: MODEL_URLS.MEDIUM, x: -2 * STRIDE, occ: [0.62, 0.62, 0.65] },
+  { id: 3, url: MODEL_URLS.HIGH, x: -STRIDE, occ: [0.96, 0.88, 0.69] },
+  { id: 4, url: MODEL_URLS.LOW, x: 0, occ: [0.38, 0.44, 0.6] },
+  { id: 5, url: MODEL_URLS.MEDIUM, x: STRIDE, occ: [0.7, 0.7, 0.67] },
+  { id: 6, url: MODEL_URLS.MEDIUM, x: 2 * STRIDE, occ: [0.55, 0.57, 0.6] },
 ];
+const TAG = () => ({ RED: tt("Sesak", "Packed"), YELLOW: tt("Sedang", "Half full"), GREEN: tt("Lega", "Roomy") });
 
 const levelOf = (o: number): DensityIndicator => (o > 0.7 ? "RED" : o >= 0.4 ? "YELLOW" : "GREEN");
-const isFocus = (car: StoryCar, phase: StoryPhase) =>
-  (phase === 0 && car.id === 3) || (phase === 1 && car.id !== 5) || (phase === 2 && car.id !== 5);
 
 /** Label gerbong = DOM biasa di atas kanvas (bukan drei Html: tidak ada root
  *  React terpisah yang dilepas saat pindah halaman). Posisinya diatur useFrame. */
-const labelRefs: (HTMLDivElement | null)[] = [null, null, null];
+const labelRefs: (HTMLDivElement | null)[] = CARS.map(() => null);
 
 function ShowcaseCarriage({ car, phase, index }: { car: StoryCar; phase: StoryPhase; index: number }) {
   const { scene } = useGLTF(car.url);
@@ -124,102 +125,111 @@ function ShowcaseCarriage({ car, phase, index }: { car: StoryCar; phase: StoryPh
   );
 }
 
-/** Busur "pindah penumpang" — titik bergerak merah → hijau di atas atap. */
-function StoryArc({ visible }: { visible: boolean }) {
-  const from = CARS[0].x;
-  const to = CARS[2].x;
-  const curve = useMemo(
-    () =>
-      new THREE.QuadraticBezierCurve3(
-        new THREE.Vector3(from, 1.15, 0),
-        new THREE.Vector3((from + to) / 2, 3.6, 0),
-        new THREE.Vector3(to, 1.15, 0),
-      ),
-    [from, to],
-  );
-  const points = useMemo(() => curve.getPoints(40).map((p) => [p.x, p.y, p.z] as [number, number, number]), [curve]);
-  const dots = useRef<Array<THREE.Mesh | null>>([]);
-  const group = useRef<THREE.Group>(null);
-  const red = useMemo(() => new THREE.Color(DENSITY_COLOR.RED), []);
-  const green = useMemo(() => new THREE.Color(DENSITY_COLOR.GREEN), []);
+/** Orang di peron: awalnya menumpuk di depan gerbong 3, lalu menyebar. */
+const PEOPLE = Array.from({ length: 26 }, (_, i) => {
+  const r = (k: number) => Math.abs(Math.sin(i * 127.1 + k * 311.7) * 43758.5453) % 1;
+  const goal = [0, -5.25, 0, 5.25, 0, -10.5, 0, 5.25][i % 8];
+  return { from: -5.25 + (((i * 0.618) % 1) - 0.5) * 4.4, to: goal + (((i * 0.382 + 0.3) % 1) - 0.5) * 4, z: 1.85 + r(3) * 1.5, turn: (r(5) - 0.5) * 1.4, wait: r(4) * 0.9, moves: Math.abs(goal + 5.25) > 1, tone: i };
+});
+const CLOTH = ["#5b62a8", "#7a86c9", "#4b5583", "#8c93b5", "#2d2a70"].map((c) => new THREE.Color(c));
+/** Sosok sederhana: badan, dua lengan, dua kaki. Satu geometri untuk semua orang. */
+const PERSON = (() => {
+  const cap = (r: number, l: number, x: number, y: number, z = 0, tilt = 0) => new THREE.CapsuleGeometry(r, l, 4, 10).rotateZ(tilt).translate(x, y, z);
+  const torso = new THREE.CapsuleGeometry(0.085, 0.13, 6, 14).scale(1.25, 1, 0.8).translate(0, 0.41, 0);
+  return mergeGeometries([torso, cap(0.04, 0.22, -0.055, 0.15), cap(0.04, 0.22, 0.055, 0.15), cap(0.03, 0.17, -0.135, 0.4, 0, -0.12), cap(0.03, 0.17, 0.135, 0.4, 0, 0.12)]);
+})();
+const WALK = new THREE.Color(BRAND.accent);
+const obj = new THREE.Object3D();
+const SIZE = 1.25;
 
-  useFrame((state) => {
-    if (group.current) {
-      const s = THREE.MathUtils.lerp(group.current.scale.x, visible ? 1 : 0.001, 0.12);
-      group.current.scale.setScalar(s);
-    }
-    const t = state.clock.elapsedTime;
-    dots.current.forEach((m, i) => {
-      if (!m) return;
-      const ph = (t / 1.5 + i / 7) % 1;
-      m.position.copy(curve.getPointAt(ph));
-      (m.material as THREE.MeshBasicMaterial).color.copy(red).lerp(green, ph);
+function Peron({ phase }: { phase: StoryPhase }) {
+  const body = useRef<THREE.InstancedMesh>(null);
+  const head = useRef<THREE.InstancedMesh>(null);
+  const k = useRef(PEOPLE.map(() => 0));
+  const since = useRef(0);
+  const last = useRef<StoryPhase>(phase);
+  useFrame((state, dt) => {
+    const b = body.current, h = head.current;
+    if (!b || !h) return;
+    if (last.current !== phase) { last.current = phase; since.current = 0; }
+    since.current += Math.min(dt, 0.4);
+    PEOPLE.forEach((p, i) => {
+      // Kembali ke awal terjadi saat gambar sedang redup, jadi tidak ada orang yang berlari mundur.
+      if (phase === 0) { if (since.current > 0.28) k.current[i] = 0; }
+      else if (phase === 2 || since.current > p.wait) k.current[i] = Math.min(1, k.current[i] + Math.min(dt, 0.4) / 2.3);
+      const q = k.current[i], e = q * q * (3 - 2 * q), going = p.moves && q > 0 && q < 1;
+      const x = THREE.MathUtils.lerp(p.from, p.to, e), t = state.clock.elapsedTime * 9 + i, bob = going ? Math.abs(Math.sin(t)) * 0.03 : 0;
+      obj.rotation.set(0, going ? (p.to > p.from ? Math.PI / 2 : -Math.PI / 2) : p.turn, going ? Math.sin(t) * 0.05 : 0);
+      obj.scale.setScalar(SIZE);
+      obj.position.set(x, 0.25 + bob, p.z);
+      obj.updateMatrix();
+      b.setMatrixAt(i, obj.matrix);
+      obj.position.y = 0.25 + 0.64 * SIZE + bob;
+      obj.updateMatrix();
+      h.setMatrixAt(i, obj.matrix);
+      b.setColorAt(i, p.moves && phase > 0 && q > 0 ? WALK : CLOTH[p.tone % CLOTH.length]);
     });
+    b.instanceMatrix.needsUpdate = h.instanceMatrix.needsUpdate = true;
+    if (b.instanceColor) b.instanceColor.needsUpdate = true;
   });
-
   return (
-    <group ref={group} scale={0.001}>
-      <Line points={points} color={BRAND.accent} lineWidth={2.4} dashed dashSize={0.24} gapSize={0.16} />
-      {Array.from({ length: 7 }, (_, i) => (
-        <mesh key={i} ref={(el) => void (dots.current[i] = el)} scale={0.09}>
-          <sphereGeometry args={[1, 10, 10]} />
-          <meshBasicMaterial toneMapped={false} />
-        </mesh>
-      ))}
+    <group>
+      <mesh position={[0, 0, 7.05]}><boxGeometry args={[80, 0.5, 12]} /><meshStandardMaterial color={SCENE.platform} roughness={0.95} /></mesh>
+      <mesh position={[0, 0.256, 1.42]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[80, 0.17]} /><meshBasicMaterial color="#ffd400" toneMapped={false} /></mesh>
+      <instancedMesh ref={body} args={[undefined, undefined, PEOPLE.length]} frustumCulled={false}><primitive object={PERSON} attach="geometry" /><meshStandardMaterial roughness={0.7} /></instancedMesh>
+      <instancedMesh ref={head} args={[undefined, undefined, PEOPLE.length]} frustumCulled={false}><sphereGeometry args={[0.075, 16, 14]} /><meshStandardMaterial color="#b98a63" roughness={0.7} /></instancedMesh>
     </group>
   );
 }
 
-export function LandingTrain({ phase }: { phase: StoryPhase }) {
+export function LandingTrain({ phase, still = false }: { phase: StoryPhase; still?: boolean }) {
+  useLang();
   const small = useIsSmall();
+  const cars = small ? CARS.slice(0, 4) : CARS;
+  const [dim, setDim] = useState(false);
+  useEffect(() => {
+    if (phase !== 0) return;
+    setDim(true);
+    const id = window.setTimeout(() => setDim(false), 380);
+    return () => window.clearTimeout(id);
+  }, [phase]);
   return (
-    <div className="relative h-full w-full">
-    <Canvas
-      dpr={[1, 1.6]}
-      gl={{ antialias: true, powerPreference: "high-performance" }}
-      camera={{ position: small ? [1.5, 9, 25] : [2, 5.6, 13.5], fov: 40 }}
-      style={{ background: "transparent" }}
-    >
-      <ambientLight intensity={0.85} />
-      <hemisphereLight args={[BRAND.white, SCENE.hemiGround, 0.7]} />
-      <directionalLight position={[10, 14, 8]} intensity={1.15} />
-      <directionalLight position={[-9, 7, -8]} intensity={0.35} color={SCENE.fill} />
-
-      <Suspense fallback={null}>
-        {CARS.map((c, i) => (
-          <ShowcaseCarriage key={c.id} car={c} phase={phase} index={i} />
-        ))}
-        <StoryArc visible={phase === 1} />
-      </Suspense>
-
-      {/* Zoom dimatikan agar scroll halaman tidak "tertangkap" kanvas. */}
-      <OrbitControls
-        enablePan={false}
-        enableZoom={false}
-        minPolarAngle={0.8}
-        maxPolarAngle={1.3}
-        minAzimuthAngle={-0.6}
-        maxAzimuthAngle={0.6}
-        target={[0, 0.8, 0]}
-      />
-    </Canvas>
-      <div className="pointer-events-none absolute inset-0 z-10 overflow-hidden">
-        {CARS.map((car, i) => {
+    <div className="relative h-full w-full transition-opacity duration-300" style={{ opacity: dim ? 0 : 1 }}>
+      <Canvas
+        dpr={[1, small ? 1.4 : 1.6]}
+        frameloop={still ? "demand" : "always"}
+        gl={{ antialias: true, powerPreference: "high-performance" }}
+        camera={{ position: small ? [-2.6, 6.2, 31] : [0.6, 3.6, 16.4], fov: 18 }}
+        style={{ background: "transparent" }}
+      >
+        <ambientLight intensity={0.85} />
+        <hemisphereLight args={[BRAND.white, SCENE.hemiGround, 0.7]} />
+        <directionalLight position={[10, 14, 8]} intensity={1.15} />
+        <directionalLight position={[-9, 7, -8]} intensity={0.35} color={SCENE.fill} />
+        <Suspense fallback={null}>
+          {cars.map((c) => (
+            <ShowcaseCarriage key={c.id} car={c} phase={phase} index={CARS.indexOf(c)} />
+          ))}
+          <Peron phase={phase} />
+        </Suspense>
+        {/* Zoom dimatikan agar gulir halaman tidak tertangkap kanvas. */}
+        <OrbitControls enablePan={false} enableZoom={false} minPolarAngle={0.8} maxPolarAngle={1.35} minAzimuthAngle={-0.6} maxAzimuthAngle={0.6} target={small ? [-2.6, 0.9, 0] : [-0.9, 0.72, 0]} />
+      </Canvas>
+      <div className="pointer-events-none absolute inset-0 z-10 overflow-hidden" aria-hidden>
+        {cars.map((car) => {
           const occ = car.occ[phase];
           const level = levelOf(occ);
           return (
             <div
               key={car.id}
               ref={(el) => {
-                labelRefs[i] = el;
+                labelRefs[CARS.indexOf(car)] = el;
               }}
-              className="absolute left-0 top-0 whitespace-nowrap rounded-[10px] border bg-white/95 px-2.5 py-1 text-center shadow-card transition-opacity duration-200"
-              style={{ opacity: isFocus(car, phase) ? 1 : 0.55, borderColor: DENSITY_COLOR[level], visibility: "hidden" }}
+              className="absolute left-0 top-0 whitespace-nowrap rounded-xl bg-white px-3 py-1.5 text-center shadow-card"
+              style={{ visibility: "hidden" }}
             >
-              <div className="tnum text-label text-faint">Gerbong {car.id}</div>
-              <div className="text-label font-semibold" style={{ color: DENSITY_TEXT[level] }}>
-                {DENSITY_LABEL[level]} · {Math.round(occ * 100)}%
-              </div>
+              <span className="tnum block text-[19px] font-extrabold leading-tight sm:text-[24px]" style={{ color: DENSITY_TEXT[level] }}>{Math.round(occ * 100)}%</span>
+              <span className="block text-label font-bold text-muted">{TAG()[level]}</span>
             </div>
           );
         })}

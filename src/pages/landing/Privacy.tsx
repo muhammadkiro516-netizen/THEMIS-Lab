@@ -3,22 +3,10 @@ import { SectionHead } from "@/pages/landing/SectionHead";
 
 /** Checklist Pasal 17 UU 27/2022 (PDP) dan PP 33/2026 — kajian awal tim, bukan pendapat hukum. */
 const ITEMS = [
-  {
-    title: "Tujuan: keselamatan dan informasi lalu lintas kereta",
-    text: "Kamera dipakai untuk menghitung kepadatan gerbong supaya penumpang tersebar lebih merata dan petugas bisa bertindak. Tidak untuk tujuan lain.",
-  },
-  {
-    title: "Ada papan informasi CCTV di gerbong",
-    text: "Setiap gerbong diberi stiker yang menjelaskan kamera beroperasi, untuk apa, dan ke mana bertanya. Contoh stiker ada di samping.",
-  },
-  {
-    title: "Tidak mengidentifikasi orang",
-    text: "Tidak ada pengenalan wajah, tidak ada pelacakan orang antargerbong atau antarperjalanan. Yang dihitung hanya seberapa penuh lantai.",
-  },
-  {
-    title: "Gambar diolah di kereta, langsung jadi angka, tidak disimpan",
-    text: "Gambar kamera diolah di perangkat dalam kereta. Yang keluar dari kereta hanya angka per gerbong (persen, status, keyakinan). Gambar tidak dikirim dan tidak disimpan.",
-  },
+  { title: "Wajah tidak dikenali", text: "Yang dihitung cuma berapa luas lantai yang tertutup." },
+  { title: "Gambar tidak keluar dari kereta", text: "Diolah di dalam kereta, jadi angka, lalu dibuang. Tidak disimpan." },
+  { title: "Penumpang diberi tahu", text: "Ada stiker di tiap gerbong: ada kamera, untuk apa, dan tanya ke mana." },
+  { title: "Tidak dipakai untuk hal lain", text: "Hanya untuk meratakan isi gerbong dan menjaga keselamatan." },
 ];
 
 export function Privacy() {
@@ -27,8 +15,8 @@ export function Privacy() {
       <div className="mx-auto max-w-6xl px-4">
         <SectionHead
           eyebrow="Privasi & UU PDP"
-          title="Kamera menghitung, tidak mengenali"
-          desc="Checklist Pasal 17 UU 27/2022 tentang Pelindungan Data Pribadi dan PP 33/2026 untuk alat pengolah data visual di fasilitas pelayanan publik."
+          title="Kamera melihat lantai, bukan wajah"
+          desc="Dirancang mengikuti Pasal 17 UU 27/2022 (Pelindungan Data Pribadi) dan PP 33/2026."
         />
         <div className="mt-10 grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
           <ul className="flex flex-col gap-3" aria-label="Checklist privasi">

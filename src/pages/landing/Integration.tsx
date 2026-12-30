@@ -22,20 +22,18 @@ export function Integration() {
   return (
     <section id="integrasi" className="scroll-mt-20 bg-canvas py-20 sm:py-28">
       <div className="mx-auto max-w-6xl px-4">
-        <SectionHead
-          eyebrow="Integrasi"
-          title="Siap diintegrasikan ke aplikasi operator (mis. C-Access)"
-          desc="THEMIS hanya mengirim angka per gerbong dalam satu format JSON sederhana. Aplikasi penumpang atau aplikasi petugas yang sudah ada bisa menampilkannya tanpa membangun ulang."
-        />
-        <div className="mt-10 grid gap-6 lg:grid-cols-2">
-          <div className="card rounded-[14px] p-6">
+        <SectionHead title="Bisa masuk ke aplikasi yang sudah ada" desc="THEMIS cuma mengirim angka tiap gerbong. Aplikasi operator bisa langsung menampilkannya." />
+        <details className="group mx-auto mt-8 max-w-5xl">
+          <summary className="mx-auto flex min-h-12 w-fit cursor-pointer list-none items-center rounded-full bg-white px-6 text-body font-bold text-primary shadow-card">Lihat bentuk datanya</summary>
+        <div className="mt-6 grid gap-6 lg:grid-cols-2">
+          <div className="card min-w-0 rounded-[14px] p-6">
             <div className="flex items-center gap-2 font-display text-[17px] font-bold text-ink">
               <Braces size={18} className="text-primary" /> Isi data
             </div>
-            <dl className="mt-3 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1.5 text-[14.5px]">
+            <dl className="mt-3 grid sm:grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1.5 text-[14.5px]">
               {FIELDS.map(([k, v]) => (
                 <div key={k} className="contents">
-                  <dt className="font-mono text-[13.5px] font-semibold text-ink">{k}</dt>
+                  <dt className="break-all font-mono text-[13.5px] font-semibold text-ink">{k}</dt>
                   <dd className="text-muted">{v}</dd>
                 </div>
               ))}
@@ -58,6 +56,7 @@ export function Integration() {
             <figcaption className="mt-2 text-[13.5px] text-muted">Cuplikan contoh · data simulasi armada THEMIS, bukan data operasional.</figcaption>
           </figure>
         </div>
+        </details>
       </div>
     </section>
   );

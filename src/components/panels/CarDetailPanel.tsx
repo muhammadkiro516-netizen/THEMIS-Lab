@@ -1,4 +1,4 @@
-import { MousePointerClick, ScanLine, X, DoorOpen, DoorClosed, HeartPulse, TrendingUp, TrendingDown, Minus } from "lucide-react";
+import { MousePointerClick, ScanLine, X, DoorOpen, DoorClosed, TrendingUp, TrendingDown, Minus } from "lucide-react";
 import { motion } from "motion/react";
 import type { ReactNode } from "react";
 import { useThemisStore, useSelectedCar } from "@/store/useThemisStore";
@@ -6,7 +6,6 @@ import { DENSITY_COLOR, DENSITY_TEXT, DENSITY_LABEL, UNSURE_COLOR, percent } fro
 import { isLocked } from "@/engine/platformCue";
 import { StatusGlyph } from "@/components/ui/StatusGlyph";
 import { riskLabel } from "@/engine/risk";
-import { ACTION_LABEL } from "@/engine/cales";
 import { MiniBar, StatusPill } from "@/components/ui/KpiCard";
 import { BRAND } from "@/lib/theme";
 import { useCabinLab } from "@/cabin/useCabinLab";
@@ -14,7 +13,6 @@ import { useCabinLab } from "@/cabin/useCabinLab";
 export function CarDetailPanel() {
   const car = useSelectedCar();
   const doorStates = useThemisStore((s) => s.doorStates);
-  const cales = useThemisStore((s) => s.cales);
   const selectCar = useThemisStore((s) => s.selectCar);
   const openLab = useCabinLab((s) => s.openLab);
   const saturated = useThemisStore((s) => s.saturated);
@@ -33,7 +31,6 @@ export function CarDetailPanel() {
   const color = locked ? UNSURE_COLOR : DENSITY_COLOR[car.densityIndicator];
   const textColor = DENSITY_TEXT[car.densityIndicator];
   const door = doorStates[car.carId];
-  const c = cales[car.carId];
   const doorOpen = door?.doorAction === "OPEN_MIDDLE";
 
   return (
@@ -124,30 +121,6 @@ export function CarDetailPanel() {
           </div>
         )}
 
-        {c && (
-          <div className="rounded-xl border border-line bg-canvas px-3 py-2">
-            <div className="mb-1 flex items-center justify-between">
-              <span className="flex items-center gap-1.5 text-label font-bold text-faint">
-                <HeartPulse size={12} /> CALES · kesehatan bogie
-              </span>
-              <StatusPill
-                label={c.status}
-                color={
-                  c.status === "GREEN" ? DENSITY_COLOR.GREEN : c.status === "YELLOW" ? DENSITY_COLOR.YELLOW : c.status === "ORANGE" ? BRAND.accent : DENSITY_COLOR.RED
-                }
-              />
-            </div>
-            <div className="grid grid-cols-3 gap-2 text-label text-muted">
-              <Stat label="Health index" value={c.healthIndex.toFixed(1)} />
-              <Stat label="Skor" value={c.calesScore.toFixed(2)} />
-              <Stat label="Prioritas" value={`#${c.inspectionPriority}`} />
-            </div>
-            <p className="mt-1.5 text-label text-faint">
-              {ACTION_LABEL[c.recommendedAction] ?? c.recommendedAction} · RUL wheel flange{" "}
-              {c.rul.wheelFlangeRul} bulan
-            </p>
-          </div>
-        )}
       </div>
     </motion.div>
   );

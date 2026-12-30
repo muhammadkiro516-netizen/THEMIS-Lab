@@ -8,7 +8,6 @@
  */
 
 export type DensityIndicator = "GREEN" | "YELLOW" | "RED";
-export type CalesStatus = "GREEN" | "YELLOW" | "ORANGE" | "RED";
 export type Trend = "increasing" | "decreasing" | "stable";
 export type Severity = "INFO" | "WARNING" | "CRITICAL";
 export type DoorAction = "OPEN_MIDDLE" | "CLOSE";
@@ -109,34 +108,6 @@ export interface Announcement {
   priority: "HIGH";
 }
 
-export interface CalesMetrics {
-  carId: number;
-  calesScore: number;
-  status: CalesStatus;
-  healthIndex: number;
-  damageMultiplier: number;
-  asymmetryRatio: number;
-  severityWeight: number;
-  durationFactor: number;
-  recommendedAction: string;
-  inspectionPriority: number;
-  rul: CalesRul;
-}
-
-export interface CalesRul {
-  wheelFlangeRul: number;
-  airSpringRul: number;
-  chevronRubberRul: number;
-  damageMultiplier: number;
-}
-
-export interface CalesOpex {
-  wheelReprofileEst: number;
-  airSpringOverhaulEst: number;
-  catastrophicRiskEst: number;
-  totalPotentialCost: number;
-}
-
 export interface PipelineState {
   carId: string;
   occupancyRatio: number;
@@ -146,11 +117,6 @@ export interface PipelineState {
   recommendedTarget: number | null;
   doorAction: DoorAction;
   announcement: string | null;
-  calesScore: number;
-  healthIndex: number;
-  damageMultiplier: number;
-  inspectionPriority: number;
-  recommendedAction: string;
   timestamp: string;
 }
 

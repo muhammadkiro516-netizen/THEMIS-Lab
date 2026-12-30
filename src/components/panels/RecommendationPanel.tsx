@@ -4,6 +4,7 @@ import { useAdviceGate } from "@/store/useJourney";
 import { usePeron } from "@/three/peron/usePeron";
 import { DENSITY_TEXT, passengersToMove, percent } from "@/lib/format";
 import { afterMove } from "@/engine/safeMove";
+import { plan } from "@/engine/merata";
 import { tt, useLang } from "@/lib/lang";
 import { cn } from "@/lib/cn";
 import { WOMEN_CARS } from "@/lib/constants";
@@ -98,9 +99,7 @@ export function RecommendationPanel() {
           </div>
         </button>
       ))}
-      <p className="px-1 text-[12px] text-faint">
-        Skor = masih nyaman (&lt;70%) + ruang kosong − jarak gerbong. Data simulasi.
-      </p>
+      <InTrain loads={cars.map((c) => c.occupancyRatio * 100)} />
 
       <AnnouncePanel />
 
@@ -113,6 +112,26 @@ export function RecommendationPanel() {
           <p className="mt-1 text-label text-faint">{announcement.textEn}</p>
         </div>
       )}
+    </div>
+  );
+}
+
+/** Yang sudah di dalam kereta: hanya ke gerbong tepat di sebelah (aturan yang sama dengan bab "Meratakan isi kereta"). */
+function InTrain({ loads }: { loads: number[] }) {
+  const p = plan(loads);
+  if (!p.moves.length) return null;
+  return (
+    <div className="rounded-[12px] bg-tint px-3.5 py-3" data-no-i18n>
+      <p className="text-[13px] font-bold text-primary">{tt("Yang sudah di dalam kereta", "People already on board")}</p>
+      <ul className="mt-1 grid gap-1">
+        {p.moves.slice(0, 3).map((m) => (
+          <li key={m.from} className="flex items-center gap-2 text-body font-bold">
+            {tt("Gerbong", "Car")} {m.from + 1} <ArrowRight size={15} className="text-accent-ink" aria-hidden /> {m.to + 1}
+            <span className="ml-auto text-label font-semibold text-muted">{tt(`sekitar ${m.n} orang`, `about ${m.n} people`)}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-1 text-label text-muted">{tt("Hanya ke gerbong sebelah, kalau aman.", "Only to the next car, if it is safe.")}</p>
     </div>
   );
 }

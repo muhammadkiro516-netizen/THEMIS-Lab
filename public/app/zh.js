@@ -1,5 +1,18 @@
 /* Chinese for the rider app. Checked by machine only: ask a native speaker before real use. */
 Object.assign(ZH, {
+ "The next car has more room": "旁边的车厢更空",
+ "Walk the way the train goes.": "朝列车前进方向走。",
+ "Walk against the way the train goes.": "朝列车相反方向走。",
+ "Only if it is safe. Hold on.": "确保安全再走，请扶稳。",
+ "I moved": "我已换过去",
+ "I will stay": "我留在这里",
+ "Every car is full": "每节车厢都满了",
+ "Stay where you are. Let people off first.": "请留在原地，先下后上。",
+ "This train is very packed. Stay where you are.": "这趟列车非常拥挤，请留在原地。",
+ "Which car are you in?": "您在第几节车厢？",
+ "Count from the front of the train.": "从车头开始数。",
+ "Change": "更改",
+ "Thank you.": "谢谢。",
  "Request sent": "请求已发送",
  "I cannot tell": "我不确定",
  "No problem": "没关系",

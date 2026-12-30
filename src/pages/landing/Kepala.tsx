@@ -33,8 +33,8 @@ export function Kepala({ page }: { page: "home" | "how" }) {
           )}
           <LangSwitch />
           {(down || page === "how") && (
-            <a href="#/dashboard" className="btn-signal hidden min-h-11 items-center gap-1.5 rounded-full bg-accent px-5 text-body font-bold text-on-accent sm:inline-flex">
-              {tt("Lihat simulasinya", "See it work")} <ArrowRight size={16} aria-hidden />
+            <a href={pub("app/index.html?coba=1")} className="btn-signal hidden min-h-11 items-center gap-1.5 rounded-full bg-accent px-5 text-body font-bold text-on-accent sm:inline-flex">
+              {tt("Coba aplikasinya", "Try the app")} <ArrowRight size={16} aria-hidden />
             </a>
           )}
         </div>

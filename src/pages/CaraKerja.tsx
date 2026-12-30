@@ -1,21 +1,19 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Kepala } from "@/pages/landing/Kepala";
 import { Kaki } from "@/pages/landing/Kaki";
-import { ProblemCompare } from "@/pages/landing/ProblemCompare";
-import { HowItWorks } from "@/pages/landing/HowItWorks";
+import { Rata } from "@/pages/landing/Rata";
+import { Banding } from "@/pages/landing/Banding";
 import { Langsung } from "@/pages/landing/Langsung";
 import { Alur } from "@/pages/landing/Alur";
 import { Hubungan } from "@/pages/landing/Hubungan";
-import { Features } from "@/pages/landing/Features";
-import { DemoGuide } from "@/pages/landing/DemoGuide";
 import { WhySure } from "@/pages/landing/WhySure";
 import { Privacy } from "@/pages/landing/Privacy";
 import { Integration } from "@/pages/landing/Integration";
 import { tt, useLang } from "@/lib/lang";
 import { cn } from "@/lib/cn";
 
-/** Semua penjelasan, dibagi empat bab. Orang membuka bab yang ia perlukan, bukan menggulir semuanya. */
-const read = () => new URLSearchParams(location.hash.split("?")[1] ?? "").get("bab") ?? "kamera";
+/** Semua penjelasan, dibagi empat bab pendek. Orang membuka bab yang ia perlukan, bukan menggulir semuanya. */
+const read = () => new URLSearchParams(location.hash.split("?")[1] ?? "").get("bab") ?? "rata";
 
 export function CaraKerja() {
   useLang();
@@ -26,19 +24,20 @@ export function CaraKerja() {
     return () => window.removeEventListener("hashchange", f);
   }, []);
   const tabs: [string, string, React.ReactNode][] = [
-    ["kamera", tt("Dari kamera ke saran", "From camera to advice"), <><ProblemCompare /><HowItWorks /></>],
+    ["rata", tt("Meratakan isi kereta", "Evening out the train"), <Rata />],
     ["jadwal", tt("Jadwal KRL asli", "Real timetable"), <Langsung />],
-    ["sistem", tt("Website dan aplikasi", "Website and app"), <><Alur /><Hubungan /></>],
-    ["bukti", tt("Bukti dan privasi", "Proof and privacy"), <><WhySure /><Privacy /><Integration /></>],
-    ["fitur", tt("Fitur dan demo", "Features and demo"), <><Features /><DemoGuide /></>],
+    ["sistem", tt("Satu sistem", "One system"), <><Alur /><Hubungan /></>],
+    ["bukti", tt("Bukti dan privasi", "Proof and privacy"), <><Banding /><WhySure /><Privacy /><Integration /></>],
   ];
+  const tab = useRef<HTMLElement>(null);
+  useEffect(() => { tab.current?.querySelector("[aria-current]")?.scrollIntoView({ block: "nearest", inline: "center" }); }, [bab]);
   const cur = tabs.find((t) => t[0] === bab) ?? tabs[0];
   return (
     <div className="min-h-dvh bg-canvas text-ink">
       <Kepala page="how" />
       <div className="mx-auto max-w-6xl px-4 pt-28" data-no-i18n>
         <h1 className="font-display text-display font-extrabold">{tt("Cara kerja THEMIS", "How THEMIS works")}</h1>
-        <nav aria-label={tt("Bab", "Chapters")} className="scrollbar-slim -mx-4 mt-6 flex gap-2 overflow-x-auto px-4 pb-4">
+        <nav ref={tab} aria-label={tt("Bab", "Chapters")} className="scrollbar-slim -mx-4 mt-6 flex gap-2 overflow-x-auto px-4 pb-4">
           {tabs.map(([k, t]) => (
             <a
               key={k}

@@ -58,12 +58,6 @@ export const RECO_CONFIDENCE_BOOST = 0.3;
 export const DOOR_MIDDLE_OPEN_ON_RED = true;
 export const DOOR_TARGET_CAPACITY_MAX = 0.7;
 
-/** CALES bogie maintenance. */
-export const CALES_HISTORY_SIZE = 100;
-export const CALES_WHEEL_FLANGE_NOMINAL_MONTHS = 12;
-export const CALES_AIR_SPRING_NOMINAL_MONTHS = 192;
-export const CALES_CHEVRON_RUBBER_NOMINAL_MONTHS = 72;
-
 export const PREDICTION_HORIZON_MINUTES = 15;
 
 /** Simulation tick (mirrors `simulate_occupancy_change`).

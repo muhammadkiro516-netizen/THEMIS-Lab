@@ -8,12 +8,10 @@ import { analyzeFleet } from "@/engine/redistribution";
 import { evaluateDoor } from "@/engine/door";
 import { generateAnnouncement } from "@/engine/announcement";
 import { generateWarnings } from "@/engine/warning";
-import { computeCales } from "@/engine/cales";
 import { stationAt, DEFAULT_STATION_INDEX } from "@/engine/stations";
 import { isDemoMode, isShotMode, seeded } from "@/lib/shot";
 import type {
   Announcement,
-  CalesMetrics,
   CarOccupancy,
   DoorState,
   Recommendation,
@@ -51,8 +49,6 @@ interface ThemisState {
   redistribution: RedistributionResult | null;
   doorStates: Record<number, DoorState>;
   announcement: Announcement | null;
-  cales: Record<number, CalesMetrics>;
-  calesHistory: Record<number, number[]>;
   history: HistoryPoint[];
   eventLog: TimelineEvent[];
   selectedCarId: number | null;
@@ -132,8 +128,6 @@ export const useThemisStore = create<ThemisState>((set, get) => ({
   redistribution: analyzeFleet(initialCars),
   doorStates: buildDoorStates(initialCars, analyzeFleet(initialCars)),
   announcement: generateAnnouncement(analyzeFleet(initialCars)),
-  cales: buildCales(initialCars, {}, {}),
-  calesHistory: {},
   history: seedHistory(SCENARIOS[DEFAULT_SCENARIO].cars),
   eventLog: initialLog(),
   selectedCarId: null,
@@ -172,8 +166,6 @@ export const useThemisStore = create<ThemisState>((set, get) => ({
       redistribution,
       doorStates: buildDoorStates(cars, redistribution),
       announcement: generateAnnouncement(redistribution),
-      cales: buildCales(cars, get().calesHistory, {}),
-      calesHistory: {},
       history: seedHistory(def.cars),
       tick: 0,
       eventLog: [event, ...get().eventLog].slice(0, 40),
@@ -311,12 +303,6 @@ export const useThemisStore = create<ThemisState>((set, get) => ({
     const redistribution = analyzeFleet(cars);
     const recommendation = buildRecommendation(cars);
     const announcement = generateAnnouncement(redistribution, state.saturated);
-    const calesHistory = { ...state.calesHistory };
-    for (const car of cars) {
-      const hist = [...(calesHistory[car.carId] ?? []), car.spatialOccupancyScore];
-      calesHistory[car.carId] = hist.slice(-24);
-    }
-    const cales = buildCales(cars, calesHistory, {});
     const doorStates = buildDoorStates(cars, redistribution);
     const history = [...state.history, toHistoryPoint(cars, Date.now())].slice(-HISTORY_LEN);
 
@@ -356,8 +342,6 @@ export const useThemisStore = create<ThemisState>((set, get) => ({
       redistribution,
       recommendation,
       announcement,
-      cales,
-      calesHistory,
       doorStates,
       history,
       tick,
@@ -377,18 +361,6 @@ function buildDoorStates(
   return map;
 }
 
-function buildCales(
-  cars: CarOccupancy[],
-  history: Record<number, number[]>,
-  _fleetAvg: Record<number, number>,
-): Record<number, CalesMetrics> {
-  const avgOccupancy = averageOccupancy(cars);
-  const map: Record<number, CalesMetrics> = {};
-  for (const car of cars) {
-    map[car.carId] = computeCales(car, history[car.carId] ?? [], avgOccupancy);
-  }
-  return map;
-}
 
 const HISTORY_LEN = 30;
 
