@@ -82,7 +82,8 @@ function think(sc0) {                                  /* everything THEMIS know
   b = T.drift(b); const pl = T.share(b.m), w = T.wait.map(v => v * 330), L2 = T.board(b.m, T.move(w, .3, pl));
   const zone = Z.map((_, z) => hasDoor(z, n) ? (L2[2 * z] + L2[2 * z + 1]) / 2 : Infinity);
   const flow = Z.map((_, z) => { const o = Z.map(() => 0); let f = 0; for (const i of [2 * z, 2 * z + 1]) { f += w[i]; pl[i].forEach((p, j) => { if (j >> 1 !== z) o[j >> 1] += p * w[i]; }); } return o.map(v => v / f); });
-  return { n, sure: pmax >= .75, zone, flow, b, L2, lp };
+  /* train length is 'sure' only when two reports agree (or staff set it): one wrong or prank report can no longer send riders to a spot with no door */
+  return { n, sure: pmax >= .75 && (sc.reports || []).filter(r => r === n).length >= 2, zone, flow, b, L2, lp };
 }
 function advise(sc, you, { needs = [], ticket = .1, paused = false, left = 9, gap = 0 } = {}) {
   const t = think(sc), door = hasDoor(you, t.n), care = needs.some(n => CARE.includes(n)), out = (kind, to, why, x) => ({ kind, to, why, n: t.n, door, t, care, trip: sc.trip, ...x });
