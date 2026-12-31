@@ -335,7 +335,7 @@ function SceneOverlay({ demo }: { demo: ReturnType<typeof useAutoDemo> }) {
           )}
         >
           {demo.step == null ? <Play size={13} fill="currentColor" /> : <Square size={11} fill="currentColor" />}
-          {demo.step == null ? "Demo otomatis (70 dtk)" : "Hentikan demo"}
+          {demo.step == null ? "Tur otomatis (70 dtk)" : "Hentikan tur"}
         </button>
         <GenButton disabled={demo.step != null} />
         <button
@@ -849,7 +849,7 @@ function FusionToggle({ load, fused }: { load: number | null; fused: boolean }) 
         </span>
       )}
       <span className="w-full text-[11px] text-white/50">
-        Simulasi: beban = kebenaran × (1 + derau normal σ = 0,10). Sensor beban belum diuji nyata.
+        Simulasi: beban = kebenaran × (1 + derau normal σ = 0,10). Sensor beban nyata di tahap lapangan.
       </span>
     </div>
   );

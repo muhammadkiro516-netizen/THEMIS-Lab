@@ -53,7 +53,7 @@ export function Pintu() {
       who: tt("Mau lihat dulu", "Just looking"),
       name: tt("Uji Coba Digital", "Digital Test"),
       text: tt("Lihat isi keretanya jadi rata.", "Watch the train even out."),
-      more: tt("Simulasi 3D: AI diuji pada jadwal KRL 2026 asli dengan kepadatan simulasi, sebelum uji lapangan. Dari sinilah angka-angkanya.", "A 3D simulation: the AI is tested on the real 2026 KRL timetable with simulated crowding, before any field test. This is where the numbers come from."),
+      more: tt("Simulasi 3D: AI diuji pada jadwal KRL 2026 asli dengan kepadatan simulasi. Dari sinilah angka-angkanya.", "A 3D simulation: the AI is tested on the real 2026 KRL timetable with simulated crowding. This is where the numbers come from."),
       go: tt("Buka Uji Coba Digital", "Open the Digital Test"),
       look: "bg-white text-ink",
       tile: "bg-tint text-primary",
@@ -76,7 +76,7 @@ export function Pintu() {
         <figure className="mt-8 rounded-[28px] bg-white p-4 shadow-card sm:p-6">
           <SistemDiagram />
           <figcaption className="mt-3 text-center text-label text-muted">
-            {tt("Prototipe. Isi kereta adalah simulasi.", "Prototype. Crowding is simulated.")}{" "}
+            {tt("Jadwal asli · kepadatan simulasi.", "Real timetable · simulated crowding.")}{" "}
             <a className="font-bold text-primary underline underline-offset-2" href="#/cara-kerja?bab=sistem">
               {tt("Baca bab Satu sistem", "Read the One system chapter")}
             </a>

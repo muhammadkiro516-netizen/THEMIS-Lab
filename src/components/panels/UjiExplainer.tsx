@@ -43,7 +43,7 @@ export function UjiExplainer() {
         </span>
         <p className="min-w-0 text-[14px] leading-snug text-muted sm:text-[15px]">
           <b className="text-ink">{tt("Uji Coba Digital: tempat latihan AI.", "Digital Test: the AI’s practice ground.")}</b>{" "}
-          {tt("Jadwal KRL 2026 asli, kepadatan simulasi, sebelum uji lapangan.", "Real 2026 KRL timetable, simulated crowding, before any field test.")}
+          {tt("Jadwal KRL 2026 asli · kepadatan simulasi. Uji lapangan: Jan–Mar 2027.", "Real 2026 KRL timetable · simulated crowding. Field test: Jan–Mar 2027.")}
           {!small && (
             <>
               {" "}

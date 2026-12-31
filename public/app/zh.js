@@ -425,4 +425,26 @@ ZHR.push([/^, none at (.+)$/, a => `，${a}没有车门`]);
 Object.assign(ZH, { "You are already in the right place": "您已经站在合适的位置", "Walk": "走", "cars": "节车厢", "car": "节车厢", "towards the front": "朝车头方向", "towards the back": "朝车尾方向", "FRONT": "车头", "BACK": "车尾", "Women only": "女性专用", "Stand here": "站这里",
  "Stairs, lift and toilet positions on this platform are not checked yet. Follow the car numbers on the platform.": "本站台楼梯、电梯和洗手间的位置尚未核实。请按站台上的车厢编号候车。", "Front of the train": "车头", "towards": "开往", "Example, not checked": "示例，未核实",
  "How a platform map will look. Nobody has checked these places yet, so THEMIS does not use them.": "这是站台地图将来的样子。这些位置还没有人核实，所以 THEMIS 不使用它们。" });
+ZHR.push([/^Platform places mapped by 1 person, (.+)\. A second check comes next\.$/, d => `站台位置由 1 人绘制，${d}。第二人核实即将进行。`]);
 ZHR.push([/^Platform places checked by 2 people, (.+)$/, d => `站台位置已由 2 人核实，${d}`], [/^Platform places mapped by 1 person, (.+)\. Not checked by a second person yet\.$/, d => `站台位置由 1 人绘制，${d}。尚未由第二人核实。`]);
+
+/* calm, confident wording (31 Dec) */
+Object.assign(ZH, {
+ "Practice mode. Only if it is safe. Hold on.": "练习模式。仅在安全时移动，请扶好。",
+ "Your account stays on this phone. Nothing is sent to a server.": "账户只保存在这部手机上，不会发送到服务器。",
+ "Follow the car numbers on the platform. Platform map: coming soon.": "请按站台上的车厢编号候车。站台地图：即将推出。",
+ "Platform map preview": "站台地图预览",
+ "How a platform map will look. Advice uses only places checked by two people.": "站台地图将是这样。建议只采用经两人核实的位置。",
+ "Real timetable · simulated crowding.": "真实时刻表 · 模拟拥挤度。",
+ "Real 2026 timetable · simulated crowding.": "2026 年真实时刻表 · 模拟拥挤度。",
+ "Real timetable · simulated crowding. Always follow station staff and signs.": "真实时刻表 · 模拟拥挤度。请始终听从车站工作人员和标志。",
+ "Step-free route: ask staff for a ramp.": "无台阶路线：请向工作人员要坡道板。",
+ "Calls from the app go to the Operations Centre (practice mode). In danger? Go to station staff or call 112.": "应用内呼叫会进入运营中心（练习模式）。遇到危险？请找车站工作人员或拨打 112。",
+ "In service, every call goes to an officer. Not sure? Ask anyway. Pressed by mistake? Just cancel.": "正式运行时，每个呼叫都会送达工作人员。不确定？照样求助。按错了？取消即可。",
+ "Practice mode: this call goes to the Operations Centre. In a real emergency, go to an officer or call": "练习模式：此呼叫进入运营中心。如遇真实紧急情况，请找工作人员或拨打",
+ "Practice mode: this goes to the Operations Centre. To report it to the station, call": "练习模式：此报告进入运营中心。如需向车站报告，请拨打",
+ "Train numbers, times and destinations follow the real 2026 timetable; live positions plug in once the operator feed opens. Train length, crowding, platform places and staff are simulated. Tickets and live times: the official app.": "车次、时间和终点按 2026 年真实时刻表；运营方数据开放后即可接入实时位置。列车长度、拥挤度、站台位置和工作人员均为模拟。购票和实时时间：请用官方应用。",
+ "Station facts are added as they are mapped.": "车站信息在绘制后添加。",
+ "Emergency? Call station staff or 112.": "紧急情况？请联系车站工作人员或拨打 112。",
+ "Walk this platform once, about three minutes, and THEMIS can point at the stairs and lifts here.": "沿这个站台走一遍，约三分钟，THEMIS 就能指出这里的楼梯和电梯。"
+});

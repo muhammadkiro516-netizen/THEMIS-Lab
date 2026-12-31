@@ -59,7 +59,7 @@ export function DwellPanel() {
         <input type="checkbox" checked={safetyTest} onChange={(e) => setSafetyTest(e.target.checked)} className="h-4 w-4 accent-[#FF6A13]" />
         {tt("Uji pengaman (tambah 6 dtk tiap berhenti)", "Test the safeguard (add 6 s to every stop)")}
       </label>
-      {safetyTest && <p className="mt-1 text-[12.5px] text-muted">{tt("Stasiun tujuan saat ini", "Next station")}: {toId.toUpperCase()}. {tt("Uji hanya untuk demo.", "Demo test only.")}</p>}
+      {safetyTest && <p className="mt-1 text-[12.5px] text-muted">{tt("Stasiun tujuan saat ini", "Next station")}: {toId.toUpperCase()}. {tt("Mode simulasi.", "Simulation mode.")}</p>}
     </div>
   );
 }

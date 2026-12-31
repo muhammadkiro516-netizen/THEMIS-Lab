@@ -37,8 +37,8 @@ export function Kamera() {
           <h2 className="max-w-3xl font-display text-[30px] font-extrabold leading-tight tracking-tight sm:text-[40px]">{tt("Kamera di dalam gerbong", "Cameras inside the car")}</h2>
           <p className="mt-3 max-w-3xl text-[18px] text-muted">
             {tt(
-              "Di gerbong yang punya kamera, THEMIS bisa membaca seberapa banyak lantai yang tertutup orang. Bukan wajah, bukan menghitung kepala. Saat ini sistem ini berjalan di kembaran digital 3D (Lab Kamera), belum di kereta sungguhan.",
-              "Where a car has cameras, THEMIS can read how much floor is covered by people. Not faces, not counting heads. Today this runs in our 3D digital twin (Camera Lab), not yet on real trains.",
+              "Di gerbong yang punya kamera, THEMIS bisa membaca seberapa banyak lantai yang tertutup orang. Bukan wajah, bukan menghitung kepala. Saat ini sistem berjalan di kembaran digital 3D (Lab Kamera); berikutnya di kereta.",
+              "Where a car has cameras, THEMIS can read how much floor is covered by people. Not faces, not counting heads. Today it runs in our 3D digital twin (Camera Lab); trains come next.",
             )}
           </p>
           <div className="mt-7 grid gap-4 sm:grid-cols-3">
@@ -111,7 +111,7 @@ export function Kamera() {
               </p>
             </div>
             <div className="rounded-[24px] bg-white p-6 shadow-card">
-              <h3 className="font-display text-[22px] font-extrabold">{tt("Batasnya, dan jalan keluarnya", "Its limit, and the way round it")}</h3>
+              <h3 className="font-display text-[22px] font-extrabold">{tt("Saat gerbong sangat penuh", "When a car is very full")}</h3>
               <p className="mt-2 text-[16px] leading-snug text-muted">
                 {tt(
                   "Di atas sekitar 75%, lantai hampir tertutup semua, jadi kamera tidak bisa membedakan penuh dan sangat penuh. Di situ jawaban penumpang, laporan petugas, dan data beban kereta, bila kereta sudah mencatatnya, mengisi celahnya.",

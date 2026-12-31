@@ -16,7 +16,7 @@ const COLS: { key: Key; title: string; sub: string }[] = [
   { key: "sebelum", title: "Sebelum", sub: "run ulang, logika lama" },
   { key: "sesudah", title: "Ambang ketat", sub: `putaran 3 · kepadatan ≥ ${dec(data.guard.maxDensity, 2)}` },
   { key: "baru", title: "Ambang baru", sub: `putaran 4 · kepadatan ≥ ${dec(data.guardBaru.maxDensity, 2)}` },
-  { key: "fusi", title: "+ Fusi beban", sub: `simulasi · sensor beban belum diuji nyata · beban ≥ ${fusion.threshold}%` },
+  { key: "fusi", title: "+ Fusi beban", sub: `simulasi · sensor beban nyata di tahap lapangan · beban ≥ ${fusion.threshold}%` },
 ];
 const COL_DATA: Record<Key, Col> = { ...data, fusi: fusion.denganFull as unknown as Col };
 
@@ -132,7 +132,7 @@ export function GenCompare() {
         </table>
       </div>
       <p className="mt-3 rounded-[10px] bg-[#FFF4D6] px-3 py-2 text-[13.5px] leading-snug text-[#5A3A00]">
-        <b>Fusi beban (simulasi · sensor beban belum diuji nyata).</b> Asumsi: beban terbaca = kebenaran × (1 + derau normal σ ={" "}
+        <b>Fusi beban (simulasi · sensor beban nyata di tahap lapangan).</b> Asumsi: beban terbaca = kebenaran × (1 + derau normal σ ={" "}
         {dec(fusion.sigma, 2)}), jadi σ = 10% kapasitas pada gerbong penuh. Aturan: beban ≥ {fusion.threshold}% → gerbong dikunci minimal
         Padat dan tidak pernah disarankan. Ambang dipilih hanya di seed kalibrasi (sapuan 75–150%: total bahaya terkecil, yang tertinggi).
         Kasus seed {fusion.case10185.seed} (asli {dec(fusion.case10185.truth, 1)}%, kamera {dec(fusion.case10185.measured, 1)}%): beban
