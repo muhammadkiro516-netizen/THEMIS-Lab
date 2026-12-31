@@ -28,7 +28,7 @@ export function PlatformCueSection() {
         <div className="mt-10 rounded-[18px] p-4 sm:p-6" style={{ background: CUE.pidBg }}>
           <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2 text-white">
             <span className="text-[24px] font-bold">Bogor</span>
-            <span className="font-mono text-[13px] text-white/70">contoh · data simulasi</span>
+            <span className="font-mono text-[13px] text-white/70">data simulasi</span>
           </div>
           <div className="overflow-x-auto pt-3">
             <div className="min-w-[760px]">

@@ -98,8 +98,8 @@ export function Tur3() {
       kicker: tt("4 · Uji dulu", "4 · Test first"),
       title: tt("Uji Coba Digital: tempat latihan AI.", "Digital Test: the AI’s practice ground."),
       body: tt(
-        "Simulasi 3D dengan jadwal KRL 2026 asli dan kepadatan simulasi. Di sini AI diuji sebelum uji lapangan. Angka % berarti seberapa penuh gerbong; 100% = 200 orang.",
-        "A 3D simulation on the real 2026 KRL timetable with simulated crowding. The AI is tested here before any field test. A % means how full a car is; 100% = 200 people.",
+        "Simulasi 3D dengan jadwal KRL 2026 asli dan kepadatan simulasi. Di sini AI diuji sebelum turun ke stasiun. Angka % berarti seberapa penuh gerbong; 100% = 200 orang.",
+        "A 3D simulation on the real 2026 KRL timetable with simulated crowding. The AI is tested here before it goes to stations. A % means how full a car is; 100% = 200 people.",
       ),
       art: (
         <p className="text-center font-display text-[44px] font-extrabold leading-none tracking-tight text-ink">
@@ -113,7 +113,7 @@ export function Tur3() {
       kicker: tt("5 · Buktinya sejauh ini", "5 · The evidence so far"),
       title: tt(`Gerbong terpenuh: ${A}% → ${B}% (simulasi).`, `Fullest car: ${A}% → ${B}% (simulation).`),
       body: tt(
-        "Dari 2.000 perjalanan simulasi Bogor–Jakarta Kota, saat 3 dari 10 orang ikut. Survei kami: 98% dari 63 penumpang pernah menemukan gerbong lebih lega setelah naik (sampel seadanya). Berikutnya, Jan–Mar 2027, kami mengukur di stasiun dan menerbitkan setiap hasilnya.",
+        "Dari 2.000 perjalanan simulasi Bogor–Jakarta Kota, saat 3 dari 10 orang ikut. Survei kami: 98% dari 63 penumpang pernah menemukan gerbong lebih lega setelah naik (sampel aksidental). Berikutnya, Jan–Mar 2027, kami mengukur di stasiun dan menerbitkan setiap hasilnya.",
         "From 2,000 simulated Bogor–Jakarta Kota trips, when 3 in 10 people follow. Our survey: 98% of 63 riders had found a roomier car after boarding (convenience sample). Next, Jan–Mar 2027, we measure at stations and publish every result.",
       ),
       art: (

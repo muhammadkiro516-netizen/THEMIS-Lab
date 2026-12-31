@@ -53,7 +53,7 @@ export function Integration() {
             <pre className="overflow-x-auto rounded-[14px] bg-[#0D1220] p-5 font-mono text-[13px] leading-relaxed text-white/90" aria-label="Contoh JSON">
               {text}
             </pre>
-            <figcaption className="mt-2 text-[13.5px] text-muted">Cuplikan contoh · data simulasi armada THEMIS, bukan data operasional.</figcaption>
+            <figcaption className="mt-2 text-[13.5px] text-muted">Cuplikan · data simulasi armada THEMIS.</figcaption>
           </figure>
         </div>
         </details>

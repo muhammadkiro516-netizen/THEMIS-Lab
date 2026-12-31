@@ -41,7 +41,7 @@ export function Banding() {
             </tbody>
           </table>
         </div>
-        <p className="mt-4 max-w-3xl text-label text-muted">{tt("Menurut informasi umum sampai Desember 2026. Kolom THEMIS adalah kemampuan prototipe, dengan isi gerbong simulasi. Posisi kereta langsung menunggu data operator.", "Based on public information up to December 2026. The THEMIS column is what the prototype can do, with simulated crowding. Live train positions wait for operator data.")}</p>
+        <p className="mt-4 max-w-3xl text-label text-muted">{tt("Menurut informasi umum sampai Desember 2026. Kolom THEMIS: kemampuan yang sudah berjalan, dengan isi gerbong simulasi. Posisi kereta langsung masuk begitu data operator dibuka.", "Based on public information up to December 2026. The THEMIS column is what already runs, with simulated crowding. Live train positions plug in once operator data opens.")}</p>
       </div>
     </section>
   );

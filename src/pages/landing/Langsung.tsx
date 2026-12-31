@@ -63,7 +63,7 @@ export function Langsung() {
 
   const feeds = [
     { icon: CalendarClock, name: tt("Jadwal", "Timetable"), text: tt("Nomor, jam, dan tujuan 1.168 perjalanan di 84 stasiun.", "Numbers, times and destinations of 1,168 trips at 84 stations."), tag: tt("Asli, GAPEKA 2026", "Real, 2026"), real: true },
-    { icon: Radio, name: tt("Posisi langsung", "Live position"), text: tt("Telat berapa menit, datang berapa gerbong. Siap dibaca, tinggal menunggu data operator.", "How late, how many cars. Ready to read, waiting for the operator’s data."), tag: tt("Contoh", "Example") },
+    { icon: Radio, name: tt("Posisi langsung", "Live position"), text: tt("Telat berapa menit, datang berapa gerbong. Siap tersambung ke data posisi operator.", "How late, how many cars. Ready to plug into the operator’s position feed."), tag: tt("Siap · data contoh", "Ready · sample data") },
     { icon: Camera, name: tt("Isi gerbong", "Crowding"), text: tt("Kamera membaca lantai, penumpang ikut menjawab.", "Cameras read the floor, riders answer too."), tag: tt("Simulasi", "Simulated") },
     { icon: MapPin, name: tt("Peta peron", "Platform map"), text: tt("Letak tangga dan lift di sepanjang peron. Dipetakan sambil jalan, dicek dua orang.", "Where stairs and lifts are along the platform. Mapped on foot, checked by two people."), tag: tt("Alatnya jadi, mulai dipetakan", "Tool ready, mapping starts") },
   ];
@@ -132,7 +132,7 @@ export function Langsung() {
 
               {a && (
                 <div className="mt-5 rounded-2xl bg-cr-bg p-5 text-white" aria-live="polite">
-                  <p className="text-label font-semibold text-white/80">{tt("Kabar yang diterima THEMIS (contoh)", "The update THEMIS receives (example)")}</p>
+                  <p className="text-label font-semibold text-white/80">{tt("Format kabar yang dibaca THEMIS", "The update format THEMIS reads")}</p>
                   <p className="tnum mt-2 text-[19px] font-bold">
                     {mode === "putus" ? tt("Tidak ada kabar dari kereta.", "No update from the train.") : (
                       <>KA {a.no}: {mode === "telat" ? <><s className="font-medium text-white/70">{wib(plan)}</s> {wib(plan + 240)}</> : wib(plan)}{mode === "pendek" ? tt(", 8 gerbong", ", 8 cars") : mode === "telat" ? tt(", telat 4 menit", ", 4 minutes late") : tt(", tepat waktu", ", on time")}</>
