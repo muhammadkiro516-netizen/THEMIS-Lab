@@ -8,6 +8,7 @@ import { seeded, markReady } from "@/lib/shot";
 import { dec } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import { GenCompare } from "@/components/uji/GenCompare";
+import { SiteNav } from "@/components/layout/SiteNav";
 
 const Scene = lazy(() => import("@/three/Scene").then((m) => ({ default: m.Scene })));
 
@@ -166,6 +167,9 @@ export function Uji() {
 
   return (
     <div className="flex min-h-dvh flex-col bg-canvas text-ink">
+      <div className="p-2.5 pb-0">
+        <SiteNav active="none" mode="bar" />
+      </div>
       <header className="flex items-center gap-2 border-b border-line bg-white px-4 py-2.5">
         <a href="#/dashboard" className="inline-flex items-center gap-1.5 rounded-[10px] px-2.5 py-2 text-[14px] font-semibold hover:bg-tint">
           <ArrowLeft size={15} /> Dasbor

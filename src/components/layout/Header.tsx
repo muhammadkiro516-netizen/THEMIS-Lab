@@ -10,12 +10,14 @@ import { tt, useLang } from "@/lib/lang";
 
 interface HeaderProps {
   onHelp: () => void;
+  /** Navigasi situs sudah tampil di atasnya: logo dan pilihan bahasa tidak diulang. */
+  underNav?: boolean;
 }
 
 const iconBtn =
   "inline-flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-full border border-line bg-white px-2.5 text-label font-semibold text-muted transition hover:border-primary/30 hover:text-ink";
 
-export function Header({ onHelp }: HeaderProps) {
+export function Header({ onHelp, underNav = false }: HeaderProps) {
   useLang();
   const station = useStation();
   const peron = usePeron((s) => s.on);
@@ -30,13 +32,13 @@ export function Header({ onHelp }: HeaderProps) {
   return (
     <header className="card relative z-30 flex min-h-16 shrink-0 items-center justify-between gap-3 overflow-visible rounded-xl px-3 py-1.5 sm:px-4" data-no-i18n>
       <div className="flex min-w-0 items-center gap-3">
-        <a href="#/" title={tt("Beranda", "Home")} className="shrink-0">
+        <a href="#/" title={tt("Beranda", "Home")} className={underNav ? "hidden" : "shrink-0"}>
           {/* HP sempit: hanya tanda oranye dari logo yang sama, supaya tidak tertimpa tombol. */}
           <img src={pub("themis-logo.png")} alt="THEMIS" className="h-6 w-auto max-[420px]:w-[21px] max-[420px]:object-cover max-[420px]:object-left sm:h-7" />
         </a>
-        <span className="hidden h-6 w-px bg-line sm:block" />
-        <div className="hidden min-w-0 sm:block">
-          <div className="truncate text-body font-semibold text-ink">{tt("Simulasi 3D", "3D simulation")}</div>
+        {!underNav && <span className="hidden h-6 w-px bg-line sm:block" />}
+        <div className={underNav ? "min-w-0" : "hidden min-w-0 sm:block"}>
+          <div className="truncate text-body font-semibold text-ink">{tt("Uji Coba Digital (simulasi 3D)", "Digital Test (3D simulation)")}</div>
           <div className="truncate text-label text-faint">{tt(`KRL 10 gerbong di ${station.name}`, `10-car train at ${station.name}`)}</div>
         </div>
         {!peron && <JourneyBar className="hidden xl:flex" compact />}
@@ -53,7 +55,7 @@ export function Header({ onHelp }: HeaderProps) {
         <button onClick={onHelp} className={iconBtn} title={tt("Putar ulang panduan", "Replay the guide")} aria-label={tt("Panduan", "Guide")} data-tour="help">
           <CircleHelp size={15} />
         </button>
-        <LangSwitch />
+        {!underNav && <LangSwitch />}
         <a href="#/peron" title={tt("Layar peron", "Platform screen")} aria-label={tt("Layar peron", "Platform screen")} className={`${iconBtn} max-md:hidden`} data-tour="nav-peron">
           <MonitorPlay size={15} />
         </a>

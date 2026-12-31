@@ -14,6 +14,7 @@ import { AssistButton } from "@/components/assist/AssistModal";
 import { isShotMode, markReady } from "@/lib/shot";
 import { cn } from "@/lib/cn";
 import { useShotParams } from "@/lib/shotParams";
+import { SiteNav } from "@/components/layout/SiteNav";
 
 const PlatformSimTab = lazy(() => import("@/components/peron/PlatformSimTab").then((m) => ({ default: m.PlatformSimTab })));
 
@@ -101,6 +102,11 @@ export function Peron() {
 
   return (
     <div ref={root} className="min-h-dvh text-white" style={{ background: "#070B1A" }}>
+      {!tv && !isShotMode() && (
+        <div className="mx-auto max-w-[1600px] px-3 pt-3 text-ink lg:px-5">
+          <SiteNav active="none" mode="bar" />
+        </div>
+      )}
       {!tv && (
         <div className="mx-auto flex max-w-[1600px] flex-wrap items-center gap-2 px-4 pt-3 lg:px-6">
           <a href="#/dashboard" className="btn-cr inline-flex items-center gap-1.5 rounded-[10px] px-3 py-2 text-[14px] font-semibold">

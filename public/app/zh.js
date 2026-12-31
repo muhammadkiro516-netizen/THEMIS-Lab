@@ -388,3 +388,41 @@ Object.assign(ZH, {"Child, pram or big bag":"带孩子、婴儿车或大件行�
 Object.assign(ZH, {"Trains with room in the next two hours":"未来两小时内较宽松的班次","Tells you a train with room before you leave":"出门前告诉您较宽松的班次","Before you need to leave, THEMIS tells you a train with room.":"出发之前，THEMIS 告诉您一班较宽松的列车。","A train with room":"较宽松的班次"});
 ZHR.push([/^A train with room: (.+)$/, a => `较宽松的列车：${a}`], [/^A train with room from (.+): (\S+)$/, (a, t) => `从 ${a} 出发的较宽松列车：${t}`]);
 Object.assign(ZH, {"Kept on this phone: no location, photo or ads. Sent: your answer about the car and your calls for help, with a random phone code, never your name. In service, answers go after 24 hours, the code's record after 90 days.":"保存在这部手机上：没有位置、照片或广告。会发送的只有：您对车厢拥挤程度的回答和求助请求，附带一个随机手机代码，从不包含姓名。正式使用时，回答在 24 小时后删除，代码记录在 90 天后删除。"});
+/* v8 redesign */
+Object.assign(ZH, {
+ "via Pasar Senen": "经 Pasar Senen", "via Manggarai": "经 Manggarai", "Your journey": "您的行程", "Train to": "列车开往", "Home": "首页", "Trips": "行程", "Account": "账户", "I cannot see well": "视力不好", "It starts from here": "本站始发",
+ "An account stays on this phone. This preview is not yet connected to a server.": "账户只保存在这部手机上。本预览版尚未连接服务器。",
+ "Cars": "车厢", "Car": "车厢", "A door for sure": "一定有车门", "Your door": "您的车门", "You": "您", "about": "约", "You are at": "您在", "Guide me": "带我过去", "Saved": "已收藏",
+ "Tap the star on the home screen to keep a trip here.": "在首页点星标，即可把路线保存在这里。", "Favourite stations": "收藏的车站",
+ "THEMIS spreads riders over every door, so no car gets too packed.": "THEMIS 把乘客分散到每个车门，让每节车厢都不会太挤。",
+ "How it works": "使用方法", "Choose your station and where you are going": "选择您的车站和目的地", "Tap where you are on the platform": "点选您在站台上的位置", "Follow one big instruction: where to stand": "按一条醒目的提示做：站在哪里",
+ "Your privacy comes first": "隐私第一", "No faces are recognised. Cameras in the car only read free floor.": "不识别人脸。车厢里的摄像头只看空出的地面。",
+ "No tracking. Your location is read once, only when you tap.": "不追踪。只有在您点按时才读取一次位置。", "THEMIS never controls trains or doors.": "THEMIS 从不控制列车或车门。", "Preview edition: crowding is simulated.": "预览版：拥挤程度为模拟数据。",
+ "Get started": "开始", "Recommended": "推荐", "Everything works. Nothing to fill in.": "所有功能都能用，无需填写任何内容。", "Create an account on this phone": "在这部手机上创建账户",
+ "Sign in with your fingerprint, face or a PIN. Keeps your needs and favourite stations.": "用指纹、面容或 PIN 登录。保存您的需求和收藏的车站。", "I already have an account": "我已有账户",
+ "Fingerprint, face or screen lock. No password to remember.": "指纹、面容或屏幕锁，无需记密码。", "Create with fingerprint or face": "用指纹或面容创建", "Use your phone lock": "使用手机解锁方式",
+ "or use a 6-digit PIN": "或使用 6 位 PIN", "Create with PIN": "用 PIN 创建", "The PIN is kept only as a salted hash, never as the number itself.": "PIN 只以加盐哈希保存，从不保存数字本身。", "or use your PIN": "或使用 PIN",
+ "My phone lock does not work": "手机解锁用不了", "We show the next trains from the real 2026 timetable.": "我们根据真实的 2026 年时刻表显示接下来的列车。", "Swap": "对调",
+ "I need bigger text, a voice, or special help": "我需要大字、语音或特别协助", "Sign in or create an account": "登录或创建账户", "Where the train is now": "列车现在的位置", "More details": "更多详情",
+ "Tap to see your call": "点按查看您的求助", "Show words to someone": "给别人看文字", "The lift or escalator is not working": "电梯或扶梯坏了",
+ "I am Deaf. Please write.": "我是聋人，请写字。", "I cannot see well. Please take me to the train door.": "我视力不好，请带我到车门。", "I use a wheelchair. Please put the ramp down.": "我坐轮椅，请放下坡板。", "I need to sit. May I sit here?": "我需要坐下，可以坐这里吗？", "I feel ill. Please call an officer.": "我不舒服，请叫工作人员。",
+ "Say it in Indonesian": "用印尼语读出来", "Show this to someone": "给别人看", "Large words in Indonesian. No talking needed.": "印尼语大字，无需开口。", "Or write your own": "或自己写", "Show it big": "放大显示",
+ "Phone lock on": "已开启手机解锁", "Delete my account": "删除我的账户", "Search station": "搜索车站", "Nearest": "最近", "One minute. ": "还有一分钟。", "train to": "列车开往",
+ "This phone could not save it. Storage may be full or blocked.": "这部手机无法保存。存储空间可能已满或被阻止。", "This phone or browser could not make a passkey. Use a PIN below.": "这部手机或浏览器无法创建通行密钥。请使用下面的 PIN。",
+ "The PIN only locks this screen, and it stays on this phone. You can delete this account and make a new one. Your settings stay.": "PIN 只锁住这个界面，并且只保存在这部手机上。您可以删除这个账户再新建一个，设置会保留。",
+ "Delete this account?": "删除这个账户？", "Your name, PIN and phone-lock link are removed from this phone. Your trips and settings stay.": "名字、PIN 和手机解锁关联会从这部手机删除。行程和设置会保留。",
+ "A passkey itself stays in your phone settings, where you can remove it.": "通行密钥本身仍保存在手机设置里，可以在那里删除。", "Removed": "已删除",
+ "Looking for the nearest station. One reading, not kept.": "正在查找最近的车站。只读取一次，不保存。", "Nearest station": "最近的车站",
+ "Location is off for THEMIS. That is fine: choose from the list.": "THEMIS 没有位置权限。没关系：请从列表中选择。", "This phone could not find it. Choose from the list.": "这部手机没找到。请从列表中选择。",
+ "Not recognised. Try again.": "没有识别，请再试一次。", "Not sure? Stand in the middle of the platform. Every train has a door there.": "不确定？请站在站台中间，每班车那里都有车门。",
+ " No officer has answered yet. Call 121 or walk to an officer.": "还没有工作人员回应。请拨打 121 或去找工作人员。", "What is not working?": "什么坏了？", "The lift": "电梯", "The escalator": "扶梯",
+ "Preview edition: this does not reach the real station. To report it, call": "预览版：这不会送达真实车站。要报告请拨打", "Two trips are free": "可免费保存两条行程",
+ "Riders with disabilities pay Rp2,000": "残障乘客票价 Rp2,000", "Every commuter line, with a special card. Bring your ID card and disability certificate to one of these stations, weekdays 09:00 to 15:00.": "所有通勤线路适用，需办理专用卡。请在工作日 09:00 至 15:00 携带身份证和残障证明到以下车站之一办理。",
+ "December 2026": "2026 年 12 月", "Chosen": "已选", "No station with that name": "没有这个名字的车站", "Choose another train": "选择其他班次"
+});
+ZHR.push([/^, none at (.+)$/, a => `，${a}没有车门`]);
+/* v8.1 readable train */
+Object.assign(ZH, { "You are already in the right place": "您已经站在合适的位置", "Walk": "走", "cars": "节车厢", "car": "节车厢", "towards the front": "朝车头方向", "towards the back": "朝车尾方向", "FRONT": "车头", "BACK": "车尾", "Women only": "女性专用", "Stand here": "站这里",
+ "Stairs, lift and toilet positions on this platform are not checked yet. Follow the car numbers on the platform.": "本站台楼梯、电梯和洗手间的位置尚未核实。请按站台上的车厢编号候车。", "Front of the train": "车头", "towards": "开往", "Example, not checked": "示例，未核实",
+ "How a platform map will look. Nobody has checked these places yet, so THEMIS does not use them.": "这是站台地图将来的样子。这些位置还没有人核实，所以 THEMIS 不使用它们。" });
+ZHR.push([/^Platform places checked by 2 people, (.+)$/, d => `站台位置已由 2 人核实，${d}`], [/^Platform places mapped by 1 person, (.+)\. Not checked by a second person yet\.$/, d => `站台位置由 1 人绘制，${d}。尚未由第二人核实。`]);

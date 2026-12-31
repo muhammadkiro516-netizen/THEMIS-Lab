@@ -11,7 +11,7 @@ export function Fitur() {
     [Shuffle, tt("Meratakan isi kereta", "Evening out the train"), tt("Ajakan pindah ke gerbong sebelah, dengan kuota.", "Invitations to the next car, with quotas."), how("rata")],
     [TrainFront, tt("Kalau semua penuh", "When all is full"), tt("Berhenti menyuruh pindah, panggil petugas.", "Stop asking people to move, call staff."), how("rata")],
     [Cctv, tt("Kamera di gerbong", "Cameras in the car"), tt("Empat kamera fisheye membaca lantai, bukan wajah.", "Four fisheye cameras read floor, not faces."), how("kamera")],
-    [ScanEye, tt("Lab Kamera dan kembaran digital 3D", "Camera Lab and 3D digital twin"), tt("Kabin 3D, lima kondisi kamera, uji akurasi.", "3D cabin, five camera conditions, accuracy tests."), "#/dashboard"],
+    [ScanEye, tt("Lab Kamera dan kembaran digital 3D", "Camera Lab and 3D digital twin"), tt("Di Uji Coba Digital: kabin 3D, lima kondisi kamera, uji akurasi.", "In the Digital Test: 3D cabin, five camera conditions, accuracy tests."), "#/dashboard"],
     [MonitorSmartphone, tt("Isyarat Peron", "Platform Cue"), tt("Layar peron menunjukkan gerbong yang lega sebelum kereta tiba.", "Platform screens show roomy cars before the train arrives."), "#/peron"],
     [Headset, tt("Pusat Operasi", "Operations Centre"), tt("Banyak kereta sekaligus. AI bekerja, orang memutuskan.", "Many trains at once. AI works, people decide."), ops],
     [Megaphone, tt("Pengumuman dua bahasa", "Two-language announcements"), tt("Satu kalimat untuk petugas, Indonesia dan Inggris, dengan suara.", "One sentence for staff, Indonesian and English, with voice."), "#/dashboard"],
