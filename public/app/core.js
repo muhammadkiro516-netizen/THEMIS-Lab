@@ -17,7 +17,8 @@ const Z = [
   { k: 'toilets', en: 'toilets', id: 'toilet', ic: 'wc' }, { k: 'stairs', en: 'stairs', id: 'tangga', ic: 'stairs' }, { k: 'bench', en: 'bench', id: 'bangku peron', ic: 'bench' },
   { k: 'shop', en: 'shop', id: 'kios', ic: 'shop' }, { k: 'lift', en: 'lift', id: 'lift', ic: 'lift' }, { k: 'fence', en: 'fence', id: 'pagar', ic: 'fence' }];
 /* every station has its own order of places; stairs and lift keep the spots where people gather */
-let PLST = 8, PLKIND = 'sample', PLSIDE = 'l', PLALIGN = 'f';   /* PLSIDE: facing the track, is the front of the train on the left or the right? Empty when nobody has checked */
+let PLST = 8, PLKIND = 'sample', PLSIDE = 'l', PLALIGN = 'f', NOSAMPLE = false;   /* NOSAMPLE: the rider app never uses the example layout as if it were checked */
+   /* PLSIDE: facing the track, is the front of the train on the left or the right? Empty when nobody has checked */
 const PLACE0 = Z.slice();
 /* no public source says where things stand along a platform. So a station uses the part of the platform, which is always true,
    until somebody has walked it: then the map from the app is used. Universitas Pancasila shows an example map */
@@ -32,7 +33,7 @@ const TRUNK = { nambo: 'bogor', senen: 'cikarang' }, mapKey = (st, d) => `${st}-
 const mapOf = (st, d) => S.get('maps', {})[mapKey(st, d)] || (typeof PETA !== 'undefined' ? PETA[`${FEED.STN[st].name}-${d}-${TRUNK[FEED.line.key] || FEED.line.key}`] : null) || null;
 /* one name per part: the most useful thing there. Two of the same thing are told apart by front and back */
 const mapZ = m => { const use = m.z.map((l, i) => Object.keys(THING).find(k => l.includes(k))), out = use.map((k, i) => { if (!k) return PART[i]; const [en, id, ic] = THING[k], same = use.map((x, j) => x === k ? j : -1).filter(j => j >= 0); if (same.length === 1) return { k, en, id, ic }; const q = same.indexOf(i), last = same.length - 1; return q > 0 && q < last ? PART[i] : { k: k + q, en: `${q ? 'back' : 'front'} ${en}`, id: `${id} ${q ? 'belakang' : 'depan'}`, ic }; }); return out; };
-const setPlaces = (st, d = 0) => { PLST = st; const m = mapOf(st, d); PLKIND = m ? 'map' : st === 8 ? 'sample' : 'part'; PLSIDE = m ? (m.ok || m.by === S.get('mapper', '') ? m.side || '' : '') : st === 8 ? 'l' : ''; PLALIGN = m ? m.align || '' : st === 8 ? 'f' : ''; (m ? mapZ(m) : st === 8 ? PLACE0 : PART).forEach((p, i) => Z[i] = p); };
+const setPlaces = (st, d = 0) => { PLST = st; const m = mapOf(st, d); PLKIND = m ? 'map' : st === 8 && !NOSAMPLE ? 'sample' : 'part'; PLSIDE = m ? (m.ok || m.by === S.get('mapper', '') ? m.side || '' : '') : st === 8 && !NOSAMPLE ? 'l' : ''; PLALIGN = m ? m.align || '' : st === 8 && !NOSAMPLE ? 'f' : ''; (m ? mapZ(m) : st === 8 && !NOSAMPLE ? PLACE0 : PART).forEach((p, i) => Z[i] = p); };
 const zn = z => lang === 'zh' ? ZH[Z[z].en] || Z[z].en : Z[z][lang], hasDoor = (z, n) => 2 * z < n;
 const ZH = {
   "Read this screen aloud": "朗读本页", "Deaf or hard of hearing": "听障人士", "Ask staff for a ramp": "请工作人员带坡板", "The full train is coming. Let it go.": "拥挤的那班车即将到站，请让它先走。", "Show this to the staff:": "请给工作人员看：", "It says: I am Deaf. Please write.": "意思是：我是听障人士，请写下来。", "What each vibration means": "每种震动的含义", "1 long: stay here": "1 次长震：留在原地", "2 long: move, then look": "2 次长震：请移动并查看手机", "3 short: more room on the next train": "3 次短震：下一班车更宽松", "1 very long: look for the staff": "1 次超长震：请找工作人员", "Tap a line to feel it.": "点一行即可感受。", "This browser cannot vibrate. Most Android phones can.": "此浏览器无法震动，多数安卓手机可以。",
