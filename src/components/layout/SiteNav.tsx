@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { ArrowRight, BookOpen, Compass, FlaskConical, Headset, Menu, Smartphone, X } from "lucide-react";
 import { LangSwitch } from "@/components/ui/LangSwitch";
 import { pub } from "@/lib/base";
-import { tt, useLang } from "@/lib/lang";
+import { getLang, tt, useLang } from "@/lib/lang";
 import { cn } from "@/lib/cn";
 
 /** Halaman mana yang sedang dibuka. "home" berarti tidak ada tautan yang aktif. */
@@ -16,7 +16,7 @@ export const openTour = () => window.dispatchEvent(new Event(TOUR_EVENT));
 export function navItems() {
   return [
     { k: "app" as const, href: pub("app/index.html"), icon: Smartphone, label: tt("Aplikasi Penumpang", "Rider App"), hint: tt("Untuk penumpang: berdiri di mana", "For riders: where to stand") },
-    { k: "pusat" as const, href: pub("pusat/index.html"), icon: Headset, label: tt("Pusat Operasi", "Operations Centre"), hint: tt("Untuk petugas: tugas dan keputusan", "For staff: tasks and decisions") },
+    { k: "pusat" as const, href: pub(`pusat/index.html?lang=${getLang()}`), icon: Headset, label: tt("Pusat Operasi", "Operations Centre"), hint: tt("Untuk petugas: tugas dan keputusan", "For staff: tasks and decisions") },
     { k: "uji" as const, href: "#/dashboard", icon: FlaskConical, label: tt("Uji Coba Digital", "Digital Test"), hint: tt("Simulasi 3D: AI diuji dulu", "3D simulation: the AI is tested first") },
     { k: "cara" as const, href: "#/cara-kerja", icon: BookOpen, label: tt("Cara Kerja", "How It Works"), hint: tt("Penjelasan bab demi bab", "Explained chapter by chapter") },
   ];
