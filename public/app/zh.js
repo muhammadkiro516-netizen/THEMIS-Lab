@@ -420,3 +420,4 @@ Object.assign(ZH, {
  "Riders with disabilities pay Rp2,000": "残障乘客票价 Rp2,000", "Every commuter line, with a special card. Bring your ID card and disability certificate to one of these stations, weekdays 09:00 to 15:00.": "所有通勤线路适用，需办理专用卡。请在工作日 09:00 至 15:00 携带身份证和残障证明到以下车站之一办理。",
  "December 2026": "2026 年 12 月", "Chosen": "已选", "No station with that name": "没有这个名字的车站", "Choose another train": "选择其他班次"
 });
+ZHR.push([/^, none at (.+)$/, a => `，${a}没有车门`]);
