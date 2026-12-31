@@ -162,6 +162,7 @@ export function Tur3() {
         aria-modal="true"
         aria-labelledby="tur-title"
         tabIndex={-1}
+        style={{ outline: "none" }}
         className="rise-in flex max-h-[92dvh] w-full max-w-xl flex-col overflow-y-auto rounded-t-[28px] bg-white text-ink shadow-float outline-none sm:rounded-[28px]"
       >
         <div className="flex items-center justify-between gap-3 px-5 pt-5 sm:px-7">

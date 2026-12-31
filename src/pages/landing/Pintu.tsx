@@ -217,7 +217,7 @@ export function SistemDiagram() {
         <Node x={395} y={285} w={210} h={100} tone="uji" title={T.uji} lines={T.ujiL} />
         <Arrow d="M232 125 L388 125" label={T.a1} lx={310} ly={115} />
         <Arrow d="M607 105 C680 105 690 65 763 65" label={T.a2} lx={685} ly={70} color="#ff6a13" />
-        <Arrow d="M607 150 C680 150 690 240 763 240" label={T.a3} lx={690} ly={215} />
+        <Arrow d="M607 150 C680 150 690 240 763 240" label={T.a3} lx={655} ly={207} anchor="end" />
         <Arrow d="M500 283 L500 202" label={T.a4} lx={512} ly={250} anchor="start" />
         <Arrow d="M875 308 C875 470 125 470 125 186" label={T.a5} lx={700} ly={438} />
       </svg>

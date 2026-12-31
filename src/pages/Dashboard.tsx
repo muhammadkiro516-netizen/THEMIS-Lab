@@ -100,7 +100,7 @@ export function Dashboard() {
   return (
     <div className="flex min-h-dvh flex-col gap-2.5 bg-canvas p-2.5 lg:h-dvh lg:overflow-hidden">
       {!isShotMode() && <SiteNav active="uji" mode="bar" />}
-      <Header onHelp={() => setTourStep(0)} />
+      <Header onHelp={() => setTourStep(0)} underNav={!isShotMode()} />
       {!isShotMode() && <UjiExplainer />}
 
       <div className="flex min-h-0 flex-1 flex-col gap-2.5 lg:flex-row">

@@ -13,7 +13,9 @@ export function UjiExplainer() {
   useLang();
   const [small, setSmall] = useState(() => {
     try {
-      return sessionStorage.getItem(KEY) === "1";
+      const s = sessionStorage.getItem(KEY);
+      // HP: mulai kecil supaya 3D dan tombol "kereta datang" tetap terlihat di layar pertama.
+      return s ? s === "1" : window.matchMedia("(max-width: 639px)").matches;
     } catch {
       return false;
     }
