@@ -421,3 +421,8 @@ Object.assign(ZH, {
  "December 2026": "2026 年 12 月", "Chosen": "已选", "No station with that name": "没有这个名字的车站", "Choose another train": "选择其他班次"
 });
 ZHR.push([/^, none at (.+)$/, a => `，${a}没有车门`]);
+/* v8.1 readable train */
+Object.assign(ZH, { "You are already in the right place": "您已经站在合适的位置", "Walk": "走", "cars": "节车厢", "car": "节车厢", "towards the front": "朝车头方向", "towards the back": "朝车尾方向", "FRONT": "车头", "BACK": "车尾", "Women only": "女性专用", "Stand here": "站这里",
+ "Stairs, lift and toilet positions on this platform are not checked yet. Follow the car numbers on the platform.": "本站台楼梯、电梯和洗手间的位置尚未核实。请按站台上的车厢编号候车。", "Front of the train": "车头", "towards": "开往", "Example, not checked": "示例，未核实",
+ "How a platform map will look. Nobody has checked these places yet, so THEMIS does not use them.": "这是站台地图将来的样子。这些位置还没有人核实，所以 THEMIS 不使用它们。" });
+ZHR.push([/^Platform places checked by 2 people, (.+)$/, d => `站台位置已由 2 人核实，${d}`], [/^Platform places mapped by 1 person, (.+)\. Not checked by a second person yet\.$/, d => `站台位置由 1 人绘制，${d}。尚未由第二人核实。`]);
