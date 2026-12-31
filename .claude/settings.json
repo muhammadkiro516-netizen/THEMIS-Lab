@@ -16,15 +16,16 @@
       "Bash(git log:*)",
       "Bash(git add:*)",
       "Bash(git commit:*)",
-      "Bash(curl -s:*)",
-      "Bash(curl -sI:*)"
+      "Bash(curl -s http://localhost:*)",
+      "Bash(curl -sI http://localhost:*)"
     ],
     "ask": [
       "Bash(git push:*)",
       "Bash(npx vercel@latest:*)",
       "Bash(npx vercel:*)",
       "Bash(vercel:*)",
-      "Bash(gh:*)"
+      "Bash(gh:*)",
+      "Bash(curl:*)"
     ],
     "deny": [
       "Bash(git push mine main:*)",
