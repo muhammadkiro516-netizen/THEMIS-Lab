@@ -7,7 +7,7 @@ const get = (k, d) => EMB && k in emb ? emb[k] : S.get(k, d), put = (k, v) => EM
 const emb = EMB ? { stn: +(Q.get('stn') ?? 8), dir: +(Q.get('dir') ?? 0), line: Q.get('line') || 'bogor', you: +(Q.get('you') ?? 4), done: 1, notes: [], hist: [] } : {};
 let st = { v: get('done') ? 'home' : 'hello', you: get('you', 4), ticket: Math.random(), f: {}, err: '', goal: '', sent: 0 };
 const SN = i => FEED.STN[i].name, stn = () => get('stn', 8);
-if (!EMB) NOSAMPLE = true;
+NOSAMPLE = true;   /* juga di tampilan contoh website: letak fasilitas belum dicek, jadi tidak dipakai sebagai fakta */
 /* the rider only says from and to. The line, the direction and where to change trains follow from that */
 const dest = () => { const d = get('dest', null); if (d !== null && d !== stn()) return d; const o = (get('dir', 0) ? FEED.LINES.bogor.order[1] : FEED.LINES.bogor.order[0]), e = o[o.length - 1]; return e !== stn() ? e : o[0]; };
 let lg = { k: '', v: [] }; const legs = () => { const k = `${stn()}-${dest()}-${Math.floor(secs() / 300)}`; if (lg.k !== k) { const v = FEED.legs(stn(), dest(), secs()); lg = { k, v: v.length ? v : [{ line: Object.values(FEED.LINES).find(l => l.stops.includes(stn())).key, dir: 0, from: stn(), to: null }] }; } return lg.v; };
