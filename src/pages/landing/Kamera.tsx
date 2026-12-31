@@ -119,7 +119,7 @@ export function Kamera() {
                 )}
               </p>
               <a href="#/dashboard" className="mt-4 inline-flex min-h-12 items-center rounded-full bg-primary px-5 text-body font-bold text-white">
-                {tt("Coba Lab Kamera di Simulasi 3D", "Try the Camera Lab in the 3D simulation")}
+                {tt("Coba Lab Kamera di Uji Coba Digital (simulasi 3D)", "Try the Camera Lab in the Digital Test (3D simulation)")}
               </a>
             </div>
           </div>
