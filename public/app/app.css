@@ -117,7 +117,7 @@ main.lift{margin-top:0}.hero{padding-bottom:24px}
 
 /* ===== v8 redesign: light surfaces, one instruction, the train as the hero ===== */
 :root{--bg:#f5f6fb;--sh:0 1px 2px #1f1b570d,0 10px 28px -16px #1f1b5747;--r:24px;--tint:#2d2a70;--soft:#4a5172}
-.m-dark{--tint:#c9c4ff}
+.m-dark{--bg:#0e0c26;--sh:none;--tint:#c9c4ff;--soft:#d3d6ee}.m-contrast{--bg:#fff;--sh:inset 0 0 0 3px #000;--tint:#000;--soft:#000}
 body{background:#e9ebf5;font-size:1.0625rem}.m-dark body{background:#06051a}
 #app{box-shadow:0 0 0 1px #1f1b570a}
 main{gap:16px;padding:6px 18px 24px}
@@ -198,3 +198,5 @@ nav button{position:relative;min-height:58px;border-radius:16px;font-size:.78rem
 .skel{padding:18px;display:grid;gap:16px}.skel i{display:block;border-radius:22px;background:linear-gradient(90deg,#e6e8f3 25%,#f3f4fa 50%,#e6e8f3 75%);background-size:300% 100%;animation:shim 1.2s linear infinite}@keyframes shim{to{background-position:-150% 0}}
 .m-big .hero3 h1{font-size:1.9rem}.m-big .route3{flex-direction:column}.m-big .fav3{width:auto;min-height:52px;grid-auto-flow:column}
 @media(max-width:350px){.hero3 h1{font-size:1.8rem}.h3a .tt{font-size:2rem}.top3 .pv{display:none}}
+/* tab screens: the list scrolls, the header and the tab bar stay put and never cover a button */
+#app:has(>nav){height:100vh;height:100dvh;min-height:0}#app:has(>nav)>main{overflow-y:auto;overscroll-behavior:contain;min-height:0;-webkit-overflow-scrolling:touch}#app:has(>nav)>nav{position:relative;flex:none}
