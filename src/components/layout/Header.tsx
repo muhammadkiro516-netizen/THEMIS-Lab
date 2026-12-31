@@ -36,7 +36,7 @@ export function Header({ onHelp }: HeaderProps) {
         </a>
         <span className="hidden h-6 w-px bg-line sm:block" />
         <div className="hidden min-w-0 sm:block">
-          <div className="truncate text-body font-semibold text-ink">{tt("Simulasi 3D", "3D simulation")}</div>
+          <div className="truncate text-body font-semibold text-ink">{tt("Uji Coba Digital (simulasi 3D)", "Digital Test (3D simulation)")}</div>
           <div className="truncate text-label text-faint">{tt(`KRL 10 gerbong di ${station.name}`, `10-car train at ${station.name}`)}</div>
         </div>
         {!peron && <JourneyBar className="hidden xl:flex" compact />}
